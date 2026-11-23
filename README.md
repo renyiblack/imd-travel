@@ -112,7 +112,7 @@ Tudo configurável por variáveis de ambiente no [`docker-compose.yml`](docker-c
   Fidelity com o mesmo cid); cid gerado; preço determinístico; pedidos inválidos (400/404)
   sem efeito colateral; 25 compras simultâneas para 20 assentos (20 × 201, 5 × 409, estoque 0).
 - **Falha** (`./testes.sh --com-falhas`): com o Fidelity parado, a compra devolve **500**
-  depois de **71 s**. **O assento foi consumido** e **nenhuma venda foi registrada**: a falha
+  depois de cerca de **70 s**. **O assento foi consumido** e **nenhuma venda foi registrada**: a falha
   acontece depois do passo irreversível.
 
 Resultado: **43 passaram, 0 falharam**. As evidências estão em [`tests/`](tests/).
