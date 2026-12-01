@@ -4,13 +4,14 @@ import br.ufrn.imd.imdtravel.client.Chamadas;
 import br.ufrn.imd.imdtravel.client.FalhaDependenciaException;
 import br.ufrn.imd.imdtravel.client.Mensagens.PedidoBonus;
 import br.ufrn.imd.imdtravel.client.Mensagens.PedidoVenda;
-import br.ufrn.imd.imdtravel.client.Mensagens.Taxa;
 import br.ufrn.imd.imdtravel.client.Mensagens.Venda;
 import br.ufrn.imd.imdtravel.client.Mensagens.Voo;
 import br.ufrn.imd.imdtravel.client.TipoFalha;
 import br.ufrn.imd.imdtravel.log.Correlacao;
 import br.ufrn.imd.imdtravel.prazo.ParametrosPrazo;
 import br.ufrn.imd.imdtravel.prazo.Prazo;
+import br.ufrn.imd.imdtravel.taxa.ServicoTaxa;
+import br.ufrn.imd.imdtravel.taxa.ServicoTaxa.TaxaObtida;
 import br.ufrn.imd.imdtravel.vendas.RegistroVendas;
 import br.ufrn.imd.imdtravel.vendas.VendaRegistrada;
 import org.slf4j.Logger;
@@ -21,6 +22,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -28,6 +30,7 @@ import java.util.List;
  *
  * - Cada chamada tem timeout = min(próprio, restante − margem); sem orçamento, não começa.
  *   O /sell só começa com pelo menos SELL_MIN_BUDGET_MS: depois do prazo, nada é vendido.
+ * - Taxa (ServicoTaxa): só taxa validada; senão o último valor bom com idade máxima → "rate-cached".
  * - /sell enviado e sem resposta: 200 com "sale-unconfirmed", venda gravada como unconfirmed,
  *   sem bônus e sem repetir o /sell (ele não é idempotente).
  * - Venda confirmada: grava a venda ANTES do /bonus; falha do /bonus vira 201 com "bonus-pending".
@@ -40,19 +43,19 @@ public class CompraService {
     private static final Logger log = LoggerFactory.getLogger(CompraService.class);
 
     private final RestClient airlinesHub;
-    private final RestClient exchange;
     private final RestClient fidelity;
+    private final ServicoTaxa taxas;
     private final RegistroVendas registro;
     private final Chamadas chamadas;
     private final ParametrosPrazo parametros;
 
     public CompraService(@Qualifier("airlinesHub") RestClient airlinesHub,
-                         @Qualifier("exchange") RestClient exchange,
                          @Qualifier("fidelity") RestClient fidelity,
+                         ServicoTaxa taxas,
                          RegistroVendas registro, Chamadas chamadas, ParametrosPrazo parametros) {
         this.airlinesHub = airlinesHub;
-        this.exchange = exchange;
         this.fidelity = fidelity;
+        this.taxas = taxas;
         this.registro = registro;
         this.chamadas = chamadas;
         this.parametros = parametros;
@@ -62,6 +65,7 @@ public class CompraService {
     public RespostaCompra comprar(PedidoCompra pedido, long chegadaNanos) {
         long inicio = System.nanoTime();
         Prazo prazo = Prazo.desde(chegadaNanos, parametros.compraMs());
+        List<Degradacao> degradacoes = new ArrayList<>();
 
         // 1. GET /flight → AirlinesHub: preço e assentos
         Voo voo = chamadas.executar(prazo, "airlineshub", "GET /flight",
@@ -76,12 +80,11 @@ public class CompraService {
                         })
                         .body(Voo.class));
 
-        // 2. GET /convert → Exchange: taxa de câmbio
-        Taxa taxa = chamadas.executar(prazo, "exchange", "GET /convert",
-                parametros.convertMs(), parametros.conexaoMs(), () -> exchange.get()
-                        .uri("/convert")
-                        .retrieve()
-                        .body(Taxa.class));
+        // 2. GET /convert → Exchange: taxa validada (ou o último valor bom)
+        TaxaObtida taxa = taxas.obter(prazo);
+        if (taxa.doCache()) {
+            degradacoes.add(Degradacao.RATE_CACHED);
+        }
 
         // Valores calculados antes do /sell: a venda não confirmada também é gravada com eles.
         Valores valores = Valores.calcular(voo.priceUSD(), taxa.rate());
@@ -106,16 +109,16 @@ public class CompraService {
             if (e.tipo() != TipoFalha.ENVIADA_SEM_RESPOSTA) {
                 throw e;
             }
-            return vendaNaoConfirmada(pedido, valores, taxa, e, inicio);
+            degradacoes.add(Degradacao.SALE_UNCONFIRMED);
+            return vendaNaoConfirmada(pedido, valores, taxa, degradacoes, e, inicio);
         }
 
         registro.gravar(new VendaRegistrada(
-                Correlacao.atual(), venda.transactionId(), VendaRegistrada.CONFIRMADA,
+                Correlacao.atual(), venda.transactionId(), VendaRegistrada.CONFIRMADA, codigos(degradacoes),
                 pedido.flight(), pedido.day(), pedido.user(),
                 valores.valueUSD(), valores.valueBRL(), taxa.rate(), taxa.asOf(), Instant.now().toString()));
 
         // 4. POST /bonus → Fidelity: depois da venda gravada; a falha dele não desfaz a compra
-        List<Degradacao> degradacoes = List.of();
         try {
             chamadas.executar(prazo, "fidelity", "POST /bonus",
                     parametros.bonusMs(), parametros.conexaoMs(), () -> fidelity.post()
@@ -125,7 +128,7 @@ public class CompraService {
                             .retrieve()
                             .toBodilessEntity());
         } catch (RuntimeException e) {
-            degradacoes = List.of(Degradacao.BONUS_PENDING);
+            degradacoes.add(Degradacao.BONUS_PENDING);
             log.atWarn().setMessage("bonus.pendente")
                     .addKeyValue("transactionId", venda.transactionId())
                     .addKeyValue("user", pedido.user())
@@ -147,10 +150,11 @@ public class CompraService {
         return resposta;
     }
 
-    private RespostaCompra vendaNaoConfirmada(PedidoCompra pedido, Valores valores, Taxa taxa,
-                                              FalhaDependenciaException e, long inicio) {
+    private RespostaCompra vendaNaoConfirmada(PedidoCompra pedido, Valores valores, TaxaObtida taxa,
+                                              List<Degradacao> degradacoes, FalhaDependenciaException e,
+                                              long inicio) {
         registro.gravar(new VendaRegistrada(
-                Correlacao.atual(), null, VendaRegistrada.NAO_CONFIRMADA,
+                Correlacao.atual(), null, VendaRegistrada.NAO_CONFIRMADA, codigos(degradacoes),
                 pedido.flight(), pedido.day(), pedido.user(),
                 valores.valueUSD(), valores.valueBRL(), taxa.rate(), taxa.asOf(), Instant.now().toString()));
         log.atWarn().setMessage("venda.nao_confirmada")
@@ -158,10 +162,10 @@ public class CompraService {
                 .addKeyValue("flight", pedido.flight())
                 .addKeyValue("day", pedido.day())
                 .addKeyValue("valueBRL", valores.valueBRL())
+                .addKeyValue("degradations", codigos(degradacoes))
                 .addKeyValue("erro", e.getMessage())
                 .log();
-        return RespostaCompra.de(null, pedido, valores, taxa.rate(), taxa.asOf(),
-                List.of(Degradacao.SALE_UNCONFIRMED));
+        return RespostaCompra.de(null, pedido, valores, taxa.rate(), taxa.asOf(), degradacoes);
     }
 
     private static List<String> codigos(List<Degradacao> degradacoes) {

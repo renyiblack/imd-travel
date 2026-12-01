@@ -12,9 +12,7 @@ public final class Mensagens {
     public record Voo(String flight, String day, BigDecimal priceUSD, int seatsAvailable) {
     }
 
-    /** 2. GET /convert → Exchange */
-    public record Taxa(BigDecimal rate, String asOf) {
-    }
+    // 2. GET /convert → Exchange: lido como JSON genérico e validado em taxa.ValidadorTaxa.
 
     /** 3. POST /sell → AirlinesHub */
     public record PedidoVenda(String flight, String day) {

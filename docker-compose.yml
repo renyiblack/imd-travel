@@ -79,6 +79,13 @@ services:
       SELL_TIMEOUT_MS: ${SELL_TIMEOUT_MS:-2500}
       SELL_MIN_BUDGET_MS: ${SELL_MIN_BUDGET_MS:-1500}      # sem isso de prazo, o /sell não começa
       BONUS_TIMEOUT_MS: ${BONUS_TIMEOUT_MS:-500}
+      # Taxa de câmbio (P2, P6): só número JSON em [RATE_MIN, RATE_MAX]; senão o último valor bom,
+      # guardado em /data, se tiver até RATE_MAX_AGE_SEC ("rate-cached").
+      RATE_MIN: ${RATE_MIN:-5.0}
+      RATE_MAX: ${RATE_MAX:-6.0}
+      CONVERT_RETRIES: ${CONVERT_RETRIES:-1}               # novas tentativas, se o prazo comportar
+      RATE_MAX_AGE_SEC: ${RATE_MAX_AGE_SEC:-60}
+      RATE_REFRESH_SEC: ${RATE_REFRESH_SEC:-5}             # atualização em segundo plano
     ports:
       - "${IMDTRAVEL_HOST_PORT:-8080}:8080"   # a única porta exposta ao hospedeiro
     volumes:

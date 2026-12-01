@@ -8,6 +8,9 @@ import com.fasterxml.jackson.annotation.JsonValue;
  */
 public enum Degradacao {
 
+    /** O /convert falhou ou mandou taxa inválida: a taxa (e o rateAsOf) é o último valor bom, com idade até RATE_MAX_AGE_SEC. */
+    RATE_CACHED("rate-cached"),
+
     /** O /sell foi enviado e a resposta não veio: não se sabe se o assento foi vendido (resposta 200). */
     SALE_UNCONFIRMED("sale-unconfirmed"),
 

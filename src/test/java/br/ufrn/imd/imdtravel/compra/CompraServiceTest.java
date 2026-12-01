@@ -1,11 +1,15 @@
 package br.ufrn.imd.imdtravel.compra;
 
+import br.ufrn.imd.imdtravel.RelogioDeTeste;
 import br.ufrn.imd.imdtravel.client.Chamadas;
 import br.ufrn.imd.imdtravel.client.Dependencias;
 import br.ufrn.imd.imdtravel.client.FalhaDependenciaException;
 import br.ufrn.imd.imdtravel.client.TimeoutPorChamadaRequestFactory;
 import br.ufrn.imd.imdtravel.client.TipoFalha;
 import br.ufrn.imd.imdtravel.prazo.ParametrosPrazo;
+import br.ufrn.imd.imdtravel.taxa.ParametrosTaxa;
+import br.ufrn.imd.imdtravel.taxa.ServicoTaxa;
+import br.ufrn.imd.imdtravel.taxa.UltimaTaxaBoa;
 import br.ufrn.imd.imdtravel.vendas.RegistroVendas;
 import br.ufrn.imd.imdtravel.vendas.VendaRegistrada;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -15,14 +19,17 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.springframework.web.client.RestClient;
 
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.net.InetSocketAddress;
 import java.net.ServerSocket;
 import java.net.http.HttpClient;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
@@ -47,6 +54,7 @@ class CompraServiceTest {
     enum Comportamento { NORMAL, PENDURAR, FECHAR_SEM_RESPOSTA }
 
     private static final ParametrosPrazo PARAMETROS = new ParametrosPrazo(2000, 50, 100, 300, 300, 600, 400, 300);
+    private static final ParametrosTaxa TAXA = new ParametrosTaxa(new BigDecimal("5.0"), new BigDecimal("6.0"), 1, 60, 5);
     private static final PedidoCompra PEDIDO = new PedidoCompra("IMD200", "2026-12-05", "ana");
 
     @TempDir
@@ -56,9 +64,12 @@ class CompraServiceTest {
     private final CountDownLatch soltar = new CountDownLatch(1);
     private volatile Comportamento flight = Comportamento.NORMAL;
     private volatile Comportamento sell = Comportamento.NORMAL;
+    private volatile String corpoConvert = "{\"rate\":5.5,\"asOf\":\"2026-12-01T10:00:00Z\"}";
     private final AtomicInteger sells = new AtomicInteger();
     private final AtomicInteger bonus = new AtomicInteger();
     private RegistroVendas registro;
+    private UltimaTaxaBoa ultimaTaxa;
+    private final RelogioDeTeste relogio = new RelogioDeTeste(Instant.parse("2026-12-01T10:00:00Z"));
     private TimeoutPorChamadaRequestFactory fabrica;
 
     @BeforeEach
@@ -67,8 +78,7 @@ class CompraServiceTest {
         servidor.setExecutor(Executors.newCachedThreadPool());
         servidor.createContext("/flight", ex -> responder(ex, flight,
                 "{\"flight\":\"IMD200\",\"day\":\"2026-12-05\",\"priceUSD\":469.50,\"seatsAvailable\":20}", 200));
-        servidor.createContext("/convert", ex -> responder(ex, Comportamento.NORMAL,
-                "{\"rate\":5.5,\"asOf\":\"2026-12-01T10:00:00Z\"}", 200));
+        servidor.createContext("/convert", ex -> responder(ex, Comportamento.NORMAL, corpoConvert, 200));
         servidor.createContext("/sell", ex -> {
             sells.incrementAndGet();
             responder(ex, sell, "{\"transactionId\":\"tx-1\",\"seatsRemaining\":19}", 201);
@@ -79,6 +89,7 @@ class CompraServiceTest {
         });
         servidor.start();
         registro = new RegistroVendas(pasta.toString(), new ObjectMapper());
+        ultimaTaxa = new UltimaTaxaBoa(pasta.toString(), new ObjectMapper());
         fabrica = new TimeoutPorChamadaRequestFactory(HttpClient.newBuilder()
                 .connectTimeout(Duration.ofMillis(PARAMETROS.conexaoMs()))
                 .version(HttpClient.Version.HTTP_1_1)
@@ -116,11 +127,14 @@ class CompraServiceTest {
 
     private CompraService servico(String urlFidelity) {
         String base = "http://127.0.0.1:" + servidor.getAddress().getPort();
+        RestClient airlinesHub = Dependencias.cliente("airlineshub", base, fabrica);
+        Chamadas chamadas = new Chamadas(PARAMETROS);
         return new CompraService(
-                Dependencias.cliente("airlineshub", base, fabrica),
-                Dependencias.cliente("exchange", base, fabrica),
+                airlinesHub,
                 Dependencias.cliente("fidelity", urlFidelity == null ? base : urlFidelity, fabrica),
-                registro, new Chamadas(PARAMETROS), PARAMETROS);
+                new ServicoTaxa(Dependencias.cliente("exchange", base, fabrica), chamadas, PARAMETROS, TAXA,
+                        ultimaTaxa, relogio),
+                registro, chamadas, PARAMETROS);
     }
 
     private static String portaFechada() throws IOException {
@@ -223,5 +237,48 @@ class CompraServiceTest {
         assertEquals(TipoFalha.NAO_ENVIADA, e.tipo());
         assertEquals("GET /flight", e.operacao());
         assertEquals(0, sells.get());
+    }
+
+    @Test
+    void taxaDoCacheEBonusPendenteAparecemJuntos() throws IOException {
+        ultimaTaxa.guardar(new BigDecimal("5.40"), "2026-12-01T09:59:30Z", relogio.instant());
+        relogio.avancar(Duration.ofSeconds(30));
+        corpoConvert = "{\"rate\":5488400000,\"asOf\":\"2026-12-01T10:00:00Z\"}";
+
+        RespostaCompra r = servico(portaFechada()).comprar(PEDIDO, System.nanoTime());
+
+        assertTrue(r.vendaConfirmada());
+        assertEquals(List.of(Degradacao.RATE_CACHED, Degradacao.BONUS_PENDING),
+                r.degradations());
+        assertEquals(new BigDecimal("5.40"), r.rate());
+        assertEquals("2026-12-01T09:59:30Z", r.rateAsOf());
+        assertEquals(new BigDecimal("2535.30"), r.valueBRL());
+        VendaRegistrada v = registro.listar().get(0);
+        assertEquals(List.of("rate-cached"), v.degradations(), "bonus-pending vem depois da gravação");
+        assertEquals("2026-12-01T09:59:30Z", v.rateAsOf());
+        assertEquals(new BigDecimal("5.40"), v.rate());
+    }
+
+    @Test
+    void taxaInvalidaSemValorGuardadoFalhaAntesDoSell() {
+        corpoConvert = "{\"rate\":\"5,50\",\"asOf\":\"2026-12-01T10:00:00Z\"}";
+        FalhaDependenciaException e = assertThrows(FalhaDependenciaException.class,
+                () -> servico(null).comprar(PEDIDO, System.nanoTime()));
+
+        assertEquals("GET /convert", e.operacao());
+        assertEquals(0, sells.get(), "nada consumido");
+        assertTrue(registro.listar().isEmpty(), "nada gravado");
+    }
+
+    @Test
+    void vendaNaoConfirmadaComTaxaDoCacheGuardaAsDuasDegradacoes() {
+        ultimaTaxa.guardar(new BigDecimal("5.40"), "2026-12-01T09:59:30Z", relogio.instant());
+        corpoConvert = "{\"rate\":0,\"asOf\":\"2026-12-01T10:00:00Z\"}";
+        sell = Comportamento.PENDURAR;
+
+        RespostaCompra r = servico(null).comprar(PEDIDO, System.nanoTime());
+
+        assertEquals(List.of(Degradacao.RATE_CACHED, Degradacao.SALE_UNCONFIRMED), r.degradations());
+        assertEquals(List.of("rate-cached", "sale-unconfirmed"), registro.listar().get(0).degradations());
     }
 }
