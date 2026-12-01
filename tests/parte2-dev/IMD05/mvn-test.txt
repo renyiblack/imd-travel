@@ -1,0 +1,16 @@
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.046 s -- in br.ufrn.imd.imdtravel.compra.ValoresTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.208 s -- in br.ufrn.imd.imdtravel.compra.RespostaCompraTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.307 s -- in br.ufrn.imd.imdtravel.compra.CompraServiceTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.043 s -- in br.ufrn.imd.imdtravel.taxa.UltimaTaxaBoaTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.421 s -- in br.ufrn.imd.imdtravel.taxa.ServicoTaxaTest
+[INFO] Tests run: 39, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.130 s -- in br.ufrn.imd.imdtravel.taxa.ValidadorTaxaTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.013 s -- in br.ufrn.imd.imdtravel.client.ChamadasTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in br.ufrn.imd.imdtravel.client.TipoFalhaTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in br.ufrn.imd.imdtravel.prazo.PrazoTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.027 s -- in br.ufrn.imd.imdtravel.voo.CacheVoosTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.798 s -- in br.ufrn.imd.imdtravel.voo.ServicoVooTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.721 s -- in br.ufrn.imd.imdtravel.bonus.EntregadorBonusTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.067 s -- in br.ufrn.imd.imdtravel.bonus.OutboxBonusTest
+[INFO] Tests run: 106, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+mvn-exit=0

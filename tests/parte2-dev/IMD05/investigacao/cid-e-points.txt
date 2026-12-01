@@ -1,0 +1,20 @@
+## 1) POST com X-Correlation-Id no cabeçalho, corpo sem cid
+{"user":"inv-u1","totalPoints":10} [201]
+## 2) POST com cid só no corpo, sem cabeçalho
+{"user":"inv-u2","totalPoints":20} [201]
+## 3) POST com cabeçalho e corpo diferentes
+{"user":"inv-u3","totalPoints":30} [201]
+## 4) mesmo cid duas vezes (idempotência?)
+{"user":"inv-u1","totalPoints":20} [201]
+## GET /points?user=inv-u1
+{"user":"inv-u1","totalPoints":20,"entries":[{"bonus":10,"cid":"inv-cab-1","ts":"2026-12-01T22:30:34.492563497Z"},{"bonus":10,"cid":"inv-cab-1","ts":"2026-12-01T22:30:34.525951625Z"}]} [200]
+## GET /points?user=inv-u2
+{"user":"inv-u2","totalPoints":20,"entries":[{"bonus":20,"cid":"6e6294b0-cb08-4300-8da3-43dd6f9fcea8","ts":"2026-12-01T22:30:34.503146922Z"}]} [200]
+## GET /points?user=inv-u3
+{"user":"inv-u3","totalPoints":30,"entries":[{"bonus":30,"cid":"inv-cab-3","ts":"2026-12-01T22:30:34.513383762Z"}]} [200]
+## GET /points?user=nao-existe
+{"user":"nao-existe","totalPoints":0,"entries":[]} [200]
+## GET /points sem user
+{"timestamp":"2026-12-01T22:30:34.601+00:00","status":400,"error":"Bad Request","path":"/points"} [400]
+## tempo de /points (5x)
+0.003904s 0.003596s 0.003551s 0.003392s 0.004138s 

@@ -1,0 +1,130 @@
+# Comando: MANTER=1 ./cenario.sh crash 0.5 10 8
+# Início (UTC): 2026-12-01T22:53:32Z
+# Commit: 18ed416 (IMD05: outbox de bônus)
+# IMDTravel: imdtravel-imdtravel:parte2 sha256:a9bf61512c953784490b6fd866
+# airlineshub: gibeonufrn/imdtravel-airlineshub@sha256:93bdd9e56bb40b107b5c36e84a49f17cb51e146f65c673c2cea9d6da3e3a7d25
+# exchange: gibeonufrn/imdtravel-exchange@sha256:c180e6b4272a11f47d4c93a8748bd1d5c52beb8bb91f91065d6f448f5abf23f3
+# fidelity: gibeonufrn/imdtravel-fidelity@sha256:945d685a4d4d5900d3f6ea7fca8b343ec41bde6a9f8e9f345732806b06fb83e1
+#
+# FAULT_* em vigor nos containers durante o cenário (printenv):
+#   airlineshub: FAULT_FLIGHT_P=0 FAULT_FLIGHT_TTL_SEC=0 FAULT_SELL_P=0 FAULT_SELL_TTL_SEC=0 
+#   exchange: FAULT_CONVERT_P=0 FAULT_CONVERT_TTL_SEC=0 
+#   fidelity: FAULT_BONUS_P=0.5 FAULT_BONUS_TTL_SEC=10 
+
+
+== Cenário: crash
+   falha no endpoint de BONUS, serviço fidelity: FAULT_BONUS_P=0.5 FAULT_BONUS_TTL_SEC=10
+   8 compras de IMD200 em 2026-12-05 para o usuário cen1796165614, uma a cada 1 s
+
+== Preparando: recriando AirlinesHub, Exchange e Fidelity (falha ligada em fidelity)
+   pronto: estoque reiniciado, falha ligada em fidelity, IMDTravel reiniciado
+
+== Compras
+   nº   t(s)   status duração   resultado
+   1    +0     201    1.003004s valueBRL=2584.93  rate=5.5057
+   2    +1     201    0.636541s valueBRL=2584.93  rate=5.5057
+   3    +2     201    0.485984s valueBRL=2584.93  rate=5.5057
+   4    +3     201    0.797551s valueBRL=2584.93  rate=5.5057
+   5    +4     201    0.766300s valueBRL=2584.93  rate=5.5057
+   6    +5     201    0.945679s valueBRL=2584.93  rate=5.5057
+   7    +6     201    0.799914s valueBRL=2584.93  rate=5.5057
+   8    +7     201    0.904052s valueBRL=2584.93  rate=5.5057
+
+== Balanço
+   esperando o Fidelity voltar para contar os bônus...
+   compras respondidas com 201                  8 de 8
+   compras respondidas com 500                  0
+   assentos consumidos no AirlinesHub           8  (estoque 20 → 12)
+   vendas registradas no IMDTravel (/sales)     8
+   bônus creditados no Fidelity                 ?
+
+   ✓ estoque, vendas e bônus batem
+
+== Caminho da compra cen1796165614-1 pelos logs (X-Correlation-Id)
+   22:53:55.500  imdtravel  requisicao.recebida  /buyTicket
+   22:53:55.531  imdtravel  chamada.enviada  /flight?flight=IMD200&day=2026-12-05
+   22:53:55.537  airlineshub  requisicao.recebida  /flight?flight=IMD200&day=2026-12-05
+   22:53:55.585  airlineshub  resposta.enviada  ms=49  /flight?flight=IMD200&day=2026-12-05  status=200
+   22:53:55.586  imdtravel  chamada.respondida  ms=54  /flight?flight=IMD200&day=2026-12-05  status=200
+   22:53:55.591  imdtravel  chamada.enviada  /convert
+   22:53:55.594  exchange  requisicao.recebida  /convert
+   22:53:55.595  exchange  resposta.enviada  ms=1  /convert  status=200
+   22:53:55.596  imdtravel  chamada.respondida  ms=4  /convert  status=200
+   22:53:55.602  imdtravel  chamada.enviada  /sell
+   22:53:55.608  airlineshub  requisicao.recebida  /sell
+   22:53:56.365  airlineshub  resposta.enviada  ms=756  /sell  status=201
+   22:53:56.367  imdtravel  chamada.respondida  ms=764  /sell  status=201
+   22:53:56.399  imdtravel  chamada.enviada  /bonus
+   22:53:56.404  fidelity  requisicao.recebida  /bonus
+   22:53:56.479  fidelity  resposta.enviada  ms=74  /bonus  status=201
+   22:53:56.480  imdtravel  chamada.respondida  ms=80  /bonus  status=201
+   22:53:56.482  imdtravel  compra.concluida  ms=952
+   22:53:56.495  imdtravel  resposta.enviada  ms=994  /buyTicket  status=201
+
+== Eventos da falha em fidelity (todas as compras)
+   22:54:00.379  cen1796165614-5  falha.disparada  fimJanela=22:54:10.379
+   22:54:00.381  cen1796165614-5  falha.aplicada  ms=0  disparou=true  fimJanela=22:54:10.379
+   22:54:00.385  cen1796165614-5  resposta.omitida  ms=6
+   22:54:00.396  -  falha.crash.inicio  fimJanela=22:54:10.379
+   22:54:10.384  -  falha.crash.fim  ms=10002
+   22:54:10.668  cen1796165614-6  falha.disparada  fimJanela=22:54:20.668
+   22:54:10.668  cen1796165614-6  falha.janela.fechada  fimJanela=22:54:10.379
+   22:54:10.669  cen1796165614-6  falha.aplicada  ms=0  disparou=true  fimJanela=22:54:20.668
+   22:54:10.669  cen1796165614-6  resposta.omitida  ms=1
+   22:54:10.672  -  falha.crash.inicio  fimJanela=22:54:20.668
+   22:54:20.676  -  falha.crash.fim  ms=10007
+   22:54:20.757  cen1796165614-7  falha.disparada  fimJanela=22:54:30.757
+   22:54:20.757  cen1796165614-7  falha.janela.fechada  fimJanela=22:54:20.668
+   22:54:20.758  cen1796165614-7  falha.aplicada  ms=0  disparou=true  fimJanela=22:54:30.757
+   22:54:20.758  cen1796165614-7  resposta.omitida  ms=1
+   22:54:20.760  -  falha.crash.inicio  fimJanela=22:54:30.757
+   22:54:30.760  -  falha.crash.fim  ms=10002
+   22:54:30.861  cen1796165614-8  falha.janela.fechada  fimJanela=22:54:30.757
+   22:54:30.862  cen1796165614-8  falha.aplicada  ms=0  disparou=true  fimJanela=22:54:40.861
+   22:54:30.862  cen1796165614-8  falha.disparada  fimJanela=22:54:40.861
+   22:54:30.862  cen1796165614-8  resposta.omitida  ms=1
+   22:54:30.865  -  falha.crash.inicio  fimJanela=22:54:40.861
+   22:54:40.863  -  falha.crash.fim  ms=10001
+   22:54:41.336  cen1796165614-5  falha.janela.fechada  fimJanela=22:54:40.861
+   22:54:41.363  cen1796165614-7  falha.aplicada  ms=0  disparou=true  fimJanela=22:54:51.362
+   22:54:41.363  cen1796165614-7  falha.disparada  fimJanela=22:54:51.362
+   22:54:41.363  cen1796165614-7  resposta.omitida  ms=1
+   22:54:41.368  -  falha.crash.inicio  fimJanela=22:54:51.362
+   22:54:51.367  -  falha.crash.fim  ms=10004
+   22:54:51.966  cen1796165614-7  falha.janela.fechada  fimJanela=22:54:51.362
+   22:54:51.975  cen1796165614-8  falha.disparada  fimJanela=22:55:01.975
+   22:54:51.976  cen1796165614-8  falha.aplicada  ms=0  disparou=true  fimJanela=22:55:01.975
+   22:54:51.977  cen1796165614-8  resposta.omitida  ms=2
+   22:54:51.980  -  falha.crash.inicio  fimJanela=22:55:01.975
+
+(runner) falha desligada: fidelity recriado com os valores padrão e IMDTravel reiniciado
+
+(runner: IMDTravel reiniciado; o Fidelity NÃO foi recriado, a falha continua ativa)
+== Com a falha ainda ativa: até 60 s para o outbox esvaziar
+outbox vazio
+health: {"status":"ok","uptimeS":14,"bonusPendentes":0}
+entradas no Fidelity por cid: {"user":"cen1796165614","totalPoints":3752,"entradas":8,"porCid":{"cen1796165614-1":1,"cen1796165614-2":1,"cen1796165614-3":1,"cen1796165614-4":1,"cen1796165614-5":1,"cen1796165614-6":1,"cen1796165614-7":1,"cen1796165614-8":1},"duplicados":0}
+== Desligando a falha (Fidelity recriado: começa sem pontos em memória) e reiniciando o IMDTravel
+outbox vazio
+health: {"status":"ok","uptimeS":2,"bonusPendentes":0}
+entradas no Fidelity por cid: {"user":"cen1796165614","totalPoints":0,"entradas":0,"porCid":{},"duplicados":0}
+== Eventos do outbox (imdtravel), sem as esperas de assentamento
+  22:54:00.394 cen1796165614-5 bonus.pendente   tentativas=- ms=- fidelity POST /bonus: conexão encerrada sem resposta (EOFException: EO
+  22:54:00.405 cen1796165614-5 bonus.pendente_registrado ENVIADA_SEM_RESPOSTA  tentativas=- ms=- 
+  22:54:01.723 cen1796165614-6 bonus.pendente   tentativas=- ms=- fidelity POST /bonus: conexão não estabelecida (ClosedChannelException
+  22:54:01.725 cen1796165614-6 bonus.pendente_registrado NAO_ENVIADA  tentativas=- ms=- 
+  22:54:02.623 cen1796165614-7 bonus.pendente   tentativas=- ms=- fidelity POST /bonus: conexão não estabelecida (ClosedChannelException
+  22:54:02.624 cen1796165614-7 bonus.pendente_registrado NAO_ENVIADA  tentativas=- ms=- 
+  22:54:03.781 cen1796165614-8 bonus.pendente   tentativas=- ms=- fidelity POST /bonus: conexão não estabelecida (ClosedChannelException
+  22:54:03.783 cen1796165614-8 bonus.pendente_registrado NAO_ENVIADA  tentativas=- ms=- 
+  22:54:10.675 cen1796165614-6 bonus.reenvio_falhou ENVIADA_SEM_RESPOSTA  tentativas=2 ms=- fidelity POST /bonus (reenvio): conexão encerrada sem resposta (EOFExc
+  22:54:20.760 cen1796165614-7 bonus.reenvio_falhou ENVIADA_SEM_RESPOSTA  tentativas=2 ms=- fidelity POST /bonus (reenvio): conexão encerrada sem resposta (EOFExc
+  22:54:30.864 cen1796165614-8 bonus.reenvio_falhou ENVIADA_SEM_RESPOSTA  tentativas=2 ms=- fidelity POST /bonus (reenvio): conexão encerrada sem resposta (EOFExc
+  22:54:41.346 cen1796165614-5 bonus.entregue  reenviado tentativas=2 ms=40950 
+  22:54:41.357 cen1796165614-6 bonus.entregue  reenviado tentativas=3 ms=39633 
+  22:54:41.367 cen1796165614-7 bonus.reenvio_falhou ENVIADA_SEM_RESPOSTA  tentativas=3 ms=- fidelity POST /bonus (reenvio): conexão encerrada sem resposta (EOFExc
+  22:54:51.971 cen1796165614-7 bonus.entregue  reenviado tentativas=4 ms=49347 
+  22:54:51.979 cen1796165614-8 bonus.reenvio_falhou ENVIADA_SEM_RESPOSTA  tentativas=3 ms=- fidelity POST /bonus (reenvio): conexão encerrada sem resposta (EOFExc
+  22:55:02.683 cen1796165614-8 bonus.reenvio_falhou ENVIADA_SEM_RESPOSTA  tentativas=4 ms=- fidelity POST /bonus (reenvio): conexão encerrada sem resposta (EOFExc
+  22:55:13.320 cen1796165614-8 bonus.entregue  reenviado tentativas=5 ms=69538 
+consultas ao /points que falharam (Fidelity fora): 217
