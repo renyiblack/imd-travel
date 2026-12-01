@@ -1,0 +1,227 @@
+package br.ufrn.imd.imdtravel.compra;
+
+import br.ufrn.imd.imdtravel.client.Chamadas;
+import br.ufrn.imd.imdtravel.client.Dependencias;
+import br.ufrn.imd.imdtravel.client.FalhaDependenciaException;
+import br.ufrn.imd.imdtravel.client.TimeoutPorChamadaRequestFactory;
+import br.ufrn.imd.imdtravel.client.TipoFalha;
+import br.ufrn.imd.imdtravel.prazo.ParametrosPrazo;
+import br.ufrn.imd.imdtravel.vendas.RegistroVendas;
+import br.ufrn.imd.imdtravel.vendas.VendaRegistrada;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.sun.net.httpserver.HttpExchange;
+import com.sun.net.httpserver.HttpServer;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.io.IOException;
+import java.net.InetSocketAddress;
+import java.net.ServerSocket;
+import java.net.http.HttpClient;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
+import java.time.Duration;
+import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * O CompraService contra servidores HTTP locais de verdade (HttpServer do JDK), com o mesmo
+ * cliente HTTP da aplicação: os timeouts e a classificação das falhas são os reais.
+ *
+ * Parâmetros encolhidos para o teste ser rápido: prazo 2000, margem 50, conexão 100,
+ * flight 300, convert 300, sell 600 (mínimo 400), bonus 300.
+ */
+class CompraServiceTest {
+
+    enum Comportamento { NORMAL, PENDURAR, FECHAR_SEM_RESPOSTA }
+
+    private static final ParametrosPrazo PARAMETROS = new ParametrosPrazo(2000, 50, 100, 300, 300, 600, 400, 300);
+    private static final PedidoCompra PEDIDO = new PedidoCompra("IMD200", "2026-12-05", "ana");
+
+    @TempDir
+    Path pasta;
+
+    private HttpServer servidor;
+    private final CountDownLatch soltar = new CountDownLatch(1);
+    private volatile Comportamento flight = Comportamento.NORMAL;
+    private volatile Comportamento sell = Comportamento.NORMAL;
+    private final AtomicInteger sells = new AtomicInteger();
+    private final AtomicInteger bonus = new AtomicInteger();
+    private RegistroVendas registro;
+    private TimeoutPorChamadaRequestFactory fabrica;
+
+    @BeforeEach
+    void subir() throws IOException {
+        servidor = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        servidor.setExecutor(Executors.newCachedThreadPool());
+        servidor.createContext("/flight", ex -> responder(ex, flight,
+                "{\"flight\":\"IMD200\",\"day\":\"2026-12-05\",\"priceUSD\":469.50,\"seatsAvailable\":20}", 200));
+        servidor.createContext("/convert", ex -> responder(ex, Comportamento.NORMAL,
+                "{\"rate\":5.5,\"asOf\":\"2026-12-01T10:00:00Z\"}", 200));
+        servidor.createContext("/sell", ex -> {
+            sells.incrementAndGet();
+            responder(ex, sell, "{\"transactionId\":\"tx-1\",\"seatsRemaining\":19}", 201);
+        });
+        servidor.createContext("/bonus", ex -> {
+            bonus.incrementAndGet();
+            responder(ex, Comportamento.NORMAL, "{\"user\":\"ana\",\"totalPoints\":469}", 201);
+        });
+        servidor.start();
+        registro = new RegistroVendas(pasta.toString(), new ObjectMapper());
+        fabrica = new TimeoutPorChamadaRequestFactory(HttpClient.newBuilder()
+                .connectTimeout(Duration.ofMillis(PARAMETROS.conexaoMs()))
+                .version(HttpClient.Version.HTTP_1_1)
+                .build());
+    }
+
+    @AfterEach
+    void descer() {
+        soltar.countDown();
+        servidor.stop(0);
+    }
+
+    private void responder(HttpExchange ex, Comportamento c, String corpo, int status) throws IOException {
+        ex.getRequestBody().readAllBytes();
+        switch (c) {
+            case PENDURAR -> {
+                try {
+                    soltar.await(10, TimeUnit.SECONDS);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+                ex.close();
+            }
+            // Uma exceção no handler faz o HttpServer fechar a conexão sem mandar nenhum byte.
+            case FECHAR_SEM_RESPOSTA -> throw new IOException("fecha sem responder");
+            case NORMAL -> {
+                byte[] b = corpo.getBytes(StandardCharsets.UTF_8);
+                ex.getResponseHeaders().set("Content-Type", "application/json");
+                ex.sendResponseHeaders(status, b.length);
+                ex.getResponseBody().write(b);
+                ex.close();
+            }
+        }
+    }
+
+    private CompraService servico(String urlFidelity) {
+        String base = "http://127.0.0.1:" + servidor.getAddress().getPort();
+        return new CompraService(
+                Dependencias.cliente("airlineshub", base, fabrica),
+                Dependencias.cliente("exchange", base, fabrica),
+                Dependencias.cliente("fidelity", urlFidelity == null ? base : urlFidelity, fabrica),
+                registro, new Chamadas(PARAMETROS), PARAMETROS);
+    }
+
+    private static String portaFechada() throws IOException {
+        try (ServerSocket s = new ServerSocket(0)) {
+            return "http://127.0.0.1:" + s.getLocalPort();
+        }
+    }
+
+    private static long ms(long desdeNanos) {
+        return (System.nanoTime() - desdeNanos) / 1_000_000;
+    }
+
+    @Test
+    void caminhoNormalConfirmaGravaECreditaOBonus() {
+        RespostaCompra r = servico(null).comprar(PEDIDO, System.nanoTime());
+
+        assertTrue(r.vendaConfirmada());
+        assertFalse(r.degraded());
+        assertEquals(List.of(), r.degradations());
+        assertEquals("tx-1", r.transactionId());
+        assertEquals(1, bonus.get());
+        List<VendaRegistrada> vendas = registro.listar();
+        assertEquals(1, vendas.size());
+        assertEquals(VendaRegistrada.CONFIRMADA, vendas.get(0).status());
+        assertEquals("tx-1", vendas.get(0).transactionId());
+        assertEquals("2026-12-01T10:00:00Z", vendas.get(0).rateAsOf());
+    }
+
+    @Test
+    void sellSemRespostaViraVendaNaoConfirmadaSemRepetirESemBonus() {
+        sell = Comportamento.PENDURAR;
+        long t0 = System.nanoTime();
+        RespostaCompra r = servico(null).comprar(PEDIDO, t0);
+
+        assertTrue(ms(t0) < PARAMETROS.compraMs(), "respondeu dentro do prazo: " + ms(t0) + " ms");
+        assertFalse(r.vendaConfirmada());
+        assertNull(r.transactionId());
+        assertEquals(List.of(Degradacao.SALE_UNCONFIRMED), r.degradations());
+        assertEquals(1, sells.get(), "o /sell não é repetido");
+        assertEquals(0, bonus.get(), "venda não confirmada não recebe bônus");
+        VendaRegistrada v = registro.listar().get(0);
+        assertEquals(VendaRegistrada.NAO_CONFIRMADA, v.status());
+        assertNull(v.transactionId());
+        assertEquals(r.valueBRL(), v.valueBRL());
+    }
+
+    @Test
+    void conexaoFechadaSemRespostaNoSellTambemEhNaoConfirmada() {
+        sell = Comportamento.FECHAR_SEM_RESPOSTA;
+        RespostaCompra r = servico(null).comprar(PEDIDO, System.nanoTime());
+
+        assertEquals(List.of(Degradacao.SALE_UNCONFIRMED), r.degradations());
+        assertEquals(1, sells.get());
+        assertEquals(VendaRegistrada.NAO_CONFIRMADA, registro.listar().get(0).status());
+    }
+
+    @Test
+    void fidelityForaViraBonusPendenteComAVendaJaGravada() throws IOException {
+        RespostaCompra r = servico(portaFechada()).comprar(PEDIDO, System.nanoTime());
+
+        assertTrue(r.vendaConfirmada());
+        assertEquals(List.of(Degradacao.BONUS_PENDING), r.degradations());
+        assertEquals("tx-1", r.transactionId());
+        assertEquals(VendaRegistrada.CONFIRMADA, registro.listar().get(0).status());
+    }
+
+    @Test
+    void flightSemRespostaFalhaRapidoSemVender() {
+        flight = Comportamento.PENDURAR;
+        long t0 = System.nanoTime();
+        FalhaDependenciaException e = assertThrows(FalhaDependenciaException.class,
+                () -> servico(null).comprar(PEDIDO, t0));
+
+        assertEquals(TipoFalha.ENVIADA_SEM_RESPOSTA, e.tipo());
+        assertTrue(ms(t0) < PARAMETROS.flightMs() + 200, "falhou no timeout do /flight: " + ms(t0) + " ms");
+        assertEquals(0, sells.get());
+        assertTrue(registro.listar().isEmpty());
+    }
+
+    @Test
+    void semOrcamentoMinimoOSellNemComeca() {
+        // A requisição "chegou" há 1580 ms: restam ~420. /flight e /convert cabem (mínimo 100),
+        // mas para o /sell sobram ~420 − 50 de margem < 400 exigidos.
+        long chegada = System.nanoTime() - Duration.ofMillis(1580).toNanos();
+        FalhaDependenciaException e = assertThrows(FalhaDependenciaException.class,
+                () -> servico(null).comprar(PEDIDO, chegada));
+
+        assertEquals(TipoFalha.NAO_ENVIADA, e.tipo());
+        assertEquals("POST /sell", e.operacao());
+        assertEquals(0, sells.get(), "nenhum /sell sem orçamento mínimo");
+        assertTrue(registro.listar().isEmpty());
+    }
+
+    @Test
+    void depoisDoPrazoNenhumaChamadaComeca() {
+        long chegada = System.nanoTime() - Duration.ofMillis(2100).toNanos();
+        FalhaDependenciaException e = assertThrows(FalhaDependenciaException.class,
+                () -> servico(null).comprar(PEDIDO, chegada));
+
+        assertEquals(TipoFalha.NAO_ENVIADA, e.tipo());
+        assertEquals("GET /flight", e.operacao());
+        assertEquals(0, sells.get());
+    }
+}

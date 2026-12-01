@@ -33,8 +33,8 @@ public class ImdTravelController {
     }
 
     /**
-     * 0. POST /buyTicket: 201 compra concluída; 400/404/409 erros do pedido; 500 falha de dependência.
-     * O prazo da compra conta da chegada da requisição, registrada pelo CorrelacaoFilter.
+     * 0. POST /buyTicket: 201 venda confirmada; 200 venda não confirmada (sale-unconfirmed);
+     * 400/404/409 erros do pedido; 500 falha de dependência sem venda.
      */
     @PostMapping("/buyTicket")
     public ResponseEntity<RespostaCompra> buyTicket(@RequestBody(required = false) PedidoCompra pedido,
@@ -45,7 +45,7 @@ public class ImdTravelController {
         }
         pedido.validar();
         RespostaCompra resposta = compras.comprar(pedido, chegadaNanos != null ? chegadaNanos : System.nanoTime());
-        return ResponseEntity.status(HttpStatus.CREATED).body(resposta);
+        return ResponseEntity.status(resposta.vendaConfirmada() ? HttpStatus.CREATED : HttpStatus.OK).body(resposta);
     }
 
     /** O registro local de vendas, para comparar com o estoque do AirlinesHub. */
