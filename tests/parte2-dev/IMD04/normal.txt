@@ -1,0 +1,58 @@
+# Comando: MANTER=1 ./cenario.sh normal
+# Início (UTC): 2026-12-01T22:06:48Z
+# Commit: ffd2982 (IMD04: taxa validada + cache de preço)
+# IMDTravel: imdtravel-imdtravel:parte2 sha256:2cba22748bc9e9a629d41793f6
+# airlineshub: gibeonufrn/imdtravel-airlineshub@sha256:93bdd9e56bb40b107b5c36e84a49f17cb51e146f65c673c2cea9d6da3e3a7d25
+# exchange: gibeonufrn/imdtravel-exchange@sha256:c180e6b4272a11f47d4c93a8748bd1d5c52beb8bb91f91065d6f448f5abf23f3
+# fidelity: gibeonufrn/imdtravel-fidelity@sha256:945d685a4d4d5900d3f6ea7fca8b343ec41bde6a9f8e9f345732806b06fb83e1
+#
+# FAULT_* em vigor nos containers durante o cenário (printenv):
+#   airlineshub: FAULT_FLIGHT_P=0 FAULT_FLIGHT_TTL_SEC=0 FAULT_SELL_P=0 FAULT_SELL_TTL_SEC=0 
+#   exchange: FAULT_CONVERT_P=0 FAULT_CONVERT_TTL_SEC=0 
+#   fidelity: FAULT_BONUS_P=0 FAULT_BONUS_TTL_SEC=0 
+
+
+== Cenário: normal
+   5 compras de IMD200 em 2026-12-05 para o usuário cen1796162810, uma a cada 1 s
+
+== Preparando: recriando AirlinesHub, Exchange e Fidelity
+   pronto: estoque reiniciado, IMDTravel reiniciado
+
+== Compras
+   nº   t(s)   status duração   resultado
+   1    +0     201    1.103673s valueBRL=2579.39  rate=5.4939
+   2    +1     201    0.652168s valueBRL=2579.39  rate=5.4939
+   3    +2     201    0.628116s valueBRL=2579.39  rate=5.4939
+   4    +3     201    0.625074s valueBRL=2579.39  rate=5.4939
+   5    +4     201    0.753218s valueBRL=2579.39  rate=5.4939
+
+== Balanço
+   compras respondidas com 201                  5 de 5
+   compras respondidas com 500                  0
+   assentos consumidos no AirlinesHub           5  (estoque 20 → 15)
+   vendas registradas no IMDTravel (/sales)     5
+   bônus creditados no Fidelity                 5
+
+   ✓ estoque, vendas e bônus batem
+
+== Caminho da compra cen1796162810-1 pelos logs (X-Correlation-Id)
+   22:07:11.493  imdtravel  requisicao.recebida  /buyTicket
+   22:07:11.511  imdtravel  chamada.enviada  /flight?flight=IMD200&day=2026-12-05
+   22:07:11.517  airlineshub  requisicao.recebida  /flight?flight=IMD200&day=2026-12-05
+   22:07:11.559  airlineshub  resposta.enviada  ms=43  /flight?flight=IMD200&day=2026-12-05  status=200
+   22:07:11.560  imdtravel  chamada.respondida  ms=48  /flight?flight=IMD200&day=2026-12-05  status=200
+   22:07:11.566  imdtravel  chamada.enviada  /convert
+   22:07:11.569  exchange  requisicao.recebida  /convert
+   22:07:11.571  exchange  resposta.enviada  ms=2  /convert  status=200
+   22:07:11.573  imdtravel  chamada.respondida  ms=5  /convert  status=200
+   22:07:11.578  imdtravel  chamada.enviada  /sell
+   22:07:11.581  airlineshub  requisicao.recebida  /sell
+   22:07:12.455  airlineshub  resposta.enviada  ms=874  /sell  status=201
+   22:07:12.455  imdtravel  chamada.respondida  ms=877  /sell  status=201
+   22:07:12.482  imdtravel  chamada.enviada  /bonus
+   22:07:12.488  fidelity  requisicao.recebida  /bonus
+   22:07:12.579  fidelity  resposta.enviada  ms=93  /bonus  status=201
+   22:07:12.580  imdtravel  chamada.respondida  ms=98  /bonus  status=201
+   22:07:12.582  imdtravel  compra.concluida  ms=1071
+   22:07:12.591  imdtravel  resposta.enviada  ms=1098  /buyTicket  status=201
+

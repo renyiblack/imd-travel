@@ -1,0 +1,91 @@
+# P1 com dependência pausada: exchange
+# Início (UTC): 2026-12-01T22:18:49Z
+# Commit: ffd2982 (IMD04: taxa validada + cache de preço)
+# IMDTravel: imdtravel-imdtravel:parte2 sha256:2cba22748bc9e9a629d41793f6
+# airlineshub: gibeonufrn/imdtravel-airlineshub@sha256:93bdd9e56bb40b107b5c36e84a49f17cb51e146f65c673c2cea9d6da3e3a7d25  FAULT_FLIGHT_P=0 FAULT_FLIGHT_TTL_SEC=0 FAULT_SELL_P=0 FAULT_SELL_TTL_SEC=0 
+# exchange: gibeonufrn/imdtravel-exchange@sha256:c180e6b4272a11f47d4c93a8748bd1d5c52beb8bb91f91065d6f448f5abf23f3  FAULT_CONVERT_P=0 FAULT_CONVERT_TTL_SEC=0 
+# fidelity: gibeonufrn/imdtravel-fidelity@sha256:945d685a4d4d5900d3f6ea7fca8b343ec41bde6a9f8e9f345732806b06fb83e1  FAULT_BONUS_P=0 FAULT_BONUS_TTL_SEC=0 
+# Compras: 3 × POST /buyTicket {IMD100, 2026-12-03, pau1796163529}, cid pau1796163529-i, uma por segundo, em paralelo,
+#          curl -s --max-time 60 -w '%{http_code} %{time_total}'
+
+estoque de IMD100/2026-12-03 antes: 20
+$ docker compose pause exchange
+ Container imd-travel-exchange-1  Paused
+
+nº  t(s)   status duração   corpo
+1    +0     201    1.735961s   {"transactionId":"a7d1fcf7-7c74-40a3-8f79-849b7926df87","flight":"IMD100","day":"2026-12-03","user":"pau1796163529","val
+2    +1     201    1.816501s   {"transactionId":"ca2418ae-2d20-454d-a01a-d1a0f495f7a4","flight":"IMD100","day":"2026-12-03","user":"pau1796163529","val
+3    +2     201    1.897289s   {"transactionId":"3d8c7251-2e39-4a67-9bc5-628ec24b4219","flight":"IMD100","day":"2026-12-03","user":"pau1796163529","val
+
+$ docker compose unpause exchange
+ Container imd-travel-exchange-1  Unpaused
+aguardando 15 s para as requisições presas no IMDTravel terminarem...
+assentos consumidos no AirlinesHub        3  (estoque 20 → 17)
+vendas registradas no IMDTravel (/sales)  3  (por status: {"confirmed":3})
+bônus creditados no Fidelity              3
+
+== Eventos das compras pelos logs (imdtravel + exchange)
+22:18:52.301  imdtravel  pau1796163529-1  requisicao.recebida  /buyTicket
+22:18:52.325  imdtravel  pau1796163529-1  chamada.enviada  /flight?flight=IMD100&day=2026-12-03
+22:18:52.332  imdtravel  pau1796163529-1  chamada.respondida  ms=6  /flight?flight=IMD100&day=2026-12-03  status=200
+22:18:52.340  imdtravel  pau1796163529-1  chamada.enviada  /convert
+22:18:52.843  imdtravel  pau1796163529-1  chamada.falhou  ms=501  /convert  HttpTimeoutException: Request timed out
+22:18:52.843  imdtravel  pau1796163529-1  chamada.timeout
+22:18:52.844  imdtravel  pau1796163529-1  chamada.enviada  /convert
+22:18:52.848  imdtravel  taxa-refresh  chamada.falhou  ms=500  /convert  HttpTimeoutException: Request timed out
+22:18:52.848  imdtravel  taxa-refresh  chamada.timeout
+22:18:53.345  imdtravel  pau1796163529-2  requisicao.recebida  /buyTicket
+22:18:53.346  imdtravel  pau1796163529-1  chamada.falhou  ms=501  /convert  HttpTimeoutException: Request timed out
+22:18:53.346  imdtravel  pau1796163529-1  chamada.timeout
+22:18:53.346  imdtravel  pau1796163529-1  taxa.cache_usada
+22:18:53.348  imdtravel  pau1796163529-2  chamada.enviada  /flight?flight=IMD100&day=2026-12-03
+22:18:53.351  imdtravel  pau1796163529-1  chamada.enviada  /sell
+22:18:53.353  imdtravel  pau1796163529-2  chamada.respondida  ms=5  /flight?flight=IMD100&day=2026-12-03  status=200
+22:18:53.356  imdtravel  pau1796163529-2  chamada.enviada  /convert
+22:18:53.857  imdtravel  pau1796163529-2  chamada.falhou  ms=501  /convert  HttpTimeoutException: Request timed out
+22:18:53.857  imdtravel  pau1796163529-2  chamada.timeout
+22:18:53.858  imdtravel  pau1796163529-2  chamada.enviada  /convert
+22:18:53.963  imdtravel  pau1796163529-1  chamada.respondida  ms=611  /sell  status=201
+22:18:53.976  imdtravel  pau1796163529-1  chamada.enviada  /bonus
+22:18:54.020  imdtravel  pau1796163529-1  chamada.respondida  ms=43  /bonus  status=201
+22:18:54.022  imdtravel  pau1796163529-1  compra.concluida  ms=1698
+22:18:54.032  imdtravel  pau1796163529-1  resposta.enviada  ms=1730  /buyTicket  status=201
+22:18:54.360  imdtravel  pau1796163529-2  chamada.falhou  ms=501  /convert  HttpTimeoutException: Request timed out
+22:18:54.360  imdtravel  pau1796163529-2  chamada.timeout
+22:18:54.361  imdtravel  pau1796163529-2  taxa.cache_usada
+22:18:54.361  imdtravel  pau1796163529-2  chamada.enviada  /sell
+22:18:54.368  imdtravel  pau1796163529-3  requisicao.recebida  /buyTicket
+22:18:54.370  imdtravel  pau1796163529-3  chamada.enviada  /flight?flight=IMD100&day=2026-12-03
+22:18:54.375  imdtravel  pau1796163529-3  chamada.respondida  ms=4  /flight?flight=IMD100&day=2026-12-03  status=200
+22:18:54.377  imdtravel  pau1796163529-3  chamada.enviada  /convert
+22:18:54.879  imdtravel  pau1796163529-3  chamada.falhou  ms=501  /convert  HttpTimeoutException: Request timed out
+22:18:54.879  imdtravel  pau1796163529-3  chamada.timeout
+22:18:54.880  imdtravel  pau1796163529-3  chamada.enviada  /convert
+22:18:55.143  imdtravel  pau1796163529-2  chamada.respondida  ms=781  /sell  status=201
+22:18:55.148  imdtravel  pau1796163529-2  chamada.enviada  /bonus
+22:18:55.154  imdtravel  pau1796163529-2  chamada.respondida  ms=6  /bonus  status=201
+22:18:55.155  imdtravel  pau1796163529-2  compra.concluida  ms=1808
+22:18:55.157  imdtravel  pau1796163529-2  resposta.enviada  ms=1811  /buyTicket  status=201
+22:18:55.381  imdtravel  pau1796163529-3  chamada.falhou  ms=501  /convert  HttpTimeoutException: Request timed out
+22:18:55.382  imdtravel  pau1796163529-3  chamada.timeout
+22:18:55.382  imdtravel  pau1796163529-3  taxa.cache_usada
+22:18:55.383  imdtravel  pau1796163529-3  chamada.enviada  /sell
+22:18:56.247  imdtravel  pau1796163529-3  chamada.respondida  ms=863  /sell  status=201
+22:18:56.251  imdtravel  pau1796163529-3  chamada.enviada  /bonus
+22:18:56.258  imdtravel  pau1796163529-3  chamada.respondida  ms=6  /bonus  status=201
+22:18:56.259  imdtravel  pau1796163529-3  compra.concluida  ms=1889
+22:18:56.261  imdtravel  pau1796163529-3  resposta.enviada  ms=1892  /buyTicket  status=201
+22:18:56.643  exchange  pau1796163529-1  requisicao.recebida  /convert
+22:18:56.644  exchange  pau1796163529-1  requisicao.recebida  /convert
+22:18:56.645  exchange  pau1796163529-1  resposta.enviada  ms=1  /convert  status=200
+22:18:56.645  exchange  pau1796163529-2  requisicao.recebida  /convert
+22:18:56.645  exchange  pau1796163529-1  resposta.enviada  ms=1  /convert  status=200
+22:18:56.647  exchange  pau1796163529-2  resposta.enviada  ms=1  /convert  status=200
+22:18:56.648  exchange  pau1796163529-2  requisicao.recebida  /convert
+22:18:56.648  exchange  pau1796163529-3  requisicao.recebida  /convert
+22:18:56.649  exchange  pau1796163529-2  resposta.enviada  ms=1  /convert  status=200
+22:18:56.650  exchange  pau1796163529-3  resposta.enviada  ms=2  /convert  status=200
+22:18:56.650  exchange  pau1796163529-3  requisicao.recebida  /convert
+22:18:56.652  exchange  pau1796163529-3  resposta.enviada  ms=1  /convert  status=200
+
+(IMDTravel reiniciado depois do balanço)
