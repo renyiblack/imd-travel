@@ -1,5 +1,6 @@
 package br.ufrn.imd.imdtravel.bonus;
 
+import br.ufrn.imd.imdtravel.SemDisjuntor;
 import br.ufrn.imd.imdtravel.RelogioDeTeste;
 import br.ufrn.imd.imdtravel.ServidorDeTeste;
 import br.ufrn.imd.imdtravel.ServidorDeTeste.Resposta;
@@ -65,7 +66,7 @@ class EntregadorBonusTest {
                 .rota("/points", n -> points.apply(n))
                 .rota("/bonus", n -> bonus.apply(n));
         outbox = new OutboxBonus(pasta.toString(), new ObjectMapper());
-        entregador = new EntregadorBonus(fidelity.cliente("fidelity", PRAZOS.conexaoMs()), new Chamadas(PRAZOS),
+        entregador = new EntregadorBonus(fidelity.cliente("fidelity", PRAZOS.conexaoMs()), new Chamadas(PRAZOS, SemDisjuntor.disjuntores()),
                 PRAZOS, BONUS, outbox, relogio, contador);
     }
 

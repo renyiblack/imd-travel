@@ -1,6 +1,7 @@
 package br.ufrn.imd.imdtravel.web;
 
 import br.ufrn.imd.imdtravel.bonus.OutboxBonus;
+import br.ufrn.imd.imdtravel.client.Disjuntores;
 import br.ufrn.imd.imdtravel.compra.CompraService;
 import br.ufrn.imd.imdtravel.compra.PedidoCompra;
 import br.ufrn.imd.imdtravel.compra.PedidoInvalidoException;
@@ -28,11 +29,14 @@ public class ImdTravelController {
     private final CompraService compras;
     private final RegistroVendas registro;
     private final OutboxBonus outbox;
+    private final Disjuntores disjuntores;
 
-    public ImdTravelController(CompraService compras, RegistroVendas registro, OutboxBonus outbox) {
+    public ImdTravelController(CompraService compras, RegistroVendas registro, OutboxBonus outbox,
+                               Disjuntores disjuntores) {
         this.compras = compras;
         this.registro = registro;
         this.outbox = outbox;
+        this.disjuntores = disjuntores;
     }
 
     /**
@@ -59,7 +63,8 @@ public class ImdTravelController {
 
     /**
      * Sinal de vida: verifica de fato o registro de vendas (arquivo, permissão e espaço).
-     * Também informa quantos bônus aguardam entrega no outbox, sem afetar o status.
+     * Também informa quantos bônus aguardam entrega no outbox e o estado de cada disjuntor, sem
+     * afetar o status.
      */
     @GetMapping("/health")
     public ResponseEntity<Map<String, Object>> health() {
@@ -68,6 +73,7 @@ public class ImdTravelController {
         corpo.put("status", problema == null ? "ok" : "down");
         corpo.put("uptimeS", Duration.between(inicio, Instant.now()).toSeconds());
         corpo.put("bonusPendentes", outbox.tamanho()); // informativo: não muda o status
+        corpo.put("disjuntores", disjuntores.estados()); // informativo: não muda o status
         if (problema != null) {
             corpo.put("reason", problema);
         }

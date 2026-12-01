@@ -94,6 +94,14 @@ services:
       BONUS_RETRY_MAX_MS: ${BONUS_RETRY_MAX_MS:-300}       # teto da espera crescente com o Fidelity fora
       BONUS_SETTLE_MS: ${BONUS_SETTLE_MS:-400}             # 2 consultas sem o cid, distantes disso, antes de reenviar
       BONUS_RETRY_TIMEOUT_MS: ${BONUS_RETRY_TIMEOUT_MS:-1000}
+      # Disjuntores (P7): um por dependência (airlineshub-flight, airlineshub-sell, exchange, fidelity).
+      CB_ENABLED: ${CB_ENABLED:-true}                     # false só para medir "sem disjuntor"
+      CB_SLIDING_WINDOW: ${CB_SLIDING_WINDOW:-4}           # janela, em chamadas
+      CB_MIN_CALLS: ${CB_MIN_CALLS:-3}                     # mínimo na janela antes de avaliar
+      CB_FAILURE_RATE_PCT: ${CB_FAILURE_RATE_PCT:-50}      # taxa de falha que abre
+      CB_OPEN_MS: ${CB_OPEN_MS:-10000}                     # tempo em aberto antes da chamada de teste
+      CB_FIDELITY_OPEN_MS: ${CB_FIDELITY_OPEN_MS:-30000}   # idem, fidelity (o teste do /bonus pode derrubá-lo de novo)
+      CB_HALF_OPEN_CALLS: ${CB_HALF_OPEN_CALLS:-1}         # chamadas de teste no meio-aberto
     ports:
       - "${IMDTRAVEL_HOST_PORT:-8080}:8080"   # a única porta exposta ao hospedeiro
     volumes:

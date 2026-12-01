@@ -1,5 +1,6 @@
 package br.ufrn.imd.imdtravel.taxa;
 
+import br.ufrn.imd.imdtravel.SemDisjuntor;
 import br.ufrn.imd.imdtravel.RelogioDeTeste;
 import br.ufrn.imd.imdtravel.ServidorDeTeste;
 import br.ufrn.imd.imdtravel.ServidorDeTeste.Resposta;
@@ -50,7 +51,7 @@ class ServicoTaxaTest {
         exchange = new ServidorDeTeste().rota("/convert",
                 n -> Resposta.ok(corpos.get(Math.min(n, corpos.size()) - 1)));
         ultima = new UltimaTaxaBoa(pasta.toString(), new ObjectMapper());
-        servico = new ServicoTaxa(exchange.cliente("exchange", 300), new Chamadas(PRAZOS), PRAZOS, TAXA, ultima, relogio);
+        servico = new ServicoTaxa(exchange.cliente("exchange", 300), new Chamadas(PRAZOS, SemDisjuntor.disjuntores()), PRAZOS, TAXA, ultima, relogio);
     }
 
     @AfterEach

@@ -1,13 +1,17 @@
 package br.ufrn.imd.imdtravel.compra;
 
 import br.ufrn.imd.imdtravel.RelogioDeTeste;
+import br.ufrn.imd.imdtravel.SemDisjuntor;
 import br.ufrn.imd.imdtravel.bonus.EntregadorBonus;
 import br.ufrn.imd.imdtravel.bonus.OutboxBonus;
 import br.ufrn.imd.imdtravel.bonus.ParametrosBonus;
 import br.ufrn.imd.imdtravel.client.Chamadas;
 import br.ufrn.imd.imdtravel.client.Dependencias;
+import br.ufrn.imd.imdtravel.client.DisjuntorAbertoException;
+import br.ufrn.imd.imdtravel.client.Disjuntores;
 import br.ufrn.imd.imdtravel.client.FalhaDependenciaException;
 import br.ufrn.imd.imdtravel.client.Mensagens.Voo;
+import br.ufrn.imd.imdtravel.client.ParametrosDisjuntor;
 import br.ufrn.imd.imdtravel.client.TimeoutPorChamadaRequestFactory;
 import br.ufrn.imd.imdtravel.client.TipoFalha;
 import br.ufrn.imd.imdtravel.prazo.ParametrosPrazo;
@@ -82,6 +86,8 @@ class CompraServiceTest {
     private CacheVoos cacheVoos;
     private UltimaTaxaBoa ultimaTaxa;
     private OutboxBonus outbox;
+    /** Desligados por padrão; os testes do disjuntor trocam por um ligado. */
+    private Disjuntores disjuntores = SemDisjuntor.disjuntores();
     /** O worker do bônus não roda aqui (tem testes próprios): só se verifica o que entra no outbox. */
     private final ScheduledThreadPoolExecutor workerParado = new ScheduledThreadPoolExecutor(1) {
         @Override
@@ -152,7 +158,7 @@ class CompraServiceTest {
         String base = "http://127.0.0.1:" + servidor.getAddress().getPort();
         RestClient airlinesHub = Dependencias.cliente("airlineshub", base, fabrica);
         RestClient fidelity = Dependencias.cliente("fidelity", urlFidelity == null ? base : urlFidelity, fabrica);
-        Chamadas chamadas = new Chamadas(PARAMETROS);
+        Chamadas chamadas = new Chamadas(PARAMETROS, disjuntores);
         return new CompraService(
                 airlinesHub,
                 fidelity,
@@ -314,5 +320,35 @@ class CompraServiceTest {
 
         assertEquals(List.of(Degradacao.RATE_CACHED, Degradacao.SALE_UNCONFIRMED), r.degradations());
         assertEquals(List.of("rate-cached", "sale-unconfirmed"), registro.listar().get(0).degradations());
+    }
+
+    @Test
+    void sellEmQuarentenaFalhaRapidoSemVender() {
+        disjuntores = new Disjuntores(new ParametrosDisjuntor(true, 4, 3, 50, 10_000, 30_000, 1));
+        CompraService servico = servico(null);
+        disjuntores.para("airlineshub", "POST /sell").transitionToOpenState();
+
+        long t0 = System.nanoTime();
+        FalhaDependenciaException e = assertThrows(FalhaDependenciaException.class,
+                () -> servico.comprar(PEDIDO, t0));
+        assertTrue(e instanceof DisjuntorAbertoException);
+        assertEquals(TipoFalha.NAO_ENVIADA, e.tipo());
+        assertTrue(e.getMessage().contains("quarentena"), e.getMessage());
+        assertTrue(ms(t0) < 300, "rápido: " + ms(t0) + " ms");
+        assertEquals(0, sells.get(), "nada vendido");
+        assertTrue(registro.listar().isEmpty());
+    }
+
+    @Test
+    void fidelityEmQuarentenaViraBonusPendenteSemChamar() {
+        disjuntores = new Disjuntores(new ParametrosDisjuntor(true, 4, 3, 50, 10_000, 30_000, 1));
+        CompraService servico = servico(null);
+        disjuntores.para("fidelity", "POST /bonus").transitionToOpenState();
+
+        RespostaCompra r = servico.comprar(PEDIDO, System.nanoTime());
+
+        assertEquals(List.of(Degradacao.BONUS_PENDING), r.degradations());
+        assertEquals(0, bonus.get(), "o Fidelity não foi chamado");
+        assertEquals(TipoFalha.NAO_ENVIADA, outbox.listar().get(0).ultimoTipoFalha());
     }
 }

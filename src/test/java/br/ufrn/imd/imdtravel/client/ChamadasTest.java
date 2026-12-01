@@ -1,5 +1,6 @@
 package br.ufrn.imd.imdtravel.client;
 
+import br.ufrn.imd.imdtravel.SemDisjuntor;
 import br.ufrn.imd.imdtravel.prazo.ParametrosPrazo;
 import br.ufrn.imd.imdtravel.prazo.Prazo;
 import org.junit.jupiter.api.Test;
@@ -16,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 class ChamadasTest {
 
     private final ParametrosPrazo parametros = new ParametrosPrazo(4500, 100, 300, 800, 500, 2500, 1500, 500);
-    private final Chamadas chamadas = new Chamadas(parametros);
+    private final Chamadas chamadas = new Chamadas(parametros, SemDisjuntor.disjuntores());
 
     @Test
     void defineOTimeoutDaChamadaPeloPrazoELimpaDepois() {

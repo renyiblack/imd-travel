@@ -1,6 +1,7 @@
 package br.ufrn.imd.imdtravel.taxa;
 
 import br.ufrn.imd.imdtravel.client.Chamadas;
+import br.ufrn.imd.imdtravel.client.DisjuntorAbertoException;
 import br.ufrn.imd.imdtravel.client.FalhaDependenciaException;
 import br.ufrn.imd.imdtravel.client.TipoFalha;
 import br.ufrn.imd.imdtravel.log.Correlacao;
@@ -78,6 +79,9 @@ public class ServicoTaxa {
                     return new TaxaObtida(valida.get().rate(), valida.get().asOf(), false);
                 }
                 motivo = "taxa recebida rejeitada";
+            } catch (DisjuntorAbertoException e) {
+                motivo = e.getMessage();
+                break; // em quarentena: nova tentativa também seria recusada
             } catch (FalhaDependenciaException e) {
                 motivo = e.getMessage();
             }
@@ -120,7 +124,8 @@ public class ServicoTaxa {
     /** Uma chamada ao /convert; guarda a taxa se for válida. Vazio = taxa rejeitada. */
     private Optional<Valida> buscar(Prazo prazo, String origem, int tentativa) {
         JsonNode corpo = chamadas.executar(prazo, DEP, OP, prazos.convertMs(), prazos.conexaoMs(),
-                () -> exchange.get().uri("/convert").retrieve().body(JsonNode.class));
+                () -> exchange.get().uri("/convert").retrieve().body(JsonNode.class),
+                resposta -> validador.validar(resposta) instanceof Rejeitada); // taxa rejeitada conta como falha
         Instant obtidaEm = relogio.instant();
         Resultado resultado = validador.validar(corpo);
         if (resultado instanceof Valida v) {

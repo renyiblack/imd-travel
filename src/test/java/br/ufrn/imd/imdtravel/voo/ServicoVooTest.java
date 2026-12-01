@@ -1,5 +1,6 @@
 package br.ufrn.imd.imdtravel.voo;
 
+import br.ufrn.imd.imdtravel.SemDisjuntor;
 import br.ufrn.imd.imdtravel.RelogioDeTeste;
 import br.ufrn.imd.imdtravel.ServidorDeTeste;
 import br.ufrn.imd.imdtravel.ServidorDeTeste.Resposta;
@@ -51,7 +52,7 @@ class ServicoVooTest {
     void subir() throws Exception {
         airlinesHub = new ServidorDeTeste().rota("/flight", n -> flight.apply(n));
         cache = new CacheVoos(pasta.toString(), new ObjectMapper());
-        servico = new ServicoVoo(airlinesHub.cliente("airlineshub", PRAZOS.conexaoMs()), new Chamadas(PRAZOS),
+        servico = new ServicoVoo(airlinesHub.cliente("airlineshub", PRAZOS.conexaoMs()), new Chamadas(PRAZOS, SemDisjuntor.disjuntores()),
                 PRAZOS, VOO, cache, relogio, executor);
     }
 
@@ -141,7 +142,7 @@ class ServicoVooTest {
 
         // Próxima compra, ainda na "janela": timeout de novo, mas agora há preço em cache.
         flight = n -> Resposta.pendurada(CORPO);
-        ServicoVoo outro = new ServicoVoo(airlinesHub.cliente("airlineshub", PRAZOS.conexaoMs()), new Chamadas(PRAZOS),
+        ServicoVoo outro = new ServicoVoo(airlinesHub.cliente("airlineshub", PRAZOS.conexaoMs()), new Chamadas(PRAZOS, SemDisjuntor.disjuntores()),
                 PRAZOS, VOO, cache, relogio, tarefa -> { }); // descarta o novo preenchimento
         assertTrue(outro.obter("IMD200", "2026-12-05", Prazo.desde(System.nanoTime(), PRAZOS.compraMs())).doCache());
     }
