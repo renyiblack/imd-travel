@@ -1,0 +1,74 @@
+# P1 com dependência pausada: airlineshub
+# Início (UTC): 2026-12-01T21:00:39Z
+# Commit: c63967a (código do IMDTravel = BASELINE 624e47d)
+# IMDTravel: imdtravel-imdtravel:baseline, sha256:f635bf63ce36
+# airlineshub: gibeonufrn/imdtravel-airlineshub@sha256:93bdd9e56bb40b107b5c36e84a49f17cb51e146f65c673c2cea9d6da3e3a7d25  FAULT_FLIGHT_P=0 FAULT_FLIGHT_TTL_SEC=0 FAULT_SELL_P=0 FAULT_SELL_TTL_SEC=0 
+# exchange: gibeonufrn/imdtravel-exchange@sha256:c180e6b4272a11f47d4c93a8748bd1d5c52beb8bb91f91065d6f448f5abf23f3  FAULT_CONVERT_P=0 FAULT_CONVERT_TTL_SEC=0 
+# fidelity: gibeonufrn/imdtravel-fidelity@sha256:945d685a4d4d5900d3f6ea7fca8b343ec41bde6a9f8e9f345732806b06fb83e1  FAULT_BONUS_P=0 FAULT_BONUS_TTL_SEC=0 
+# Compras: 3 × POST /buyTicket {IMD100, 2026-12-02, pau1796158839}, cid pau1796158839-i, uma por segundo, em paralelo,
+#          curl -s --max-time 60 -w '%{http_code} %{time_total}'
+
+estoque de IMD100/2026-12-02 antes: 20
+$ docker compose pause airlineshub
+ Container imd-travel-airlineshub-1  Paused
+
+nº  t(s)   status duração   corpo
+1    +0     000    60.015541s  
+2    +1     000    60.011159s  
+3    +2     000    60.011993s  
+
+$ docker compose unpause airlineshub
+ Container imd-travel-airlineshub-1  Unpaused
+aguardando 15 s para as requisições presas no IMDTravel terminarem...
+assentos consumidos no AirlinesHub        3  (estoque 20 → 17)
+vendas registradas no IMDTravel (/sales)  3
+bônus creditados no Fidelity              3
+
+== Eventos das compras pelos logs (imdtravel + airlineshub)
+21:00:42.533  imdtravel  pau1796158839-1  requisicao.recebida  /buyTicket
+21:00:42.631  imdtravel  pau1796158839-1  chamada.enviada  /flight?flight=IMD100&day=2026-12-02
+21:00:43.570  imdtravel  pau1796158839-2  requisicao.recebida  /buyTicket
+21:00:43.572  imdtravel  pau1796158839-2  chamada.enviada  /flight?flight=IMD100&day=2026-12-02
+21:00:44.618  imdtravel  pau1796158839-3  requisicao.recebida  /buyTicket
+21:00:44.619  imdtravel  pau1796158839-3  chamada.enviada  /flight?flight=IMD100&day=2026-12-02
+21:01:44.994  airlineshub  pau1796158839-1  requisicao.recebida  /flight?flight=IMD100&day=2026-12-02
+21:01:44.994  airlineshub  pau1796158839-2  requisicao.recebida  /flight?flight=IMD100&day=2026-12-02
+21:01:44.994  airlineshub  pau1796158839-3  requisicao.recebida  /flight?flight=IMD100&day=2026-12-02
+21:01:44.996  airlineshub  pau1796158839-3  resposta.enviada  ms=2  /flight?flight=IMD100&day=2026-12-02  status=200
+21:01:44.996  airlineshub  pau1796158839-1  resposta.enviada  ms=2  /flight?flight=IMD100&day=2026-12-02  status=200
+21:01:44.996  airlineshub  pau1796158839-2  resposta.enviada  ms=2  /flight?flight=IMD100&day=2026-12-02  status=200
+21:01:45.017  imdtravel  pau1796158839-3  chamada.respondida  ms=60401  /flight?flight=IMD100&day=2026-12-02  status=200
+21:01:45.017  imdtravel  pau1796158839-1  chamada.respondida  ms=62388  /flight?flight=IMD100&day=2026-12-02  status=200
+21:01:45.017  imdtravel  pau1796158839-2  chamada.respondida  ms=61448  /flight?flight=IMD100&day=2026-12-02  status=200
+21:01:45.034  imdtravel  pau1796158839-3  chamada.enviada  /convert
+21:01:45.034  imdtravel  pau1796158839-1  chamada.enviada  /convert
+21:01:45.034  imdtravel  pau1796158839-2  chamada.enviada  /convert
+21:01:45.098  imdtravel  pau1796158839-1  chamada.respondida  ms=62  /convert  status=200
+21:01:45.099  imdtravel  pau1796158839-2  chamada.respondida  ms=64  /convert  status=200
+21:01:45.100  imdtravel  pau1796158839-3  chamada.respondida  ms=64  /convert  status=200
+21:01:45.111  imdtravel  pau1796158839-2  chamada.enviada  /sell
+21:01:45.112  imdtravel  pau1796158839-3  chamada.enviada  /sell
+21:01:45.114  imdtravel  pau1796158839-1  chamada.enviada  /sell
+21:01:45.120  airlineshub  pau1796158839-1  requisicao.recebida  /sell
+21:01:45.120  airlineshub  pau1796158839-3  requisicao.recebida  /sell
+21:01:45.120  airlineshub  pau1796158839-2  requisicao.recebida  /sell
+21:01:45.471  airlineshub  pau1796158839-3  resposta.enviada  ms=350  /sell  status=201
+21:01:45.472  imdtravel  pau1796158839-3  chamada.respondida  ms=360  /sell  status=201
+21:01:45.479  imdtravel  pau1796158839-3  chamada.enviada  /bonus
+21:01:45.489  imdtravel  pau1796158839-3  chamada.respondida  ms=9  /bonus  status=201
+21:01:45.512  airlineshub  pau1796158839-2  resposta.enviada  ms=391  /sell  status=201
+21:01:45.513  imdtravel  pau1796158839-2  chamada.respondida  ms=401  /sell  status=201
+21:01:45.514  imdtravel  pau1796158839-3  compra.concluida  ms=60898
+21:01:45.515  imdtravel  pau1796158839-2  chamada.enviada  /bonus
+21:01:45.522  imdtravel  pau1796158839-3  resposta.enviada  ms=60907  /buyTicket  status=201
+21:01:45.524  imdtravel  pau1796158839-2  chamada.respondida  ms=8  /bonus  status=201
+21:01:45.528  imdtravel  pau1796158839-2  compra.concluida  ms=61959
+21:01:45.530  imdtravel  pau1796158839-2  resposta.enviada  ms=61962  /buyTicket  status=201
+21:01:45.622  airlineshub  pau1796158839-1  resposta.enviada  ms=501  /sell  status=201
+21:01:45.622  imdtravel  pau1796158839-1  chamada.respondida  ms=508  /sell  status=201
+21:01:45.624  imdtravel  pau1796158839-1  chamada.enviada  /bonus
+21:01:45.628  imdtravel  pau1796158839-1  chamada.respondida  ms=4  /bonus  status=201
+21:01:45.642  imdtravel  pau1796158839-1  compra.concluida  ms=63029
+21:01:45.643  imdtravel  pau1796158839-1  resposta.enviada  ms=63115  /buyTicket  status=201
+
+(IMDTravel reiniciado depois do balanço)
