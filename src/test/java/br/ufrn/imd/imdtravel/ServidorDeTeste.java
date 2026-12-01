@@ -10,8 +10,10 @@ import java.net.InetSocketAddress;
 import java.net.http.HttpClient;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
@@ -42,6 +44,7 @@ public class ServidorDeTeste implements AutoCloseable {
     private final HttpServer servidor;
     private final CountDownLatch soltar = new CountDownLatch(1);
     private final Map<String, AtomicInteger> chamadas = new ConcurrentHashMap<>();
+    private final Map<String, List<String>> cids = new ConcurrentHashMap<>();
 
     public ServidorDeTeste() throws IOException {
         servidor = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
@@ -50,8 +53,11 @@ public class ServidorDeTeste implements AutoCloseable {
     }
 
     public ServidorDeTeste rota(String path, IntFunction<Resposta> resposta) {
+        List<String> cidsDaRota = cids.computeIfAbsent(path, p -> new CopyOnWriteArrayList<>());
         AtomicInteger contador = chamadas.computeIfAbsent(path, p -> new AtomicInteger());
         servidor.createContext(path, ex -> {
+            String cid = ex.getRequestHeaders().getFirst("X-Correlation-Id");
+            cidsDaRota.add(cid == null ? "(sem cabeçalho)" : cid);
             int n = contador.incrementAndGet();
             ex.getRequestBody().readAllBytes();
             Resposta r = resposta.apply(n);
@@ -78,6 +84,11 @@ public class ServidorDeTeste implements AutoCloseable {
     public int chamadas(String path) {
         AtomicInteger c = chamadas.get(path);
         return c == null ? 0 : c.get();
+    }
+
+    /** Os X-Correlation-Id recebidos na rota, em ordem. */
+    public List<String> cids(String path) {
+        return cids.getOrDefault(path, List.of());
     }
 
     public void soltar() {

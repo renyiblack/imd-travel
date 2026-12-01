@@ -1,6 +1,9 @@
 package br.ufrn.imd.imdtravel.compra;
 
 import br.ufrn.imd.imdtravel.RelogioDeTeste;
+import br.ufrn.imd.imdtravel.bonus.EntregadorBonus;
+import br.ufrn.imd.imdtravel.bonus.OutboxBonus;
+import br.ufrn.imd.imdtravel.bonus.ParametrosBonus;
 import br.ufrn.imd.imdtravel.client.Chamadas;
 import br.ufrn.imd.imdtravel.client.Dependencias;
 import br.ufrn.imd.imdtravel.client.FalhaDependenciaException;
@@ -37,6 +40,8 @@ import java.time.Instant;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledFuture;
+import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -60,6 +65,7 @@ class CompraServiceTest {
     private static final ParametrosPrazo PARAMETROS = new ParametrosPrazo(2000, 50, 100, 300, 300, 600, 400, 300);
     private static final ParametrosTaxa TAXA = new ParametrosTaxa(new BigDecimal("5.0"), new BigDecimal("6.0"), 1, 60, 5);
     private static final ParametrosVoo VOO = new ParametrosVoo(3600, 1000);
+    private static final ParametrosBonus BONUS = new ParametrosBonus(150, 300, 400, 300);
     private static final PedidoCompra PEDIDO = new PedidoCompra("IMD200", "2026-12-05", "ana");
 
     @TempDir
@@ -75,6 +81,14 @@ class CompraServiceTest {
     private RegistroVendas registro;
     private CacheVoos cacheVoos;
     private UltimaTaxaBoa ultimaTaxa;
+    private OutboxBonus outbox;
+    /** O worker do bônus não roda aqui (tem testes próprios): só se verifica o que entra no outbox. */
+    private final ScheduledThreadPoolExecutor workerParado = new ScheduledThreadPoolExecutor(1) {
+        @Override
+        public ScheduledFuture<?> schedule(Runnable comando, long atraso, TimeUnit unidade) {
+            return null;
+        }
+    };
     private final RelogioDeTeste relogio = new RelogioDeTeste(Instant.parse("2026-12-01T10:00:00Z"));
     private TimeoutPorChamadaRequestFactory fabrica;
 
@@ -97,6 +111,7 @@ class CompraServiceTest {
         registro = new RegistroVendas(pasta.toString(), new ObjectMapper());
         cacheVoos = new CacheVoos(pasta.toString(), new ObjectMapper());
         ultimaTaxa = new UltimaTaxaBoa(pasta.toString(), new ObjectMapper());
+        outbox = new OutboxBonus(pasta.toString(), new ObjectMapper());
         fabrica = new TimeoutPorChamadaRequestFactory(HttpClient.newBuilder()
                 .connectTimeout(Duration.ofMillis(PARAMETROS.conexaoMs()))
                 .version(HttpClient.Version.HTTP_1_1)
@@ -105,6 +120,7 @@ class CompraServiceTest {
 
     @AfterEach
     void descer() {
+        workerParado.shutdownNow();
         soltar.countDown();
         servidor.stop(0);
     }
@@ -135,14 +151,16 @@ class CompraServiceTest {
     private CompraService servico(String urlFidelity) {
         String base = "http://127.0.0.1:" + servidor.getAddress().getPort();
         RestClient airlinesHub = Dependencias.cliente("airlineshub", base, fabrica);
+        RestClient fidelity = Dependencias.cliente("fidelity", urlFidelity == null ? base : urlFidelity, fabrica);
         Chamadas chamadas = new Chamadas(PARAMETROS);
         return new CompraService(
                 airlinesHub,
-                Dependencias.cliente("fidelity", urlFidelity == null ? base : urlFidelity, fabrica),
-                new ServicoVoo(airlinesHub, chamadas, PARAMETROS, VOO, cacheVoos, relogio),
+                fidelity,
+                new ServicoVoo(airlinesHub, chamadas, PARAMETROS, VOO, cacheVoos, relogio, tarefa -> { }),
                 new ServicoTaxa(Dependencias.cliente("exchange", base, fabrica), chamadas, PARAMETROS, TAXA,
                         ultimaTaxa, relogio),
-                registro, chamadas, PARAMETROS);
+                registro, chamadas, PARAMETROS,
+                new EntregadorBonus(fidelity, chamadas, PARAMETROS, BONUS, outbox, relogio, workerParado));
     }
 
     private static String portaFechada() throws IOException {
@@ -164,6 +182,7 @@ class CompraServiceTest {
         assertEquals(List.of(), r.degradations());
         assertEquals("tx-1", r.transactionId());
         assertEquals(1, bonus.get());
+        assertEquals(0, outbox.tamanho(), "bônus entregue em linha não vai para o outbox");
         List<VendaRegistrada> vendas = registro.listar();
         assertEquals(1, vendas.size());
         assertEquals(VendaRegistrada.CONFIRMADA, vendas.get(0).status());
@@ -183,6 +202,7 @@ class CompraServiceTest {
         assertEquals(List.of(Degradacao.SALE_UNCONFIRMED), r.degradations());
         assertEquals(1, sells.get(), "o /sell não é repetido");
         assertEquals(0, bonus.get(), "venda não confirmada não recebe bônus");
+        assertEquals(0, outbox.tamanho(), "venda não confirmada não gera bônus pendente");
         VendaRegistrada v = registro.listar().get(0);
         assertEquals(VendaRegistrada.NAO_CONFIRMADA, v.status());
         assertNull(v.transactionId());
@@ -207,6 +227,9 @@ class CompraServiceTest {
         assertEquals(List.of(Degradacao.BONUS_PENDING), r.degradations());
         assertEquals("tx-1", r.transactionId());
         assertEquals(VendaRegistrada.CONFIRMADA, registro.listar().get(0).status());
+        assertEquals(1, outbox.tamanho(), "o bônus foi para o outbox");
+        assertEquals(469, outbox.listar().get(0).bonus());
+        assertEquals(TipoFalha.NAO_ENVIADA, outbox.listar().get(0).ultimoTipoFalha(), "conexão recusada");
     }
 
     @Test

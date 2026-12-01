@@ -1,5 +1,6 @@
 package br.ufrn.imd.imdtravel.compra;
 
+import br.ufrn.imd.imdtravel.bonus.EntregadorBonus;
 import br.ufrn.imd.imdtravel.client.Chamadas;
 import br.ufrn.imd.imdtravel.client.FalhaDependenciaException;
 import br.ufrn.imd.imdtravel.client.Mensagens.PedidoBonus;
@@ -36,6 +37,7 @@ import java.util.List;
  * - /sell enviado e sem resposta: 200 com "sale-unconfirmed", venda gravada como unconfirmed,
  *   sem bônus e sem repetir o /sell (ele não é idempotente).
  * - Venda confirmada: grava a venda ANTES do /bonus; falha do /bonus vira 201 com "bonus-pending".
+ *   O bônus que falhou vai para o outbox (EntregadorBonus), entregue depois exatamente uma vez.
  * - Qualquer outra falha antes da venda: 500 rápido, sem efeito (TratadorErros).
  * As respostas 404 do /flight e 409/404 do /sell continuam traduzidas como na Parte 1.
  */
@@ -51,11 +53,13 @@ public class CompraService {
     private final RegistroVendas registro;
     private final Chamadas chamadas;
     private final ParametrosPrazo parametros;
+    private final EntregadorBonus bonus;
 
     public CompraService(@Qualifier("airlinesHub") RestClient airlinesHub,
                          @Qualifier("fidelity") RestClient fidelity,
                          ServicoVoo voos, ServicoTaxa taxas,
-                         RegistroVendas registro, Chamadas chamadas, ParametrosPrazo parametros) {
+                         RegistroVendas registro, Chamadas chamadas, ParametrosPrazo parametros,
+                         EntregadorBonus bonus) {
         this.airlinesHub = airlinesHub;
         this.fidelity = fidelity;
         this.voos = voos;
@@ -63,6 +67,7 @@ public class CompraService {
         this.registro = registro;
         this.chamadas = chamadas;
         this.parametros = parametros;
+        this.bonus = bonus;
     }
 
     /** @param chegadaNanos instante (System.nanoTime) em que a requisição chegou */
@@ -132,6 +137,10 @@ public class CompraService {
                     .addKeyValue("bonus", valores.bonus())
                     .addKeyValue("erro", e.getMessage())
                     .log();
+            // Qualquer falha, inclusive "não iniciado por falta de prazo": vai para o outbox,
+            // que entrega exatamente uma vez (reconciliando pelo cid no /points).
+            TipoFalha tipo = e instanceof FalhaDependenciaException f ? f.tipo() : TipoFalha.ENVIADA_SEM_RESPOSTA;
+            bonus.registrar(Correlacao.atual(), pedido.user(), valores.bonus(), venda.transactionId(), tipo);
         }
 
         RespostaCompra resposta = RespostaCompra.de(venda.transactionId(), pedido, valores,

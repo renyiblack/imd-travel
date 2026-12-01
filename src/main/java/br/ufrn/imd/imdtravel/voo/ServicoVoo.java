@@ -66,7 +66,8 @@ public class ServicoVoo {
                 }));
     }
 
-    ServicoVoo(RestClient airlinesHub, Chamadas chamadas, ParametrosPrazo prazos, ParametrosVoo parametros,
+    /** Com o executor do preenchimento injetado (testes). */
+    public ServicoVoo(RestClient airlinesHub, Chamadas chamadas, ParametrosPrazo prazos, ParametrosVoo parametros,
                CacheVoos cache, Clock relogio, Executor executor) {
         this.airlinesHub = airlinesHub;
         this.chamadas = chamadas;
