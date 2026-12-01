@@ -1,6 +1,6 @@
 # Comando: MANTER=1 ./cenario.sh normal
 # Início (UTC): 2026-12-01T20:52:37Z
-# Commit: c63967a (código do IMDTravel = BASELINE 624e47d)
+# Commit: b7afa15 (código do IMDTravel = BASELINE 624e47d). Medido com o hash c63967a: mesmo conteúdo, antes da reescrita da mensagem do commit.
 # IMDTravel: imdtravel-imdtravel:baseline (build local do código da BASELINE), sha256:f635bf63ce36
 # airlineshub: gibeonufrn/imdtravel-airlineshub@sha256:93bdd9e56bb40b107b5c36e84a49f17cb51e146f65c673c2cea9d6da3e3a7d25
 # exchange: gibeonufrn/imdtravel-exchange@sha256:c180e6b4272a11f47d4c93a8748bd1d5c52beb8bb91f91065d6f448f5abf23f3
