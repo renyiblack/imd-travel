@@ -1,4 +1,4 @@
-# IMDTravel — Parte 1 (BASELINE)
+# IMDTravel — Parte 2 (tolerância a falhas)
 #
 # O IMDTravel é construído a partir deste repositório; AirlinesHub, Exchange e Fidelity
 # são serviços externos ("caixas-pretas"), usados a partir das imagens publicadas.
@@ -62,7 +62,7 @@ services:
 
   imdtravel:
     build: .
-    image: imdtravel-imdtravel:baseline
+    image: imdtravel-imdtravel:parte2
     environment:
       PORT: 8080
       SALES_DIR: /data
