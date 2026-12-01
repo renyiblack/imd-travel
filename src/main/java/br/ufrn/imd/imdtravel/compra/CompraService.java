@@ -1,11 +1,14 @@
 package br.ufrn.imd.imdtravel.compra;
 
+import br.ufrn.imd.imdtravel.client.Chamadas;
 import br.ufrn.imd.imdtravel.client.Mensagens.PedidoBonus;
 import br.ufrn.imd.imdtravel.client.Mensagens.PedidoVenda;
 import br.ufrn.imd.imdtravel.client.Mensagens.Taxa;
 import br.ufrn.imd.imdtravel.client.Mensagens.Venda;
 import br.ufrn.imd.imdtravel.client.Mensagens.Voo;
 import br.ufrn.imd.imdtravel.log.Correlacao;
+import br.ufrn.imd.imdtravel.prazo.ParametrosPrazo;
+import br.ufrn.imd.imdtravel.prazo.Prazo;
 import br.ufrn.imd.imdtravel.vendas.RegistroVendas;
 import br.ufrn.imd.imdtravel.vendas.VendaRegistrada;
 import org.slf4j.Logger;
@@ -18,12 +21,12 @@ import org.springframework.web.client.RestClient;
 import java.time.Instant;
 
 /**
- * O orquestrador da compra: as quatro chamadas, em ordem, síncronas.
+ * O orquestrador da compra: as quatro chamadas, em ordem, síncronas, dentro do prazo da compra.
  *
- * Parte 1 (BASELINE): nenhum timeout, nenhuma repetição, nenhum caminho alternativo,
- * nenhum valor padrão. Qualquer falha de dependência sobe como exceção e vira 500.
- * As únicas respostas traduzidas são as que a especificação pede: 404 do /flight
- * (par inexistente) e 409 do /sell (esgotado).
+ * Cada chamada tem timeout = min(próprio, restante − margem); sem orçamento, não começa.
+ * O /sell só começa com pelo menos SELL_MIN_BUDGET_MS: depois do prazo, nada é vendido.
+ * Qualquer falha de dependência sobe como exceção e vira 500 (TratadorErros).
+ * As respostas 404 do /flight e 409/404 do /sell continuam traduzidas como na Parte 1.
  */
 @Service
 public class CompraService {
@@ -34,61 +37,71 @@ public class CompraService {
     private final RestClient exchange;
     private final RestClient fidelity;
     private final RegistroVendas registro;
+    private final Chamadas chamadas;
+    private final ParametrosPrazo parametros;
 
     public CompraService(@Qualifier("airlinesHub") RestClient airlinesHub,
                          @Qualifier("exchange") RestClient exchange,
                          @Qualifier("fidelity") RestClient fidelity,
-                         RegistroVendas registro) {
+                         RegistroVendas registro, Chamadas chamadas, ParametrosPrazo parametros) {
         this.airlinesHub = airlinesHub;
         this.exchange = exchange;
         this.fidelity = fidelity;
         this.registro = registro;
+        this.chamadas = chamadas;
+        this.parametros = parametros;
     }
 
-    public RespostaCompra comprar(PedidoCompra pedido) {
+    /** @param chegadaNanos instante (System.nanoTime) em que a requisição chegou */
+    public RespostaCompra comprar(PedidoCompra pedido, long chegadaNanos) {
         long inicio = System.nanoTime();
+        Prazo prazo = Prazo.desde(chegadaNanos, parametros.compraMs());
 
         // 1. GET /flight → AirlinesHub: preço e assentos
-        Voo voo = airlinesHub.get()
-                .uri(u -> u.path("/flight")
-                        .queryParam("flight", pedido.flight())
-                        .queryParam("day", pedido.day())
-                        .build())
-                .retrieve()
-                .onStatus(s -> s.value() == 404, (req, res) -> {
-                    throw new NaoEncontradoException();
-                })
-                .body(Voo.class);
+        Voo voo = chamadas.executar(prazo, "airlineshub", "GET /flight",
+                parametros.flightMs(), parametros.conexaoMs(), () -> airlinesHub.get()
+                        .uri(u -> u.path("/flight")
+                                .queryParam("flight", pedido.flight())
+                                .queryParam("day", pedido.day())
+                                .build())
+                        .retrieve()
+                        .onStatus(s -> s.value() == 404, (req, res) -> {
+                            throw new NaoEncontradoException();
+                        })
+                        .body(Voo.class));
 
         // 2. GET /convert → Exchange: taxa de câmbio
-        Taxa taxa = exchange.get()
-                .uri("/convert")
-                .retrieve()
-                .body(Taxa.class);
+        Taxa taxa = chamadas.executar(prazo, "exchange", "GET /convert",
+                parametros.convertMs(), parametros.conexaoMs(), () -> exchange.get()
+                        .uri("/convert")
+                        .retrieve()
+                        .body(Taxa.class));
 
-        // 3. POST /sell → AirlinesHub: consome o assento (passo irreversível)
-        Venda venda = airlinesHub.post()
-                .uri("/sell")
-                .contentType(MediaType.APPLICATION_JSON)
-                .body(new PedidoVenda(pedido.flight(), pedido.day()))
-                .retrieve()
-                .onStatus(s -> s.value() == 409, (req, res) -> {
-                    throw new EsgotadoException();
-                })
-                .onStatus(s -> s.value() == 404, (req, res) -> {
-                    throw new NaoEncontradoException();
-                })
-                .body(Venda.class);
+        // 3. POST /sell → AirlinesHub: consome o assento (passo irreversível, nunca repetido)
+        Venda venda = chamadas.executar(prazo, "airlineshub", "POST /sell",
+                parametros.sellMs(), parametros.sellMinimoMs(), () -> airlinesHub.post()
+                        .uri("/sell")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .body(new PedidoVenda(pedido.flight(), pedido.day()))
+                        .retrieve()
+                        .onStatus(s -> s.value() == 409, (req, res) -> {
+                            throw new EsgotadoException();
+                        })
+                        .onStatus(s -> s.value() == 404, (req, res) -> {
+                            throw new NaoEncontradoException();
+                        })
+                        .body(Venda.class));
 
         Valores valores = Valores.calcular(voo.priceUSD(), taxa.rate());
 
-        // 4. POST /bonus → Fidelity: credita os pontos (no caminho crítico, de propósito)
-        fidelity.post()
-                .uri("/bonus")
-                .contentType(MediaType.APPLICATION_JSON)
-                .body(new PedidoBonus(pedido.user(), valores.bonus()))
-                .retrieve()
-                .toBodilessEntity();
+        // 4. POST /bonus → Fidelity: credita os pontos (ainda no caminho crítico)
+        chamadas.executar(prazo, "fidelity", "POST /bonus",
+                parametros.bonusMs(), parametros.conexaoMs(), () -> fidelity.post()
+                        .uri("/bonus")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .body(new PedidoBonus(pedido.user(), valores.bonus()))
+                        .retrieve()
+                        .toBodilessEntity());
 
         RespostaCompra resposta = new RespostaCompra(
                 venda.transactionId(), pedido.flight(), pedido.day(), pedido.user(),

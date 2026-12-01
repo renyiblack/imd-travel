@@ -69,6 +69,16 @@ services:
       AIRLINESHUB_URL: http://airlineshub:8080
       EXCHANGE_URL: http://exchange:8080
       FIDELITY_URL: http://fidelity:8080
+      # Prazo da compra (P1) e timeouts por dependência, em ms. Cada chamada usa
+      # min(timeout próprio, restante do prazo − CALL_MARGIN_MS) e não começa sem esse orçamento.
+      PURCHASE_DEADLINE_MS: ${PURCHASE_DEADLINE_MS:-4500}  # prazo interno; o limite externo é 5000
+      CALL_MARGIN_MS: ${CALL_MARGIN_MS:-100}               # reserva para o trabalho local depois de cada chamada
+      CONNECT_TIMEOUT_MS: ${CONNECT_TIMEOUT_MS:-300}       # também é o mínimo para iniciar uma chamada
+      FLIGHT_TIMEOUT_MS: ${FLIGHT_TIMEOUT_MS:-800}
+      CONVERT_TIMEOUT_MS: ${CONVERT_TIMEOUT_MS:-500}
+      SELL_TIMEOUT_MS: ${SELL_TIMEOUT_MS:-2500}
+      SELL_MIN_BUDGET_MS: ${SELL_MIN_BUDGET_MS:-1500}      # sem isso de prazo, o /sell não começa
+      BONUS_TIMEOUT_MS: ${BONUS_TIMEOUT_MS:-500}
     ports:
       - "${IMDTRAVEL_HOST_PORT:-8080}:8080"   # a única porta exposta ao hospedeiro
     volumes:

@@ -9,6 +9,7 @@ import org.springframework.http.client.ClientHttpRequestInterceptor;
 import org.springframework.http.client.ClientHttpResponse;
 
 import java.io.IOException;
+import java.time.Duration;
 
 /**
  * Em toda chamada de saída: propaga o X-Correlation-Id e registra
@@ -34,10 +35,12 @@ public class ChamadaSaidaInterceptor implements ClientHttpRequestInterceptor {
         }
         String path = req.getURI().getRawPath()
                 + (req.getURI().getRawQuery() == null ? "" : "?" + req.getURI().getRawQuery());
+        Duration timeout = TimeoutPorChamadaRequestFactory.atual();
         log.atInfo().setMessage("chamada.enviada")
                 .addKeyValue("dep", dependencia)
                 .addKeyValue("method", req.getMethod().name())
                 .addKeyValue("path", path)
+                .addKeyValue("timeoutMs", timeout == null ? null : timeout.toMillis())
                 .log();
         long inicio = System.nanoTime();
         try {
@@ -50,7 +53,7 @@ public class ChamadaSaidaInterceptor implements ClientHttpRequestInterceptor {
                     .addKeyValue("status", res.getStatusCode().value())
                     .log();
             return res;
-        } catch (IOException e) {
+        } catch (IOException | RuntimeException e) {
             log.atWarn().setMessage("chamada.falhou")
                     .addKeyValue("ms", (System.nanoTime() - inicio) / 1_000_000)
                     .addKeyValue("dep", dependencia)

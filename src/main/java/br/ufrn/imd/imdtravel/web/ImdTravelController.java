@@ -10,6 +10,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestAttribute;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -31,14 +32,20 @@ public class ImdTravelController {
         this.registro = registro;
     }
 
-    /** 0. POST /buyTicket: 201 compra concluída; 400/404/409 erros do pedido; 500 falha de dependência. */
+    /**
+     * 0. POST /buyTicket: 201 compra concluída; 400/404/409 erros do pedido; 500 falha de dependência.
+     * O prazo da compra conta da chegada da requisição, registrada pelo CorrelacaoFilter.
+     */
     @PostMapping("/buyTicket")
-    public ResponseEntity<RespostaCompra> buyTicket(@RequestBody(required = false) PedidoCompra pedido) {
+    public ResponseEntity<RespostaCompra> buyTicket(@RequestBody(required = false) PedidoCompra pedido,
+                                                    @RequestAttribute(name = CorrelacaoFilter.CHEGADA, required = false)
+                                                    Long chegadaNanos) {
         if (pedido == null) {
             throw new PedidoInvalidoException();
         }
         pedido.validar();
-        return ResponseEntity.status(HttpStatus.CREATED).body(compras.comprar(pedido));
+        RespostaCompra resposta = compras.comprar(pedido, chegadaNanos != null ? chegadaNanos : System.nanoTime());
+        return ResponseEntity.status(HttpStatus.CREATED).body(resposta);
     }
 
     /** O registro local de vendas, para comparar com o estoque do AirlinesHub. */

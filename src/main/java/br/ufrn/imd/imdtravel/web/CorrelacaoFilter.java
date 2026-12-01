@@ -30,9 +30,14 @@ public class CorrelacaoFilter extends OncePerRequestFilter {
 
     private static final Logger log = LoggerFactory.getLogger(CorrelacaoFilter.class);
 
+    /** Atributo da requisição com o instante de chegada (System.nanoTime): o início do prazo da compra. */
+    public static final String CHEGADA = "imdtravel.chegadaNanos";
+
     @Override
     protected void doFilterInternal(HttpServletRequest req, HttpServletResponse res, FilterChain chain)
             throws ServletException, IOException {
+        // Primeira coisa feita com a requisição: o prazo da compra conta a partir daqui.
+        req.setAttribute(CHEGADA, System.nanoTime());
         String cid = req.getHeader(Correlacao.HEADER);
         if (cid == null || cid.isBlank()) {
             cid = UUID.randomUUID().toString();
