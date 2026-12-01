@@ -111,6 +111,9 @@ public class ServicoTaxa {
      */
     @Scheduled(fixedDelayString = "${imdtravel.taxa.refresh-sec}", timeUnit = TimeUnit.SECONDS)
     public void atualizarEmSegundoPlano() {
+        if (chamadas.esperaAteTeste(DEP, OP) > 0) {
+            return; // disjuntor aberto: não incomoda o Exchange (quando der a hora, o refresh pode ser a chamada de teste)
+        }
         MDC.put(Correlacao.MDC_CID, "taxa-refresh");
         try {
             buscar(Prazo.desde(System.nanoTime(), prazos.convertMs() + prazos.margemMs()), "refresh", 1);

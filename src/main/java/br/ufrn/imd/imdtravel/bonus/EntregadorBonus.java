@@ -1,6 +1,7 @@
 package br.ufrn.imd.imdtravel.bonus;
 
 import br.ufrn.imd.imdtravel.client.Chamadas;
+import br.ufrn.imd.imdtravel.client.DisjuntorAbertoException;
 import br.ufrn.imd.imdtravel.client.FalhaDependenciaException;
 import br.ufrn.imd.imdtravel.client.Mensagens.PedidoBonus;
 import br.ufrn.imd.imdtravel.client.Mensagens.Pontos;
@@ -44,6 +45,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
  *   4. o reenvio leva o cid ORIGINAL no X-Correlation-Id (é dali que o Fidelity o grava);
  *   5. 201 → entregue ("reenviado"); qualquer falha → guarda o tipo e espera.
  * Espera entre rodadas: BONUS_RETRY_MS; depois de falha, dobra até BONUS_RETRY_MAX_MS.
+ * Com o disjuntor do fidelity aberto, a rodada não consulta nem envia: volta quando ele admitir a
+ * chamada de teste (P7: deixa de sobrecarregar o Fidelity).
  */
 @Component
 public class EntregadorBonus {
@@ -176,6 +179,11 @@ public class EntregadorBonus {
 
     /** Uma rodada sobre todas as pendências; devolve a espera até a próxima (ms). */
     long rodada() {
+        // Disjuntor do fidelity aberto: nem consulta nem envia; volta quando ele admitir o teste.
+        long quarentena = chamadas.esperaAteTeste(DEP, "GET /points");
+        if (quarentena > 0) {
+            return quarentena;
+        }
         Map<String, Set<String>> cidsPorUsuario = new HashMap<>();
         Instant proximoAssentamento = null;
         for (Pendencia p : outbox.listar()) {
@@ -185,6 +193,10 @@ public class EntregadorBonus {
                 if (cids == null) {
                     try {
                         cids = consultar(p.user());
+                    } catch (DisjuntorAbertoException e) {
+                        // Recusada pelo disjuntor (outro caminho fez a chamada de teste): o Fidelity
+                        // não respondeu nem deixou de responder; o assentamento fica como está.
+                        return Math.max(parametros.intervaloMs(), chamadas.esperaAteTeste(DEP, "GET /points"));
                     } catch (FalhaDependenciaException e) {
                         log.atWarn().setMessage("bonus.consulta_falhou").addKeyValue("erro", e.getMessage()).log();
                         // "O Fidelity respondeu as duas": uma consulta falha zera o assentamento.
@@ -219,6 +231,9 @@ public class EntregadorBonus {
                             reenviar(p);
                             entregue(emVoo, "reenviado");
                             cids.add(p.cid());
+                        } catch (DisjuntorAbertoException e) {
+                            outbox.atualizar(p); // não saiu: a pendência volta a ser o que era
+                            return Math.max(parametros.intervaloMs(), chamadas.esperaAteTeste(DEP, "POST /bonus"));
                         } catch (FalhaDependenciaException e) {
                             outbox.atualizar(emVoo.falhou(e.tipo()));
                             log.atWarn().setMessage("bonus.reenvio_falhou")

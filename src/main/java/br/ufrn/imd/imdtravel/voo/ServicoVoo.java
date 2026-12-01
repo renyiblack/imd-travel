@@ -114,6 +114,9 @@ public class ServicoVoo {
      * próprio derivado do cid da compra que a disparou.
      */
     void preencherEmSegundoPlano(String flight, String day) {
+        if (chamadas.esperaAteTeste(DEP, "GET /flight") > 0) {
+            return; // disjuntor do /flight aberto: nada de preenchimento enquanto durar a quarentena
+        }
         String par = flight + "|" + day;
         if (!preenchendo.add(par)) {
             log.atInfo().setMessage("voo.preenchimento_em_andamento")
