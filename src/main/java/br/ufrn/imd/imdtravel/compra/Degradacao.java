@@ -8,6 +8,9 @@ import com.fasterxml.jackson.annotation.JsonValue;
  */
 public enum Degradacao {
 
+    /** O /flight falhou: o preço veio do cache, com idade até FLIGHT_CACHE_MAX_AGE_SEC. */
+    FLIGHT_CACHED("flight-cached"),
+
     /** O /convert falhou ou mandou taxa inválida: a taxa (e o rateAsOf) é o último valor bom, com idade até RATE_MAX_AGE_SEC. */
     RATE_CACHED("rate-cached"),
 

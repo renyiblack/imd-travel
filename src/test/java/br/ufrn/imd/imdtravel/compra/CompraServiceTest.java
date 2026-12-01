@@ -4,6 +4,7 @@ import br.ufrn.imd.imdtravel.RelogioDeTeste;
 import br.ufrn.imd.imdtravel.client.Chamadas;
 import br.ufrn.imd.imdtravel.client.Dependencias;
 import br.ufrn.imd.imdtravel.client.FalhaDependenciaException;
+import br.ufrn.imd.imdtravel.client.Mensagens.Voo;
 import br.ufrn.imd.imdtravel.client.TimeoutPorChamadaRequestFactory;
 import br.ufrn.imd.imdtravel.client.TipoFalha;
 import br.ufrn.imd.imdtravel.prazo.ParametrosPrazo;
@@ -12,6 +13,9 @@ import br.ufrn.imd.imdtravel.taxa.ServicoTaxa;
 import br.ufrn.imd.imdtravel.taxa.UltimaTaxaBoa;
 import br.ufrn.imd.imdtravel.vendas.RegistroVendas;
 import br.ufrn.imd.imdtravel.vendas.VendaRegistrada;
+import br.ufrn.imd.imdtravel.voo.CacheVoos;
+import br.ufrn.imd.imdtravel.voo.ParametrosVoo;
+import br.ufrn.imd.imdtravel.voo.ServicoVoo;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
@@ -55,6 +59,7 @@ class CompraServiceTest {
 
     private static final ParametrosPrazo PARAMETROS = new ParametrosPrazo(2000, 50, 100, 300, 300, 600, 400, 300);
     private static final ParametrosTaxa TAXA = new ParametrosTaxa(new BigDecimal("5.0"), new BigDecimal("6.0"), 1, 60, 5);
+    private static final ParametrosVoo VOO = new ParametrosVoo(3600, 1000);
     private static final PedidoCompra PEDIDO = new PedidoCompra("IMD200", "2026-12-05", "ana");
 
     @TempDir
@@ -68,6 +73,7 @@ class CompraServiceTest {
     private final AtomicInteger sells = new AtomicInteger();
     private final AtomicInteger bonus = new AtomicInteger();
     private RegistroVendas registro;
+    private CacheVoos cacheVoos;
     private UltimaTaxaBoa ultimaTaxa;
     private final RelogioDeTeste relogio = new RelogioDeTeste(Instant.parse("2026-12-01T10:00:00Z"));
     private TimeoutPorChamadaRequestFactory fabrica;
@@ -89,6 +95,7 @@ class CompraServiceTest {
         });
         servidor.start();
         registro = new RegistroVendas(pasta.toString(), new ObjectMapper());
+        cacheVoos = new CacheVoos(pasta.toString(), new ObjectMapper());
         ultimaTaxa = new UltimaTaxaBoa(pasta.toString(), new ObjectMapper());
         fabrica = new TimeoutPorChamadaRequestFactory(HttpClient.newBuilder()
                 .connectTimeout(Duration.ofMillis(PARAMETROS.conexaoMs()))
@@ -132,6 +139,7 @@ class CompraServiceTest {
         return new CompraService(
                 airlinesHub,
                 Dependencias.cliente("fidelity", urlFidelity == null ? base : urlFidelity, fabrica),
+                new ServicoVoo(airlinesHub, chamadas, PARAMETROS, VOO, cacheVoos, relogio),
                 new ServicoTaxa(Dependencias.cliente("exchange", base, fabrica), chamadas, PARAMETROS, TAXA,
                         ultimaTaxa, relogio),
                 registro, chamadas, PARAMETROS);
@@ -240,21 +248,24 @@ class CompraServiceTest {
     }
 
     @Test
-    void taxaDoCacheEBonusPendenteAparecemJuntos() throws IOException {
+    void flightETaxaDoCacheEBonusPendenteAparecemJuntos() throws IOException {
+        cacheVoos.guardar("IMD200", "2026-12-05",
+                new Voo("IMD200", "2026-12-05", new BigDecimal("469.50"), 20), relogio.instant());
         ultimaTaxa.guardar(new BigDecimal("5.40"), "2026-12-01T09:59:30Z", relogio.instant());
         relogio.avancar(Duration.ofSeconds(30));
+        flight = Comportamento.PENDURAR;
         corpoConvert = "{\"rate\":5488400000,\"asOf\":\"2026-12-01T10:00:00Z\"}";
 
         RespostaCompra r = servico(portaFechada()).comprar(PEDIDO, System.nanoTime());
 
         assertTrue(r.vendaConfirmada());
-        assertEquals(List.of(Degradacao.RATE_CACHED, Degradacao.BONUS_PENDING),
+        assertEquals(List.of(Degradacao.FLIGHT_CACHED, Degradacao.RATE_CACHED, Degradacao.BONUS_PENDING),
                 r.degradations());
         assertEquals(new BigDecimal("5.40"), r.rate());
         assertEquals("2026-12-01T09:59:30Z", r.rateAsOf());
         assertEquals(new BigDecimal("2535.30"), r.valueBRL());
         VendaRegistrada v = registro.listar().get(0);
-        assertEquals(List.of("rate-cached"), v.degradations(), "bonus-pending vem depois da gravação");
+        assertEquals(List.of("flight-cached", "rate-cached"), v.degradations(), "bonus-pending vem depois da gravação");
         assertEquals("2026-12-01T09:59:30Z", v.rateAsOf());
         assertEquals(new BigDecimal("5.40"), v.rate());
     }

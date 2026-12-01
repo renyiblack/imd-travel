@@ -58,10 +58,10 @@ class RespostaCompraTest {
     @Test
     void degradacoesCombinadasSaemNaOrdemEmQueAconteceram() throws Exception {
         RespostaCompra r = RespostaCompra.de("tx-3", pedido, valores, new BigDecimal("5.5"), "2026-12-01T09:59:30Z",
-                List.of(Degradacao.RATE_CACHED, Degradacao.BONUS_PENDING));
+                List.of(Degradacao.FLIGHT_CACHED, Degradacao.RATE_CACHED, Degradacao.BONUS_PENDING));
         assertTrue(r.vendaConfirmada());
         JsonNode j = emJson(r);
         assertTrue(j.get("degraded").asBoolean());
-        assertEquals("[\"rate-cached\",\"bonus-pending\"]", j.get("degradations").toString());
+        assertEquals("[\"flight-cached\",\"rate-cached\",\"bonus-pending\"]", j.get("degradations").toString());
     }
 }

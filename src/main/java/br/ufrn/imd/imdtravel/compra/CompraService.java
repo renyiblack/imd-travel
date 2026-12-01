@@ -5,7 +5,6 @@ import br.ufrn.imd.imdtravel.client.FalhaDependenciaException;
 import br.ufrn.imd.imdtravel.client.Mensagens.PedidoBonus;
 import br.ufrn.imd.imdtravel.client.Mensagens.PedidoVenda;
 import br.ufrn.imd.imdtravel.client.Mensagens.Venda;
-import br.ufrn.imd.imdtravel.client.Mensagens.Voo;
 import br.ufrn.imd.imdtravel.client.TipoFalha;
 import br.ufrn.imd.imdtravel.log.Correlacao;
 import br.ufrn.imd.imdtravel.prazo.ParametrosPrazo;
@@ -14,6 +13,8 @@ import br.ufrn.imd.imdtravel.taxa.ServicoTaxa;
 import br.ufrn.imd.imdtravel.taxa.ServicoTaxa.TaxaObtida;
 import br.ufrn.imd.imdtravel.vendas.RegistroVendas;
 import br.ufrn.imd.imdtravel.vendas.VendaRegistrada;
+import br.ufrn.imd.imdtravel.voo.ServicoVoo;
+import br.ufrn.imd.imdtravel.voo.ServicoVoo.VooObtido;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -30,6 +31,7 @@ import java.util.List;
  *
  * - Cada chamada tem timeout = min(próprio, restante − margem); sem orçamento, não começa.
  *   O /sell só começa com pelo menos SELL_MIN_BUDGET_MS: depois do prazo, nada é vendido.
+ * - Preço (ServicoVoo): /flight ou o cache por (voo, dia) → "flight-cached".
  * - Taxa (ServicoTaxa): só taxa validada; senão o último valor bom com idade máxima → "rate-cached".
  * - /sell enviado e sem resposta: 200 com "sale-unconfirmed", venda gravada como unconfirmed,
  *   sem bônus e sem repetir o /sell (ele não é idempotente).
@@ -44,6 +46,7 @@ public class CompraService {
 
     private final RestClient airlinesHub;
     private final RestClient fidelity;
+    private final ServicoVoo voos;
     private final ServicoTaxa taxas;
     private final RegistroVendas registro;
     private final Chamadas chamadas;
@@ -51,10 +54,11 @@ public class CompraService {
 
     public CompraService(@Qualifier("airlinesHub") RestClient airlinesHub,
                          @Qualifier("fidelity") RestClient fidelity,
-                         ServicoTaxa taxas,
+                         ServicoVoo voos, ServicoTaxa taxas,
                          RegistroVendas registro, Chamadas chamadas, ParametrosPrazo parametros) {
         this.airlinesHub = airlinesHub;
         this.fidelity = fidelity;
+        this.voos = voos;
         this.taxas = taxas;
         this.registro = registro;
         this.chamadas = chamadas;
@@ -67,18 +71,11 @@ public class CompraService {
         Prazo prazo = Prazo.desde(chegadaNanos, parametros.compraMs());
         List<Degradacao> degradacoes = new ArrayList<>();
 
-        // 1. GET /flight → AirlinesHub: preço e assentos
-        Voo voo = chamadas.executar(prazo, "airlineshub", "GET /flight",
-                parametros.flightMs(), parametros.conexaoMs(), () -> airlinesHub.get()
-                        .uri(u -> u.path("/flight")
-                                .queryParam("flight", pedido.flight())
-                                .queryParam("day", pedido.day())
-                                .build())
-                        .retrieve()
-                        .onStatus(s -> s.value() == 404, (req, res) -> {
-                            throw new NaoEncontradoException();
-                        })
-                        .body(Voo.class));
+        // 1. GET /flight → AirlinesHub: preço (ou o preço em cache)
+        VooObtido voo = voos.obter(pedido.flight(), pedido.day(), prazo);
+        if (voo.doCache()) {
+            degradacoes.add(Degradacao.FLIGHT_CACHED);
+        }
 
         // 2. GET /convert → Exchange: taxa validada (ou o último valor bom)
         TaxaObtida taxa = taxas.obter(prazo);
@@ -87,7 +84,7 @@ public class CompraService {
         }
 
         // Valores calculados antes do /sell: a venda não confirmada também é gravada com eles.
-        Valores valores = Valores.calcular(voo.priceUSD(), taxa.rate());
+        Valores valores = Valores.calcular(voo.voo().priceUSD(), taxa.rate());
 
         // 3. POST /sell → AirlinesHub: consome o assento (passo irreversível, nunca repetido)
         Venda venda;
