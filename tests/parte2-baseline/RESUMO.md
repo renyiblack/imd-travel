@@ -4,7 +4,7 @@ Medição feita em 2026-12-01, entre 20:52 e 21:05 UTC, numa só máquina (Windo
 28.5.1, compose v2.40.3, Git Bash, jq 1.8.2).
 
 **O que foi medido**
-- **Commit:** `b7afa15`. A medição foi feita quando esse commit ainda se chamava `c63967a`: o conteúdo é o mesmo, só a mensagem foi reescrita depois. Só o compose (`parte2` + `FAULT_*`) e o `cenario.sh` mudaram. O código do
+- **Commit:** `b7afa15`. Só o compose (`parte2` + `FAULT_*`) e o `cenario.sh` mudaram. O código do
   IMDTravel é byte a byte o da tag `BASELINE` (`624e47d`): `git diff BASELINE b7afa15 -- src pom.xml Dockerfile` vazio.
 - **IMDTravel:** `imdtravel-imdtravel:baseline`, construído localmente desse código (`sha256:f635bf63ce36…`).
 - **Dependências:** as imagens `parte2` do Docker Hub:

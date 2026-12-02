@@ -1,6 +1,6 @@
 # P1 com dependência pausada: fidelity
 # Início (UTC): 2026-12-01T21:03:41Z
-# Commit: b7afa15 (código do IMDTravel = BASELINE 624e47d). Medido com o hash c63967a: mesmo conteúdo, antes da reescrita da mensagem do commit.
+# Commit: b7afa15 (código do IMDTravel = BASELINE 624e47d).
 # IMDTravel: imdtravel-imdtravel:baseline, sha256:f635bf63ce36
 # airlineshub: gibeonufrn/imdtravel-airlineshub@sha256:93bdd9e56bb40b107b5c36e84a49f17cb51e146f65c673c2cea9d6da3e3a7d25  FAULT_FLIGHT_P=0 FAULT_FLIGHT_TTL_SEC=0 FAULT_SELL_P=0 FAULT_SELL_TTL_SEC=0 
 # exchange: gibeonufrn/imdtravel-exchange@sha256:c180e6b4272a11f47d4c93a8748bd1d5c52beb8bb91f91065d6f448f5abf23f3  FAULT_CONVERT_P=0 FAULT_CONVERT_TTL_SEC=0 
