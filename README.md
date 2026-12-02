@@ -16,11 +16,11 @@ são serviços externos ("caixas-pretas"), usados a partir das imagens publicada
 
 ## Parte 2 — tolerância a falhas (tag FAULT-TOLERANT)
 
-Esta seção traz o que a especificação pede no README: como subir, como rodar os testes que
-demonstram as propriedades, os parâmetros com a justificativa de cada um e a tabela de
-rastreabilidade. O contrato completo da compra (201 / 200 / 500, `degraded`, `degradations`), as
-estratégias em detalhe, os resultados, os comportamentos esperados que parecem defeito e as
-limitações conhecidas estão em **[docs/parte2.md](docs/parte2.md)**.
+Esta seção traz o que a especificação pede no README: a resposta da compra com os valores de
+`degradations`, como subir, como rodar os testes que demonstram as propriedades, os parâmetros com a
+justificativa de cada um e a tabela de rastreabilidade. As estratégias em detalhe, os resultados, os
+comportamentos esperados que parecem defeito e as limitações conhecidas estão em
+**[docs/parte2.md](docs/parte2.md)**.
 
 Em resumo:
 
@@ -32,6 +32,26 @@ Em resumo:
 - **Um disjuntor por dependência**: falha rápida e volta sozinha (P7).
 - **`GET /status`**: o estado dos mecanismos de tolerância (disjuntores, bônus pendentes, idade da
   taxa guardada, preços em cache), ver [docs/parte2.md](docs/parte2.md#outros-endpoints).
+
+### Resposta da compra: `degraded` e `degradations`
+
+| Resposta | Quando | Corpo |
+|---|---|---|
+| **`201`** | A venda foi **confirmada** pelo AirlinesHub (`/sell` respondeu 201). | Os campos da Parte 1 (`transactionId`, `flight`, `day`, `user`, `valueUSD`, `valueBRL`, `rate`, `rateAsOf`, `bonus`) + `degraded` + `degradations`. |
+| **`200`** | O `/sell` foi enviado e a resposta não veio: **não se sabe** se o assento foi vendido. | Os mesmos campos, com `transactionId: null`, `degraded: true` e `sale-unconfirmed` em `degradations`. |
+| `400` / `404` / `409` | Como na Parte 1 (pedido inválido, par desconhecido, esgotado). | `{ error }` |
+| **`500`** | A compra não pôde ser feita **e nenhum assento foi vendido** (o `/sell` não foi enviado). | `{ error: "dependency-failure", detail }`, com o motivo legível (ex.: `disjuntor airlineshub-sell aberto: dependência em quarentena por mais 4179 ms`). |
+
+`degraded` é `true` sempre que `degradations` não está vazia. Os valores possíveis de
+`degradations` são estes quatro, e se combinam na ordem em que aconteceram (ex.:
+`["flight-cached", "rate-cached", "bonus-pending"]`):
+
+| Código | Quando aparece | O que significa para o cliente |
+|---|---|---|
+| `flight-cached` | O `/flight` não respondeu a tempo, falhou ou está com o disjuntor aberto, e há preço guardado para o par (voo, dia) com até `FLIGHT_CACHE_MAX_AGE_SEC`. | O preço veio do cache. O preço do catálogo é determinístico, então é o mesmo valor. |
+| `rate-cached` | O `/convert` falhou, mandou taxa inválida (fora de [5,0 ; 6,0] ou não numérica) mesmo depois da nova tentativa, ou está com o disjuntor aberto, e há um último valor bom com até `RATE_MAX_AGE_SEC`. | `rate` e `rateAsOf` são o último valor bom (o `rateAsOf` mostra a idade). |
+| `sale-unconfirmed` | O `/sell` foi enviado e a resposta não veio (timeout, conexão fechada). **Só com 200.** | A venda pode ou não ter acontecido. O `/sell` **não é repetido**, e nenhum bônus é creditado. Fica em `/sales` como `unconfirmed`. |
+| `bonus-pending` | A venda foi confirmada, mas o `/bonus` falhou, não respondeu ou está com o disjuntor aberto. | O bônus **vai ser creditado**, exatamente uma vez, quando o Fidelity voltar (outbox). |
 
 ### Como subir e testar
 
