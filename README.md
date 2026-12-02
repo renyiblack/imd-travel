@@ -1,19 +1,65 @@
-# IMDTravel — Parte 1 (BASELINE)
+# IMDTravel
 
 Projeto da disciplina de Tolerância a Falhas (DIMAp/UFRN). Implementação própria do
 **IMDTravel**, o orquestrador de compra de passagens. AirlinesHub, Exchange e Fidelity
 são serviços externos ("caixas-pretas"), usados a partir das imagens publicadas no Docker Hub.
 
-Esta versão **não tem nenhum mecanismo de tolerância a falhas**, por requisito: nenhum
-timeout configurado, nenhuma repetição, nenhum caminho alternativo, cache ou valor padrão.
-Falha de dependência vira 500.
+| Versão | Tag | O que é |
+|---|---|---|
+| Parte 1 | `BASELINE` | O IMDTravel sem nenhum mecanismo de tolerância a falhas (seções abaixo de "Parte 1"). |
+| Parte 2 | `FAULT-TOLERANT` | As dependências passam a falhar, e o IMDTravel tolera essas falhas: **[docs/parte2.md](docs/parte2.md)**. |
 
 ## Equipe
 
 - Victor Morais ([@renyiblack](https://github.com/renyiblack))
 - Arthur Vinicius ([@arthurvgcs](https://github.com/arthurvgcs))
 
-## Linguagem e framework
+## Parte 2 — tolerância a falhas (tag FAULT-TOLERANT)
+
+A documentação completa está em **[docs/parte2.md](docs/parte2.md)**: como subir e testar, o contrato
+da compra (201 / 200 / 500, `degraded`, `degradations`), as estratégias por falha e por propriedade,
+todos os parâmetros com justificativa, a tabela de rastreabilidade, os resultados, os
+comportamentos esperados que parecem defeito e as limitações conhecidas.
+
+Em resumo:
+
+- **Prazo total de 4,5 s** por compra, com timeout por chamada (P1).
+- **Taxa validada** em [5,0 ; 6,0], com nova tentativa e último valor bom persistido (P2, P6).
+- **`/sell` nunca repetido**: se não responde, a compra é **200 `sale-unconfirmed`** (P3, P4).
+- **Bônus por outbox persistente**, reconciliado pelo cid no Fidelity: exatamente uma vez (P5).
+- **Cache do preço do voo** por (voo, dia), persistido (P6).
+- **Um disjuntor por dependência**: falha rápida e volta sozinha (P7).
+
+```
+docker compose up -d --build --wait
+tests/parte2/testes-propriedades.sh          # P1–P7 e combinações de falhas (~21 min); ou só uma: ... P5
+./cenario.sh omissao                         # script da disciplina, com uma falha ligada
+```
+
+Resultado (mesmos cenários da BASELINE, mesmas imagens das dependências):
+
+| Cenário | BASELINE | FAULT-TOLERANT |
+|---|---|---|
+| tempo 1 8 | 201 em até **9,05 s** | 201 `flight-cached` em até 1,64 s |
+| omissão | **500 com o assento vendido** e nenhuma venda registrada | 200 `sale-unconfirmed`, venda registrada como `unconfirmed` |
+| resposta (20 compras) | 17 vendas com **taxa inválida gravada** | 20×201 `rate-cached`, nenhuma taxa inválida |
+| crash | **500 com o assento vendido**, nenhum bônus | 201 `bonus-pending`; cada bônus creditado uma vez quando o Fidelity volta |
+| dependência pausada | **sem resposta em 60 s** | resposta em até 3,34 s |
+
+[`testes-propriedades.sh`](tests/parte2/testes-propriedades.sh): **49 de 49 aprovados**.
+
+As evidências finais estão em [`tests/parte2-fault-tolerant/`](tests/parte2-fault-tolerant/RESUMO.md),
+as medições da BASELINE em [`tests/parte2-baseline/`](tests/parte2-baseline/RESUMO.md) e o
+histórico de desenvolvimento (etapas IMD03 a IMD06) em [`tests/parte2-dev/`](tests/parte2-dev/).
+
+## Parte 1 (BASELINE)
+
+O conteúdo abaixo descreve a Parte 1, como entregue na tag `BASELINE`. Aquela versão **não tem
+nenhum mecanismo de tolerância a falhas**, por requisito: nenhum timeout configurado, nenhuma
+repetição, nenhum caminho alternativo, cache ou valor padrão. Falha de dependência vira 500.
+Na Parte 2, o contrato da compra e o `/health` ganharam campos novos (ver [docs/parte2.md](docs/parte2.md#2-contrato-da-compra)).
+
+### Linguagem e framework
 
 - **Java 21** com **Spring Boot 3.4** (Spring MVC, Tomcat embutido).
 - Chamadas de saída com o **`RestClient`** do Spring, criado com `RestClient.builder()` sem
@@ -22,7 +68,7 @@ Falha de dependência vira 500.
 - Build com Maven dentro do container (`Dockerfile` multi-stage): não é preciso ter Java
   instalado na máquina.
 
-## Como executar
+### Como executar
 
 ```
 docker compose up -d --build --wait     # sobe os quatro serviços
@@ -36,7 +82,7 @@ docker compose down -v                  # para e apaga o registro de vendas
 Só o IMDTravel expõe porta (`8080`). Os outros três ficam na rede interna `interna`:
 `docker compose exec airlineshub curl -s localhost:8080/health`.
 
-## O que o IMDTravel faz
+### O que o IMDTravel faz
 
 `POST /buyTicket` com `{ flight, day, user }` executa, em ordem e de forma síncrona:
 
@@ -65,7 +111,7 @@ Outros endpoints:
   (arquivo presente, leitura e escrita permitidas, espaço livre no volume); se algo falhar,
   devolve `503 { status: "down", uptimeS, reason }`.
 
-## Instrumentação
+### Instrumentação
 
 - **Correlação**: o `X-Correlation-Id` do cliente é aproveitado, ou um UUID é gerado. Ele é
   devolvido no cabeçalho da resposta, propagado nas quatro chamadas de saída e gravado em
@@ -90,7 +136,7 @@ O `/health` só aparece no log quando a resposta não é 200.
 docker compose logs --no-log-prefix imdtravel | jq -c 'select(.cid=="meu-cid") | {event,ms,dep,status}'
 ```
 
-## Catálogo de voos usado
+### Catálogo de voos usado
 
 O padrão do AirlinesHub: 3 voos × 7 dias (2026-12-01 a 2026-12-07), 20 assentos por par.
 
@@ -103,7 +149,7 @@ O padrão do AirlinesHub: 3 voos × 7 dias (2026-12-01 a 2026-12-07), 20 assento
 Taxa de câmbio inicial 5,50, variando até ±0,3% a cada 10 s, dentro de 5,00 a 6,00.
 Tudo configurável por variáveis de ambiente no [`docker-compose.yml`](docker-compose.yml).
 
-## Testes realizados
+### Testes realizados
 
 - **Unitários** (`src/test`, rodam no build da imagem): cálculo de `valueBRL` e do bônus,
   validação do pedido.
@@ -117,7 +163,7 @@ Tudo configurável por variáveis de ambiente no [`docker-compose.yml`](docker-c
 
 Resultado: **43 passaram, 0 falharam**. As evidências estão em [`tests/`](tests/).
 
-## Estrutura
+### Estrutura
 
 | Caminho | Conteúdo |
 |---|---|
