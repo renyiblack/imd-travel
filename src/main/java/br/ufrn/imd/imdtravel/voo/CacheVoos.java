@@ -83,6 +83,11 @@ public class CacheVoos {
         return Optional.ofNullable(voos.get(chave(flight, day)));
     }
 
+    /** Quantos pares (voo, dia) têm preço guardado. Para o /status. */
+    public synchronized int tamanho() {
+        return voos.size();
+    }
+
     /** Guarda sob o par pedido (flight, day), que é a mesma chave usada na busca. */
     public synchronized void guardar(String flight, String day, Voo voo, Instant obtidoEm) {
         if (voo == null || voo.priceUSD() == null) {

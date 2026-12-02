@@ -45,7 +45,7 @@ Para ligar uma falha à mão: `FAULT_SELL_P=1 FAULT_SELL_TTL_SEC=5 docker compos
 | `./testes.sh --com-falhas` | Inclui a seção 7 (Fidelity parado): 41/43, ver a [seção 7](#7-comportamentos-esperados-que-parecem-defeito). | ~1 min |
 | `./cenario.sh <falha> [p] [ttl] [compras]` | Script da disciplina: liga uma falha, dispara compras e faz o balanço. | ~40 s |
 | [`tests/parte2/testes-propriedades.sh`](../tests/parte2/testes-propriedades.sh) `[P1 … P7 C]` | **Testes das propriedades P1–P7 e das combinações de falhas**: cada teste afirma um critério objetivo e imprime APROVADO/REPROVADO; código de saída ≠ 0 se algum reprovar. Sem argumento, roda tudo. | ~21 min (tudo) |
-| `docker compose build imdtravel` | Roda os 122 testes unitários (`src/test`) no build da imagem (ou `mvn test`, com Java 21 e Maven locais). | ~1 min |
+| `docker compose build imdtravel` | Roda os 124 testes unitários (`src/test`) no build da imagem (ou `mvn test`, com Java 21 e Maven locais). | ~1 min |
 
 Os scripts de medição em [`tests/parte2/scripts/`](../tests/parte2/scripts/) (todos com ajuda na
 primeira linha; rodam de qualquer pasta):
@@ -95,6 +95,17 @@ As degradações se combinam, na ordem em que aconteceram. Exemplos medidos nas 
   Linhas da Parte 1 não têm `status`.
 - `GET /health`: `{ status, uptimeS, bonusPendentes, disjuntores }`, com o número de bônus no outbox e
   o estado de cada disjuntor (`fechado`, `aberto`, `meio-aberto` ou `desligado`).
+- `GET /status` (novo): o estado dos mecanismos de tolerância, só leitura e sempre `200` (quem diz se
+  o IMDTravel está vivo é o `/health`):
+  ```
+  { "uptimeS": 42,
+    "disjuntores": { "airlineshub-flight": {"estado":"fechado"}, …, "fidelity": {"estado":"aberto","testeEmMs":28039} },
+    "bonus": { "pendentes": 4 },
+    "taxa":  { "rate": 5.5, "asOf": "…", "idadeSec": 3, "utilizavel": true, "idadeMaxSec": 60 },
+    "voos":  { "paresEmCache": 1, "idadeMaxSec": 3600 } }
+  ```
+  `testeEmMs` é quanto falta para a chamada de teste de um disjuntor aberto; `taxa.utilizavel` diz se
+  o último valor bom ainda pode ser usado numa compra (`idadeSec ≤ RATE_MAX_AGE_SEC`).
 
 Eventos de log novos: `chamada.timeout`, `voo.cache_usado`, `voo.preenchido`, `taxa.rejeitada`,
 `taxa.cache_usada`, `venda.nao_confirmada`, `bonus.pendente`, `bonus.entregue` (`origem`
