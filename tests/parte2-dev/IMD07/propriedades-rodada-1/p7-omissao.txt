@@ -1,0 +1,81 @@
+# persistente.sh omissao p=1 ttl=5 compras=15 OBS_S=30 DEPOIS=18 (IMD300 2026-12-06) CB_ENABLED=true
+
+== 1. Falha ligada: MANTER=1 ./cenario.sh omissao 1 5 15
+== Compras
+   nº   t(s)   status duração   resultado
+   1    +0     200    2.665662s {"transactionId":null,"flight":"IMD200","day":"2026-12-05","user":"cen1796178286","valueUS
+   2    +1     200    2.545760s {"transactionId":null,"flight":"IMD200","day":"2026-12-05","user":"cen1796178286","valueUS
+   3    +2     200    2.561867s {"transactionId":null,"flight":"IMD200","day":"2026-12-05","user":"cen1796178286","valueUS
+   4    +3     200    1.940713s {"transactionId":null,"flight":"IMD200","day":"2026-12-05","user":"cen1796178286","valueUS
+   5    +4     200    0.910704s {"transactionId":null,"flight":"IMD200","day":"2026-12-05","user":"cen1796178286","valueUS
+   6    +5     500    0.029523s airlineshub POST /sell: disjuntor airlineshub-sell aberto: dependência em quarentena por 
+   7    +6     500    0.028658s airlineshub POST /sell: disjuntor airlineshub-sell aberto: dependência em quarentena por 
+   8    +7     500    0.024685s airlineshub POST /sell: disjuntor airlineshub-sell aberto: dependência em quarentena por 
+   9    +8     500    0.024741s airlineshub POST /sell: disjuntor airlineshub-sell aberto: dependência em quarentena por 
+   10   +9     500    0.024545s airlineshub POST /sell: disjuntor airlineshub-sell aberto: dependência em quarentena por 
+   11   +10    500    0.020800s airlineshub POST /sell: disjuntor airlineshub-sell aberto: dependência em quarentena por 
+   12   +11    500    0.026178s airlineshub POST /sell: disjuntor airlineshub-sell aberto: dependência em quarentena por 
+   13   +12    500    0.025949s airlineshub POST /sell: disjuntor airlineshub-sell aberto: dependência em quarentena por 
+   14   +14    500    0.034557s airlineshub POST /sell: disjuntor airlineshub-sell aberto: dependência em quarentena por 
+   15   +15    200    2.580367s {"transactionId":null,"flight":"IMD200","day":"2026-12-05","user":"cen1796178286","valueUS
+
+== Balanço
+   compras respondidas com 201                  0 de 15
+   compras respondidas com 500                  9
+   outras respostas                             6
+   assentos consumidos no AirlinesHub           6  (estoque 20 → 14)
+   vendas registradas no IMDTravel (/sales)     6
+   bônus creditados no Fidelity                 0
+
+   ⚠ 6 assento(s) vendido(s) sem bônus creditado
+
+# Commit: e23adc3  Início (UTC): 2026-12-02T02:25:41.524Z
+# IMDTravel: imdtravel-imdtravel:parte2 sha256:413a98ea86436d6bca6ccc1ca0
+# IMDTravel env: CB_ENABLED=true 
+# airlineshub: FAULT_SELL_P=1 FAULT_FLIGHT_P=0 
+# exchange: FAULT_CONVERT_P=0 
+# fidelity: FAULT_BONUS_P=0 
+usuário cen1796178286; 1ª compra chegou às 2026-12-02T02:25:21.479Z
+
+== 2. Falha ainda ligada por mais 30 s (IMDTravel sozinho: refresh, preenchimento, worker do bônus)
+health: {"status":"ok","uptimeS":59,"bonusPendentes":0,"disjuntores":{"airlineshub-flight":"fechado","airlineshub-sell":"aberto","exchange":"fechado","fidelity":"fechado"}}
+
+== 3. O que a dependência recebeu de 2026-12-02T02:25:21.479Z a 2026-12-02T02:26:15.056Z
+airlineshub: {"segundos":54,"requisicoes":21,"porMinuto":23.3,"porCaminho":{"/flight":15,"/sell":6},"crashes":0}
+transições dos disjuntores (imdtravel):
+  02:25:26.138 disjuntor.aberto airlineshub-sell fechado → aberto falhas=3/3
+  02:25:36.140 disjuntor.meio_aberto airlineshub-sell aberto → meio-aberto falhas=0/0
+  02:25:38.644 disjuntor.aberto airlineshub-sell meio-aberto → aberto falhas=1/1
+chamadas recusadas pelos disjuntores:  9 airlineshub-sell;
+degradações das compras com a falha: 
+200 sale-unconfirmed das compras com a falha: 6
+respostas 500 das compras com a falha:  9 airlineshub POST /sell: disjuntor airlineshub-sell aberto: dependência em quarentena por mais N ms;
+
+== 4. Desligando a falha: recriando só airlineshub (o IMDTravel NÃO é reiniciado)
+airlineshub sem falha às 2026-12-02T02:26:24.645Z (pedido às 2026-12-02T02:26:17.815Z): FAULT_SELL_P=0 FAULT_FLIGHT_P=0 
+
+== 5. 18 compras depois de desligar a falha, uma a cada 1 s (IMD300 2026-12-06, usuário cen1796178286-d)
+1   +  7.4s  201 0.992585 {"degradations":[]}
+2   +  8.4s  201 0.621020 {"degradations":[]}
+3   +  9.4s  201 0.630835 {"degradations":[]}
+4   + 10.5s  201 0.531723 {"degradations":[]}
+5   + 11.5s  201 0.792633 {"degradations":[]}
+6   + 12.6s  201 0.573633 {"degradations":[]}
+7   + 13.6s  201 0.627644 {"degradations":[]}
+8   + 14.7s  201 0.765271 {"degradations":[]}
+9   + 15.7s  201 0.660365 {"degradations":[]}
+10  + 16.8s  201 0.834134 {"degradations":[]}
+11  + 17.8s  201 0.364450 {"degradations":[]}
+12  + 18.9s  201 0.871210 {"degradations":[]}
+13  + 19.9s  201 0.714377 {"degradations":[]}
+14  + 21.0s  201 0.599134 {"degradations":[]}
+15  + 22.0s  201 0.676642 {"degradations":[]}
+16  + 23.0s  201 0.899550 {"degradations":[]}
+17  + 24.1s  201 0.361537 {"degradations":[]}
+18  + 25.1s  201 0.837094 {"degradations":[]}
+(tempo contado a partir do pedido para desligar a falha)
+transições dos disjuntores depois de desligar:
+  02:26:25.382 disjuntor.meio_aberto airlineshub-sell aberto → meio-aberto
+  02:26:26.216 disjuntor.fechado airlineshub-sell meio-aberto → fechado
+
+health final: {"status":"ok","uptimeS":89,"bonusPendentes":0,"disjuntores":{"airlineshub-flight":"fechado","airlineshub-sell":"fechado","exchange":"fechado","fidelity":"fechado"}}

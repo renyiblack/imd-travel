@@ -1,0 +1,10 @@
+# Bônus do cenário crash depois de desligar a falha (usuário cen1796180912)
+# health logo depois do reinício: {"status":"ok","uptimeS":3,"bonusPendentes":0,"disjuntores":{"airlineshub-flight":"fechado","airlineshub-sell":"fechado","exchange":"fechado","fidelity":"fechado"}}
+# health ao esvaziar o outbox (2026-12-02T03:09:22Z): {"status":"ok","uptimeS":3,"bonusPendentes":0,"disjuntores":{"airlineshub-flight":"fechado","airlineshub-sell":"fechado","exchange":"fechado","fidelity":"fechado"}}
+{"user":"cen1796180912","totalPoints":2345,"entradas":5,"porCid":{"cen1796180912-1":1,"cen1796180912-2":1,"cen1796180912-3":1,"cen1796180912-4":1,"cen1796180912-5":1},"duplicados":0}
+# entregas pelo worker:
+{"ts":"2026-12-02T03:09:19.553Z","cid":"cen1796180912-2","origem":"reenviado","tentativas":2,"ms":24209}
+{"ts":"2026-12-02T03:09:19.562Z","cid":"cen1796180912-3","origem":"reenviado","tentativas":2,"ms":23213}
+{"ts":"2026-12-02T03:09:19.571Z","cid":"cen1796180912-4","origem":"reenviado","tentativas":2,"ms":21853}
+{"ts":"2026-12-02T03:09:19.580Z","cid":"cen1796180912-5","origem":"reenviado","tentativas":2,"ms":21262}
+{"ts":"2026-12-02T03:09:19.920Z","cid":"cen1796180912-1","origem":"reenviado","tentativas":2,"ms":25367}

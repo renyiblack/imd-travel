@@ -1,4 +1,4 @@
-# Comando: FALHAS_EXTRA="FAULT_CONVERT_P=1 FAULT_CONVERT_TTL_SEC=0" (cópia do cenario.sh que liga as duas falhas) MANTER=1 /c/Users/Arthu/AppData/Local/Temp/claude/C--Users-Arthu-imd-travel/7fd42073-2f59-4d2b-82ab-01127a49b500/scratchpad/cenario-combinado.sh tempo 1 8
+# Comando: FALHAS_EXTRA="FAULT_CONVERT_P=1 FAULT_CONVERT_TTL_SEC=0" (cópia do cenario.sh que liga as duas falhas) MANTER=1 <pasta temporária>/cenario-combinado.sh tempo 1 8
 # Início (UTC): 2026-12-01T22:15:45Z
 # Commit: ffd2982 (IMD04: taxa validada + cache de preço)
 # IMDTravel: imdtravel-imdtravel:parte2 sha256:2cba22748bc9e9a629d41793f6

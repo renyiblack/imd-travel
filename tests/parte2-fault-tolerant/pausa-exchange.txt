@@ -1,0 +1,48 @@
+# pausa.sh exchange IMD100 N=3 DEPOIS=0 EXTRA_PAUSA=55 REINICIAR_PAUSADO=0 usuário=pau1796181054
+# Commit: e23adc3  Início (UTC): 2026-12-02T03:10:54.762Z
+# IMDTravel: imdtravel-imdtravel:parte2 sha256:413a98ea86436d6bca6ccc1ca0
+# IMDTravel env: CB_ENABLED=true 
+# airlineshub: FAULT_FLIGHT_P=0 FAULT_SELL_P=0 
+# exchange: FAULT_CONVERT_P=0 
+# fidelity: FAULT_BONUS_P=0 
+cache aquecido: 7 compras de IMD100 (usuário pau1796181054-aquece)
+assentos livres de IMD100 (7 dias) antes: 123
+health: {"status":"ok","uptimeS":106,"bonusPendentes":0,"disjuntores":{"airlineshub-flight":"fechado","airlineshub-sell":"fechado","exchange":"fechado","fidelity":"fechado"}}
+
+== 1. docker compose pause exchange e 3 compras, uma por segundo
+ Container imd-travel-exchange-1  Paused
+p1   +  0.1s  201 1.408786 {"degradations":["rate-cached"]}
+p2   +  1.2s  201 0.544864 {"degradations":["rate-cached"]}
+p3   +  2.2s  201 0.754636 {"degradations":["rate-cached"]}
+mantendo exchange pausado mais 55 s
+health no fim da pausa: {"status":"ok","uptimeS":164,"bonusPendentes":0,"disjuntores":{"airlineshub-flight":"fechado","airlineshub-sell":"fechado","exchange":"aberto","fidelity":"fechado"}}
+
+== 2. docker compose unpause exchange (58.4 s depois da pausa) e 0 compras
+ Container imd-travel-exchange-1  Unpaused
+(tempo contado a partir do unpause)
+
+== 3. Balanço (15 s depois, e o outbox vazio)
+assentos consumidos (7 dias):          3  (123 → 120)
+vendas em /sales do usuário, por status: {"confirmed":3}
+bônus por cid:                          {"user":"pau1796181054","totalPoints":1124,"entradas":3,"porCid":{"pau1796181054-p1":1,"pau1796181054-p2":1,"pau1796181054-p3":1},"duplicados":0}
+health:                                 {"status":"ok","uptimeS":183,"bonusPendentes":0,"disjuntores":{"airlineshub-flight":"fechado","airlineshub-sell":"fechado","exchange":"fechado","fidelity":"fechado"}}
+transições dos disjuntores:
+  03:10:56.739 disjuntor.meio_aberto airlineshub-flight aberto → meio-aberto
+  03:10:56.746 disjuntor.fechado airlineshub-flight meio-aberto → fechado
+  03:10:56.752 disjuntor.meio_aberto airlineshub-sell aberto → meio-aberto
+  03:10:57.546 disjuntor.fechado airlineshub-sell meio-aberto → fechado
+  03:11:06.890 disjuntor.aberto exchange fechado → aberto
+  03:11:19.721 disjuntor.meio_aberto exchange aberto → meio-aberto
+  03:11:20.223 disjuntor.aberto exchange meio-aberto → aberto
+  03:11:30.225 disjuntor.meio_aberto exchange aberto → meio-aberto
+  03:11:30.727 disjuntor.aberto exchange meio-aberto → aberto
+  03:11:40.727 disjuntor.meio_aberto exchange aberto → meio-aberto
+  03:11:41.229 disjuntor.aberto exchange meio-aberto → aberto
+  03:11:51.231 disjuntor.meio_aberto exchange aberto → meio-aberto
+  03:11:51.733 disjuntor.aberto exchange meio-aberto → aberto
+  03:12:01.735 disjuntor.meio_aberto exchange aberto → meio-aberto
+  03:12:02.236 disjuntor.aberto exchange meio-aberto → aberto
+  03:12:17.237 disjuntor.meio_aberto exchange aberto → meio-aberto
+  03:12:17.244 disjuntor.fechado exchange meio-aberto → fechado
+chamadas recusadas:  3 exchange;
+requisições recebidas por exchange a partir do unpause: {"segundos":19,"requisicoes":9,"porMinuto":28.4,"porCaminho":{"/convert":9},"crashes":0}

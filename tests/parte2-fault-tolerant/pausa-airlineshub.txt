@@ -1,0 +1,33 @@
+# pausa.sh airlineshub IMD100 N=3 DEPOIS=0 EXTRA_PAUSA=55 REINICIAR_PAUSADO=0 usuário=pau1796180963
+# Commit: e23adc3  Início (UTC): 2026-12-02T03:09:23.618Z
+# IMDTravel: imdtravel-imdtravel:parte2 sha256:413a98ea86436d6bca6ccc1ca0
+# IMDTravel env: CB_ENABLED=true 
+# airlineshub: FAULT_FLIGHT_P=0 FAULT_SELL_P=0 
+# exchange: FAULT_CONVERT_P=0 
+# fidelity: FAULT_BONUS_P=0 
+cache aquecido: 7 compras de IMD100 (usuário pau1796180963-aquece)
+assentos livres de IMD100 (7 dias) antes: 133
+health: {"status":"ok","uptimeS":14,"bonusPendentes":0,"disjuntores":{"airlineshub-flight":"fechado","airlineshub-sell":"fechado","exchange":"fechado","fidelity":"fechado"}}
+
+== 1. docker compose pause airlineshub e 3 compras, uma por segundo
+ Container imd-travel-airlineshub-1  Paused
+p1   +  0.1s  200 3.343503 {"degradations":["flight-cached","sale-unconfirmed"]}
+p2   +  1.2s  200 3.342831 {"degradations":["flight-cached","sale-unconfirmed"]}
+p3   +  2.2s  200 2.526250 {"degradations":["flight-cached","sale-unconfirmed"]}
+mantendo airlineshub pausado mais 55 s
+health no fim da pausa: {"status":"ok","uptimeS":74,"bonusPendentes":0,"disjuntores":{"airlineshub-flight":"aberto","airlineshub-sell":"aberto","exchange":"fechado","fidelity":"fechado"}}
+
+== 2. docker compose unpause airlineshub (60.2 s depois da pausa) e 0 compras
+ Container imd-travel-airlineshub-1  Unpaused
+(tempo contado a partir do unpause)
+
+== 3. Balanço (15 s depois, e o outbox vazio)
+assentos consumidos (7 dias):          3  (133 → 130)
+vendas em /sales do usuário, por status: {"unconfirmed":3}
+bônus por cid:                          {"user":"pau1796180963","totalPoints":0,"entradas":0,"porCid":{},"duplicados":0}
+health:                                 {"status":"ok","uptimeS":93,"bonusPendentes":0,"disjuntores":{"airlineshub-flight":"aberto","airlineshub-sell":"aberto","exchange":"fechado","fidelity":"fechado"}}
+transições dos disjuntores:
+  03:09:35.638 disjuntor.aberto airlineshub-flight fechado → aberto
+  03:09:38.156 disjuntor.aberto airlineshub-sell fechado → aberto
+chamadas recusadas:  1 airlineshub-flight;
+requisições recebidas por airlineshub a partir do unpause: {"segundos":20,"requisicoes":12,"porMinuto":36,"porCaminho":{"/flight":9,"/sell":3},"crashes":0}

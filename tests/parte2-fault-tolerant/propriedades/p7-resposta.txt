@@ -1,0 +1,86 @@
+# persistente.sh resposta p=1 ttl=0 compras=15 OBS_S=30 DEPOIS=18 (IMD300 2026-12-06) CB_ENABLED=true
+
+== 1. Falha ligada: MANTER=1 ./cenario.sh resposta 1 0 15
+== Compras
+   nº   t(s)   status duração   resultado
+   1    +0     201    0.809597s valueBRL=2576.62  rate=5.488
+   2    +1     201    0.932297s valueBRL=2576.62  rate=5.488
+   3    +2     201    0.923253s valueBRL=2576.62  rate=5.488
+   4    +3     201    0.865182s valueBRL=2576.62  rate=5.488
+   5    +4     201    0.476576s valueBRL=2576.62  rate=5.488
+   6    +5     201    0.574290s valueBRL=2576.62  rate=5.488
+   7    +6     201    0.681814s valueBRL=2576.62  rate=5.488
+   8    +7     201    0.776118s valueBRL=2576.62  rate=5.488
+   9    +8     201    0.629054s valueBRL=2576.62  rate=5.488
+   10   +9     201    0.845319s valueBRL=2576.62  rate=5.488
+   11   +10    201    0.678870s valueBRL=2576.62  rate=5.488
+   12   +11    201    0.486368s valueBRL=2576.62  rate=5.488
+   13   +12    201    0.387492s valueBRL=2576.62  rate=5.488
+   14   +13    201    0.932176s valueBRL=2576.62  rate=5.488
+   15   +14    201    0.485784s valueBRL=2576.62  rate=5.488
+
+== Balanço
+   compras respondidas com 201                  15 de 15
+   compras respondidas com 500                  0
+   assentos consumidos no AirlinesHub           15  (estoque 20 → 5)
+   vendas registradas no IMDTravel (/sales)     15
+   bônus creditados no Fidelity                 15
+
+   ✓ estoque, vendas e bônus batem
+
+# Commit: e23adc3  Início (UTC): 2026-12-02T02:54:56.638Z
+# IMDTravel: imdtravel-imdtravel:parte2 sha256:413a98ea86436d6bca6ccc1ca0
+# IMDTravel env: CB_ENABLED=true 
+# airlineshub: FAULT_SELL_P=0 FAULT_FLIGHT_P=0 
+# exchange: FAULT_CONVERT_P=1 
+# fidelity: FAULT_BONUS_P=0 
+usuário cen1796180058; 1ª compra chegou às 2026-12-02T02:54:39.110Z
+
+== 2. Falha ainda ligada por mais 30 s (IMDTravel sozinho: refresh, preenchimento, worker do bônus)
+health: {"status":"ok","uptimeS":54,"bonusPendentes":0,"disjuntores":{"airlineshub-flight":"fechado","airlineshub-sell":"fechado","exchange":"aberto","fidelity":"fechado"}}
+
+== 3. O que a dependência recebeu de 2026-12-02T02:54:39.110Z a 2026-12-02T02:55:29.110Z
+exchange: {"segundos":50,"requisicoes":6,"porMinuto":7.2,"porCaminho":{"/convert":6},"crashes":0}
+transições dos disjuntores (imdtravel):
+  02:54:39.197 disjuntor.aberto exchange fechado → aberto falhas=3/3
+  02:54:49.615 disjuntor.meio_aberto exchange aberto → meio-aberto falhas=0/0
+  02:54:49.624 disjuntor.aberto exchange meio-aberto → aberto falhas=1/1
+  02:54:59.791 disjuntor.meio_aberto exchange aberto → meio-aberto falhas=0/0
+  02:54:59.806 disjuntor.aberto exchange meio-aberto → aberto falhas=1/1
+  02:55:14.807 disjuntor.meio_aberto exchange aberto → meio-aberto falhas=0/0
+  02:55:14.819 disjuntor.aberto exchange meio-aberto → aberto falhas=1/1
+  02:55:24.821 disjuntor.meio_aberto exchange aberto → meio-aberto falhas=0/0
+  02:55:24.836 disjuntor.aberto exchange meio-aberto → aberto falhas=1/1
+chamadas recusadas pelos disjuntores:  15 exchange;
+degradações das compras com a falha:  15 ["rate-cached"];
+200 sale-unconfirmed das compras com a falha: 0
+respostas 500 das compras com a falha: 
+
+== 4. Desligando a falha: recriando só exchange (o IMDTravel NÃO é reiniciado)
+exchange sem falha às 2026-12-02T02:55:37.886Z (pedido às 2026-12-02T02:55:31.353Z): FAULT_CONVERT_P=0 
+
+== 5. 18 compras depois de desligar a falha, uma a cada 1 s (IMD300 2026-12-06, usuário cen1796180058-d)
+1   +  7.0s  201 0.556583 {"degradations":[]}
+2   +  8.0s  201 0.524844 {"degradations":[]}
+3   +  9.1s  201 0.733852 {"degradations":[]}
+4   + 10.1s  201 0.606308 {"degradations":[]}
+5   + 11.2s  201 0.607313 {"degradations":[]}
+6   + 12.2s  201 0.358169 {"degradations":[]}
+7   + 13.3s  201 0.827557 {"degradations":[]}
+8   + 14.3s  201 0.520953 {"degradations":[]}
+9   + 15.4s  201 0.768410 {"degradations":[]}
+10  + 16.4s  201 0.828945 {"degradations":[]}
+11  + 17.4s  201 0.610025 {"degradations":[]}
+12  + 18.5s  201 0.400787 {"degradations":[]}
+13  + 19.5s  201 0.396416 {"degradations":[]}
+14  + 20.6s  201 0.603869 {"degradations":[]}
+15  + 21.7s  201 0.886931 {"degradations":[]}
+16  + 22.7s  201 0.954375 {"degradations":[]}
+17  + 23.8s  201 0.437288 {"degradations":[]}
+18  + 24.8s  201 0.416055 {"degradations":[]}
+(tempo contado a partir do pedido para desligar a falha)
+transições dos disjuntores depois de desligar:
+  02:55:38.429 disjuntor.meio_aberto exchange aberto → meio-aberto
+  02:55:38.466 disjuntor.fechado exchange meio-aberto → fechado
+
+health final: {"status":"ok","uptimeS":83,"bonusPendentes":0,"disjuntores":{"airlineshub-flight":"fechado","airlineshub-sell":"fechado","exchange":"fechado","fidelity":"fechado"}}
