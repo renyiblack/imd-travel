@@ -12,15 +12,16 @@
 #   5. faz DEPOIS compras (padrão 15, 1 por segundo) e mostra quando elas voltam ao normal;
 #   6. no crash: espera o outbox esvaziar e conta as entradas por cid no Fidelity.
 #
-# Variáveis: OUT (pasta de saída), NOME (nome dos arquivos), OBS_S, DEPOIS, VOO_DEPOIS, DIA_DEPOIS.
+# Variáveis: OUT (pasta de saída), NOME (nome dos arquivos), OBS_S, DEPOIS, INTERVALO_DEPOIS (s entre
+# as compras do passo 5, padrão 1), VOO_DEPOIS, DIA_DEPOIS.
 # Para medir "sem disjuntor": CB_ENABLED=false (o cenario.sh recria o IMDTravel com essa env).
 source "$(dirname "$0")/comum.sh"
-[ $# -ge 1 ] || { sed -n '2,18p' "$ESTE"; exit 2; }
+[ $# -ge 1 ] || { sed -n '2,19p' "$ESTE"; exit 2; }
 FALHA="$1"; shift
 SVC="$(servico_da_falha "$FALHA")"; [ -n "$SVC" ] || { echo "falha desconhecida: $FALHA" >&2; exit 2; }
 P="${1:-1}"; TTL="${2:-}"; COMPRAS="${3:-15}"
 case "$FALHA" in tempo) TTL="${TTL:-8}" ;; omissao) TTL="${TTL:-5}" ;; resposta) TTL="${TTL:-0}" ;; crash) TTL="${TTL:-10}" ;; esac
-OBS_S="${OBS_S:-30}"; DEPOIS="${DEPOIS:-15}"
+OBS_S="${OBS_S:-30}"; DEPOIS="${DEPOIS:-15}"; INTERVALO_DEPOIS="${INTERVALO_DEPOIS:-1}"
 VOO_DEPOIS="${VOO_DEPOIS:-IMD300}"; DIA_DEPOIS="${DIA_DEPOIS:-2026-12-06}"
 NOME="${NOME:-persistente-$FALHA}"
 TXT="$OUT/$NOME.txt"
@@ -55,12 +56,12 @@ TOFF="$(agora_utc)"
 docker compose up -d --wait "$SVC" >/dev/null 2>&1
 echo "$SVC sem falha às $(agora_utc) (pedido às $TOFF): $(docker compose exec -T "$SVC" printenv | tr -d '\r' | grep '^FAULT_.*_P=' | tr '\n' ' ')"
 echo
-echo "== 5. $DEPOIS compras depois de desligar a falha, uma por segundo ($VOO_DEPOIS $DIA_DEPOIS, usuário $U-d)"
+echo "== 5. $DEPOIS compras depois de desligar a falha, uma a cada $INTERVALO_DEPOIS s ($VOO_DEPOIS $DIA_DEPOIS, usuário $U-d)"
 tmp="$(mktemp -d)"
 toff_s=$(date -d "$TOFF" +%s.%N)
 for i in $(seq 1 "$DEPOIS"); do
     ( t=$(awk "BEGIN{print $(date +%s.%N) - $toff_s}"); r="$(comprar "$VOO_DEPOIS" "$DIA_DEPOIS" "$U-d" "$U-d$i")"; printf '%-3s +%5.1fs  %s\n' "$i" "$t" "$r" > "$tmp/$i" ) &
-    [ "$i" -lt "$DEPOIS" ] && sleep 1
+    [ "$i" -lt "$DEPOIS" ] && sleep "$INTERVALO_DEPOIS"
 done
 wait
 for i in $(seq 1 "$DEPOIS"); do cat "$tmp/$i"; done
