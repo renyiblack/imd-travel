@@ -1,0 +1,79 @@
+# pausa.sh exchange IMD100 N=30 DEPOIS=15 EXTRA_PAUSA=0 REINICIAR_PAUSADO=0 usuário=pau1796169040
+# Commit: 72d0c33  Início (UTC): 2026-12-01T23:50:40.768Z
+# IMDTravel: imdtravel-imdtravel:parte2 sha256:d04dbd039c151b72c81e7bc231
+# IMDTravel env: CB_ENABLED=true 
+# airlineshub: FAULT_FLIGHT_P=0 FAULT_SELL_P=0 
+# exchange: FAULT_CONVERT_P=0 
+# fidelity: FAULT_BONUS_P=0 
+cache aquecido: 7 compras de IMD100 (usuário pau1796169040-aquece)
+assentos livres de IMD100 (7 dias) antes: 60
+health: {"status":"ok","uptimeS":99,"bonusPendentes":0,"disjuntores":{"airlineshub-flight":"fechado","airlineshub-sell":"fechado","exchange":"fechado","fidelity":"fechado"}}
+
+== 1. docker compose pause exchange e 30 compras, uma por segundo
+ Container imd-travel-exchange-1  Paused
+p1   +  0.1s  201 1.516691 {"degradations":["rate-cached"]}
+p2   +  1.1s  201 0.791560 {"degradations":["rate-cached"]}
+p3   +  2.2s  201 0.777057 {"degradations":["rate-cached"]}
+p4   +  3.2s  201 0.487693 {"degradations":["rate-cached"]}
+p5   +  4.3s  201 0.495738 {"degradations":["rate-cached"]}
+p6   +  5.3s  201 0.877473 {"degradations":["rate-cached"]}
+p7   +  6.3s  201 0.869938 {"degradations":["rate-cached"]}
+p8   +  7.4s  201 0.735840 {"degradations":["rate-cached"]}
+p9   +  8.4s  201 0.689336 {"degradations":["rate-cached"]}
+p10  +  9.5s  201 0.856030 {"degradations":["rate-cached"]}
+p11  + 10.5s  201 0.777245 {"degradations":["rate-cached"]}
+p12  + 11.5s  201 0.655662 {"degradations":["rate-cached"]}
+p13  + 12.6s  201 0.462950 {"degradations":["rate-cached"]}
+p14  + 13.6s  201 0.663679 {"degradations":["rate-cached"]}
+p15  + 14.7s  201 0.472417 {"degradations":["rate-cached"]}
+p16  + 15.7s  201 0.417054 {"degradations":["rate-cached"]}
+p17  + 16.7s  201 0.380390 {"degradations":["rate-cached"]}
+p18  + 17.8s  201 0.608466 {"degradations":["rate-cached"]}
+p19  + 18.8s  201 0.675427 {"degradations":["rate-cached"]}
+p20  + 19.8s  201 0.432331 {"degradations":["rate-cached"]}
+p21  + 20.9s  201 0.822574 {"degradations":["rate-cached"]}
+p22  + 22.0s  201 0.914907 {"degradations":["rate-cached"]}
+p23  + 23.0s  201 0.458813 {"degradations":["rate-cached"]}
+p24  + 24.0s  201 0.846116 {"degradations":["rate-cached"]}
+p25  + 25.1s  201 0.486034 {"degradations":["rate-cached"]}
+p26  + 26.1s  201 0.780406 {"degradations":["rate-cached"]}
+p27  + 27.1s  201 0.343652 {"degradations":["rate-cached"]}
+p28  + 28.2s  201 0.432814 {"degradations":["rate-cached"]}
+p29  + 29.2s  201 0.409410 {"degradations":["rate-cached"]}
+p30  + 30.3s  201 0.875486 {"degradations":["rate-cached"]}
+health no fim da pausa: {"status":"ok","uptimeS":132,"bonusPendentes":0,"disjuntores":{"airlineshub-flight":"fechado","airlineshub-sell":"fechado","exchange":"aberto","fidelity":"fechado"}}
+
+== 2. docker compose unpause exchange (32.2 s depois da pausa) e 15 compras
+ Container imd-travel-exchange-1  Unpaused
+d1   +  0.4s  201 0.667876 {"degradations":[]}
+d2   +  1.4s  201 0.634340 {"degradations":[]}
+d3   +  2.5s  201 0.541791 {"degradations":[]}
+d4   +  3.5s  201 0.376238 {"degradations":[]}
+d5   +  4.5s  201 0.343403 {"degradations":[]}
+d6   +  5.6s  201 0.789731 {"degradations":[]}
+d7   +  6.6s  201 0.494970 {"degradations":[]}
+d8   +  7.7s  409 0.379633 {}
+d9   +  8.7s  201 0.545728 {"degradations":[]}
+d10  +  9.7s  201 0.715967 {"degradations":[]}
+d11  + 10.8s  201 0.521028 {"degradations":[]}
+d12  + 11.8s  201 0.920713 {"degradations":[]}
+d13  + 12.9s  201 0.592128 {"degradations":[]}
+d14  + 14.0s  201 0.525328 {"degradations":[]}
+d15  + 15.0s  409 0.449905 {}
+(tempo contado a partir do unpause)
+
+== 3. Balanço (15 s depois, e o outbox vazio)
+assentos consumidos (7 dias):          43  (60 → 17)
+vendas em /sales do usuário, por status: {"confirmed":43}
+bônus por cid:                          {"user":"pau1796169040","totalPoints":16623,"entradas":43,"porCid":{"pau1796169040-d1":1,"pau1796169040-d10":1,"pau1796169040-d11":1,"pau1796169040-d12":1,"pau1796169040-d13":1,"pau1796169040-d14":1,"pau1796169040-d2":1,"pau1796169040-d3":1,"pau1796169040-d4":1,"pau1796169040-d5":1,"pau1796169040-d6":1,"pau1796169040-d7":1,"pau1796169040-d9":1,"pau1796169040-p1":1,"pau1796169040-p10":1,"pau1796169040-p11":1,"pau1796169040-p12":1,"pau1796169040-p13":1,"pau1796169040-p14":1,"pau1796169040-p15":1,"pau1796169040-p16":1,"pau1796169040-p17":1,"pau1796169040-p18":1,"pau1796169040-p19":1,"pau1796169040-p2":1,"pau1796169040-p20":1,"pau1796169040-p21":1,"pau1796169040-p22":1,"pau1796169040-p23":1,"pau1796169040-p24":1,"pau1796169040-p25":1,"pau1796169040-p26":1,"pau1796169040-p27":1,"pau1796169040-p28":1,"pau1796169040-p29":1,"pau1796169040-p3":1,"pau1796169040-p30":1,"pau1796169040-p4":1,"pau1796169040-p5":1,"pau1796169040-p6":1,"pau1796169040-p7":1,"pau1796169040-p8":1,"pau1796169040-p9":1},"duplicados":0}
+health:                                 {"status":"ok","uptimeS":166,"bonusPendentes":0,"disjuntores":{"airlineshub-flight":"fechado","airlineshub-sell":"fechado","exchange":"fechado","fidelity":"fechado"}}
+transições dos disjuntores:
+  23:50:52.576 disjuntor.aberto exchange fechado → aberto
+  23:51:02.578 disjuntor.meio_aberto exchange aberto → meio-aberto
+  23:51:03.079 disjuntor.aberto exchange meio-aberto → aberto
+  23:51:13.860 disjuntor.meio_aberto exchange aberto → meio-aberto
+  23:51:14.361 disjuntor.aberto exchange meio-aberto → aberto
+  23:51:24.504 disjuntor.meio_aberto exchange aberto → meio-aberto
+  23:51:24.510 disjuntor.fechado exchange meio-aberto → fechado
+chamadas recusadas:  30 exchange;
+requisições recebidas por exchange a partir do unpause: {"segundos":35,"requisicoes":27,"porMinuto":46.3,"porCaminho":{"/convert":27},"crashes":0}

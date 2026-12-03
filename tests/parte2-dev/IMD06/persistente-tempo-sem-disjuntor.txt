@@ -1,0 +1,73 @@
+# persistente.sh tempo p=1 ttl=8 compras=15 OBS_S=30 DEPOIS=15 (IMD200 2026-12-05) CB_ENABLED=false
+
+== 1. Falha ligada: MANTER=1 ./cenario.sh tempo 1 8 15
+== Compras
+   nº   t(s)   status duração   resultado
+   1    +0     201    1.813428s valueBRL=2584.64  rate=5.5051
+   2    +1     201    1.234599s valueBRL=2584.64  rate=5.5051
+   3    +2     201    1.613563s valueBRL=2584.64  rate=5.5051
+   4    +3     201    1.186665s valueBRL=2584.64  rate=5.5051
+   5    +4     201    1.266603s valueBRL=2584.64  rate=5.5051
+   6    +5     201    1.261469s valueBRL=2592.20  rate=5.5212
+   7    +6     201    1.432003s valueBRL=2592.20  rate=5.5212
+   8    +7     201    1.515456s valueBRL=2592.20  rate=5.5212
+   9    +8     201    1.372981s valueBRL=2592.20  rate=5.5212
+   10   +9     201    1.627875s valueBRL=2592.20  rate=5.5212
+   11   +11    201    1.244946s valueBRL=2592.20  rate=5.5212
+   12   +12    201    1.303968s valueBRL=2592.20  rate=5.5212
+   13   +13    201    1.446497s valueBRL=2592.20  rate=5.5212
+   14   +14    201    1.215986s valueBRL=2592.20  rate=5.5212
+   15   +15    201    1.498064s valueBRL=2599.25  rate=5.5362
+
+== Balanço
+   lendo o estoque pelo GET /flight (que também sofre o atraso)...
+   compras respondidas com 201                  15 de 15
+   compras respondidas com 500                  0
+   assentos consumidos no AirlinesHub           15  (estoque 20 → 5)
+   vendas registradas no IMDTravel (/sales)     15
+   bônus creditados no Fidelity                 15
+
+   ✓ estoque, vendas e bônus batem
+
+# Commit: 72d0c33  Início (UTC): 2026-12-01T23:29:46.102Z
+# IMDTravel: imdtravel-imdtravel:parte2 sha256:d04dbd039c151b72c81e7bc231
+# IMDTravel env: CB_ENABLED=false 
+# airlineshub: FAULT_FLIGHT_P=1 FAULT_SELL_P=0 
+# exchange: FAULT_CONVERT_P=0 
+# fidelity: FAULT_BONUS_P=0 
+usuário cen1796167736; 1ª compra chegou às 2026-12-01T23:29:19.560Z
+
+== 2. Falha ainda ligada por mais 30 s (IMDTravel sozinho: refresh, preenchimento, worker do bônus)
+health: {"status":"ok","uptimeS":62,"bonusPendentes":0,"disjuntores":{"airlineshub-flight":"desligado","airlineshub-sell":"desligado","exchange":"desligado","fidelity":"desligado"}}
+
+== 3. O que a dependência recebeu de 2026-12-01T23:29:19.560Z a 2026-12-01T23:30:18.758Z
+airlineshub: {"segundos":59,"requisicoes":32,"porMinuto":32.5,"porCaminho":{"/flight":17,"/sell":15},"crashes":0}
+transições dos disjuntores (imdtravel):
+chamadas recusadas pelos disjuntores: 
+degradações das compras com a falha:  14 ["flight-cached"]; 1 [];
+200 sale-unconfirmed das compras com a falha: 0
+respostas 500 das compras com a falha: 
+
+== 4. Desligando a falha: recriando só airlineshub (o IMDTravel NÃO é reiniciado)
+airlineshub sem falha às 2026-12-01T23:30:27.528Z (pedido às 2026-12-01T23:30:21.003Z): FAULT_SELL_P=0 FAULT_FLIGHT_P=0 
+
+== 5. 15 compras depois de desligar a falha, uma por segundo (IMD200 2026-12-05, usuário cen1796167736-d)
+1   +  7.0s  201 0.579534 {"degradations":[]}
+2   +  8.0s  201 0.574439 {"degradations":[]}
+3   +  9.1s  201 0.451242 {"degradations":[]}
+4   + 10.1s  201 0.560567 {"degradations":[]}
+5   + 11.2s  201 0.743536 {"degradations":[]}
+6   + 12.2s  201 0.718561 {"degradations":[]}
+7   + 13.2s  201 0.523108 {"degradations":[]}
+8   + 14.3s  201 0.800387 {"degradations":[]}
+9   + 15.3s  201 0.560320 {"degradations":[]}
+10  + 16.4s  201 0.691476 {"degradations":[]}
+11  + 17.4s  201 0.717350 {"degradations":[]}
+12  + 18.4s  201 0.370750 {"degradations":[]}
+13  + 19.5s  201 0.527134 {"degradations":[]}
+14  + 20.5s  201 0.831541 {"degradations":[]}
+15  + 21.5s  201 0.356158 {"degradations":[]}
+(tempo contado a partir do pedido para desligar a falha)
+transições dos disjuntores depois de desligar:
+
+health final: {"status":"ok","uptimeS":87,"bonusPendentes":0,"disjuntores":{"airlineshub-flight":"desligado","airlineshub-sell":"desligado","exchange":"desligado","fidelity":"desligado"}}

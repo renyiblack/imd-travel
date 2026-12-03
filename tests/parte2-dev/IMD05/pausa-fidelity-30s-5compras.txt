@@ -1,0 +1,279 @@
+# P1 com dependência pausada: fidelity
+# Início (UTC): 2026-12-01T22:58:25Z
+# Commit: 18ed416 (IMD05: outbox de bônus)
+# IMDTravel: imdtravel-imdtravel:parte2 sha256:a9bf61512c953784490b6fd866
+# airlineshub: gibeonufrn/imdtravel-airlineshub@sha256:93bdd9e56bb40b107b5c36e84a49f17cb51e146f65c673c2cea9d6da3e3a7d25  FAULT_FLIGHT_P=0 FAULT_FLIGHT_TTL_SEC=0 FAULT_SELL_P=0 FAULT_SELL_TTL_SEC=0 
+# exchange: gibeonufrn/imdtravel-exchange@sha256:c180e6b4272a11f47d4c93a8748bd1d5c52beb8bb91f91065d6f448f5abf23f3  FAULT_CONVERT_P=0 FAULT_CONVERT_TTL_SEC=0 
+# fidelity: gibeonufrn/imdtravel-fidelity@sha256:945d685a4d4d5900d3f6ea7fca8b343ec41bde6a9f8e9f345732806b06fb83e1  FAULT_BONUS_P=0 FAULT_BONUS_TTL_SEC=0 
+# Compras: 5 × POST /buyTicket {IMD100, 2026-12-05, pau1796165905}, cid pau1796165905-i, uma por segundo, em paralelo,
+#          curl -s --max-time 60 -w '%{http_code} %{time_total}'
+
+estoque de IMD100/2026-12-05 antes: 20
+$ docker compose pause fidelity
+ Container imd-travel-fidelity-1  Paused
+
+nº  t(s)   status duração   corpo
+1    +0     201    1.463415s   {"transactionId":"ddc5f314-0cdf-4d03-bfb7-24843c1de329","flight":"IMD100","day":"2026-12-05","user":"pau1796165905","val
+2    +1     201    0.991326s   {"transactionId":"50c7b6d6-14d9-4f96-a8bf-7ec9cca92aa8","flight":"IMD100","day":"2026-12-05","user":"pau1796165905","val
+3    +2     201    1.172609s   {"transactionId":"924e610e-8d4d-4c28-bbb3-9d2778226457","flight":"IMD100","day":"2026-12-05","user":"pau1796165905","val
+4    +3     201    0.908964s   {"transactionId":"c69012a9-256d-4ba8-bd7f-2fbc3ee69037","flight":"IMD100","day":"2026-12-05","user":"pau1796165905","val
+5    +4     201    0.875102s   {"transactionId":"0883ef0e-656b-48bb-9e33-b612113c335f","flight":"IMD100","day":"2026-12-05","user":"pau1796165905","val
+
+mantendo fidelity pausado mais 30 s
+$ docker compose unpause fidelity
+ Container imd-travel-fidelity-1  Unpaused
+aguardando 15 s para as requisições presas no IMDTravel terminarem...
+assentos consumidos no AirlinesHub        5  (estoque 20 → 15)
+vendas registradas no IMDTravel (/sales)  5  (por status: {"confirmed":5})
+bônus creditados no Fidelity              5
+entradas no Fidelity por cid             {"user":"pau1796165905","totalPoints":1995,"entradas":5,"porCid":{"pau1796165905-1":1,"pau1796165905-2":1,"pau1796165905-3":1,"pau1796165905-4":1,"pau1796165905-5":1},"duplicados":0}
+health                                   {"status":"ok","uptimeS":57,"bonusPendentes":0}
+
+== Eventos das compras pelos logs (imdtravel + fidelity)
+22:58:28.706  imdtravel  pau1796165905-1  requisicao.recebida  /buyTicket
+22:58:28.736  imdtravel  pau1796165905-1  chamada.enviada  /flight?flight=IMD100&day=2026-12-05
+22:58:28.745  imdtravel  pau1796165905-1  chamada.respondida  ms=8  /flight?flight=IMD100&day=2026-12-05  status=200
+22:58:28.753  imdtravel  pau1796165905-1  chamada.enviada  /convert
+22:58:28.758  imdtravel  pau1796165905-1  chamada.respondida  ms=4  /convert  status=200
+22:58:28.767  imdtravel  pau1796165905-1  chamada.enviada  /sell
+22:58:29.617  imdtravel  pau1796165905-1  chamada.respondida  ms=850  /sell  status=201
+22:58:29.643  imdtravel  pau1796165905-1  chamada.enviada  /bonus
+22:58:29.721  imdtravel  pau1796165905-2  requisicao.recebida  /buyTicket
+22:58:29.723  imdtravel  pau1796165905-2  chamada.enviada  /flight?flight=IMD100&day=2026-12-05
+22:58:29.728  imdtravel  pau1796165905-2  chamada.respondida  ms=4  /flight?flight=IMD100&day=2026-12-05  status=200
+22:58:29.730  imdtravel  pau1796165905-2  chamada.enviada  /convert
+22:58:29.734  imdtravel  pau1796165905-2  chamada.respondida  ms=4  /convert  status=200
+22:58:29.736  imdtravel  pau1796165905-2  chamada.enviada  /sell
+22:58:30.146  imdtravel  pau1796165905-1  chamada.falhou  ms=502  /bonus  HttpTimeoutException: Request timed out
+22:58:30.147  imdtravel  pau1796165905-1  chamada.timeout
+22:58:30.148  imdtravel  pau1796165905-1  bonus.pendente  fidelity POST /bonus: sem resposta em 500 ms
+22:58:30.152  imdtravel  pau1796165905-1  bonus.pendente_registrado
+22:58:30.154  imdtravel  pau1796165905-1  chamada.enviada  /points?user=pau1796165905
+22:58:30.154  imdtravel  pau1796165905-1  compra.concluida  ms=1419
+22:58:30.164  imdtravel  pau1796165905-1  resposta.enviada  ms=1457  /buyTicket  status=201
+22:58:30.198  imdtravel  pau1796165905-2  chamada.respondida  ms=461  /sell  status=201
+22:58:30.203  imdtravel  pau1796165905-2  chamada.enviada  /bonus
+22:58:30.705  imdtravel  pau1796165905-2  chamada.falhou  ms=501  /bonus  HttpTimeoutException: Request timed out
+22:58:30.705  imdtravel  pau1796165905-2  chamada.timeout
+22:58:30.705  imdtravel  pau1796165905-2  bonus.pendente  fidelity POST /bonus: sem resposta em 500 ms
+22:58:30.706  imdtravel  pau1796165905-2  bonus.pendente_registrado
+22:58:30.706  imdtravel  pau1796165905-2  compra.concluida  ms=983
+22:58:30.708  imdtravel  pau1796165905-2  resposta.enviada  ms=986  /buyTicket  status=201
+22:58:30.764  imdtravel  pau1796165905-3  requisicao.recebida  /buyTicket
+22:58:30.766  imdtravel  pau1796165905-3  chamada.enviada  /flight?flight=IMD100&day=2026-12-05
+22:58:30.770  imdtravel  pau1796165905-3  chamada.respondida  ms=4  /flight?flight=IMD100&day=2026-12-05  status=200
+22:58:30.773  imdtravel  pau1796165905-3  chamada.enviada  /convert
+22:58:30.777  imdtravel  pau1796165905-3  chamada.respondida  ms=3  /convert  status=200
+22:58:30.779  imdtravel  pau1796165905-3  chamada.enviada  /sell
+22:58:31.155  imdtravel  pau1796165905-1  chamada.falhou  ms=999  /points?user=pau1796165905  HttpTimeoutException: Request timed out
+22:58:31.155  imdtravel  pau1796165905-1  chamada.timeout
+22:58:31.155  imdtravel  pau1796165905-1  bonus.consulta_falhou  fidelity GET /points: sem resposta em 999 ms
+22:58:31.308  imdtravel  pau1796165905-1  chamada.enviada  /points?user=pau1796165905
+22:58:31.412  imdtravel  pau1796165905-3  chamada.respondida  ms=632  /sell  status=201
+22:58:31.423  imdtravel  pau1796165905-3  chamada.enviada  /bonus
+22:58:31.797  imdtravel  pau1796165905-4  requisicao.recebida  /buyTicket
+22:58:31.799  imdtravel  pau1796165905-4  chamada.enviada  /flight?flight=IMD100&day=2026-12-05
+22:58:31.803  imdtravel  pau1796165905-4  chamada.respondida  ms=4  /flight?flight=IMD100&day=2026-12-05  status=200
+22:58:31.806  imdtravel  pau1796165905-4  chamada.enviada  /convert
+22:58:31.810  imdtravel  pau1796165905-4  chamada.respondida  ms=3  /convert  status=200
+22:58:31.812  imdtravel  pau1796165905-4  chamada.enviada  /sell
+22:58:31.925  imdtravel  pau1796165905-3  chamada.falhou  ms=501  /bonus  HttpTimeoutException: Request timed out
+22:58:31.926  imdtravel  pau1796165905-3  chamada.timeout
+22:58:31.926  imdtravel  pau1796165905-3  bonus.pendente  fidelity POST /bonus: sem resposta em 500 ms
+22:58:31.927  imdtravel  pau1796165905-3  bonus.pendente_registrado
+22:58:31.927  imdtravel  pau1796165905-3  compra.concluida  ms=1161
+22:58:31.929  imdtravel  pau1796165905-3  resposta.enviada  ms=1164  /buyTicket  status=201
+22:58:32.182  imdtravel  pau1796165905-4  chamada.respondida  ms=369  /sell  status=201
+22:58:32.197  imdtravel  pau1796165905-4  chamada.enviada  /bonus
+22:58:32.308  imdtravel  pau1796165905-1  chamada.falhou  ms=1000  /points?user=pau1796165905  HttpTimeoutException: Request timed out
+22:58:32.309  imdtravel  pau1796165905-1  chamada.timeout
+22:58:32.309  imdtravel  pau1796165905-1  bonus.consulta_falhou  fidelity GET /points: sem resposta em 999 ms
+22:58:32.611  imdtravel  pau1796165905-1  chamada.enviada  /points?user=pau1796165905
+22:58:32.699  imdtravel  pau1796165905-4  chamada.falhou  ms=501  /bonus  HttpTimeoutException: Request timed out
+22:58:32.699  imdtravel  pau1796165905-4  chamada.timeout
+22:58:32.700  imdtravel  pau1796165905-4  bonus.pendente  fidelity POST /bonus: sem resposta em 500 ms
+22:58:32.700  imdtravel  pau1796165905-4  bonus.pendente_registrado
+22:58:32.700  imdtravel  pau1796165905-4  compra.concluida  ms=901
+22:58:32.702  imdtravel  pau1796165905-4  resposta.enviada  ms=905  /buyTicket  status=201
+22:58:32.850  imdtravel  pau1796165905-5  requisicao.recebida  /buyTicket
+22:58:32.852  imdtravel  pau1796165905-5  chamada.enviada  /flight?flight=IMD100&day=2026-12-05
+22:58:32.857  imdtravel  pau1796165905-5  chamada.respondida  ms=5  /flight?flight=IMD100&day=2026-12-05  status=200
+22:58:32.860  imdtravel  pau1796165905-5  chamada.enviada  /convert
+22:58:32.866  imdtravel  pau1796165905-5  chamada.respondida  ms=5  /convert  status=200
+22:58:32.869  imdtravel  pau1796165905-5  chamada.enviada  /sell
+22:58:33.191  imdtravel  pau1796165905-5  chamada.respondida  ms=322  /sell  status=201
+22:58:33.206  imdtravel  pau1796165905-5  chamada.enviada  /bonus
+22:58:33.611  imdtravel  pau1796165905-1  chamada.falhou  ms=1000  /points?user=pau1796165905  HttpTimeoutException: Request timed out
+22:58:33.612  imdtravel  pau1796165905-1  chamada.timeout
+22:58:33.612  imdtravel  pau1796165905-1  bonus.consulta_falhou  fidelity GET /points: sem resposta em 999 ms
+22:58:33.707  imdtravel  pau1796165905-5  chamada.falhou  ms=501  /bonus  HttpTimeoutException: Request timed out
+22:58:33.707  imdtravel  pau1796165905-5  chamada.timeout
+22:58:33.708  imdtravel  pau1796165905-5  bonus.pendente  fidelity POST /bonus: sem resposta em 500 ms
+22:58:33.708  imdtravel  pau1796165905-5  bonus.pendente_registrado
+22:58:33.708  imdtravel  pau1796165905-5  compra.concluida  ms=857
+22:58:33.710  imdtravel  pau1796165905-5  resposta.enviada  ms=861  /buyTicket  status=201
+22:58:33.913  imdtravel  pau1796165905-1  chamada.enviada  /points?user=pau1796165905
+22:58:34.913  imdtravel  pau1796165905-1  chamada.falhou  ms=1000  /points?user=pau1796165905  HttpTimeoutException: Request timed out
+22:58:34.914  imdtravel  pau1796165905-1  chamada.timeout
+22:58:34.914  imdtravel  pau1796165905-1  bonus.consulta_falhou  fidelity GET /points: sem resposta em 999 ms
+22:58:35.215  imdtravel  pau1796165905-1  chamada.enviada  /points?user=pau1796165905
+22:58:36.216  imdtravel  pau1796165905-1  chamada.falhou  ms=1000  /points?user=pau1796165905  HttpTimeoutException: Request timed out
+22:58:36.216  imdtravel  pau1796165905-1  chamada.timeout
+22:58:36.216  imdtravel  pau1796165905-1  bonus.consulta_falhou  fidelity GET /points: sem resposta em 999 ms
+22:58:36.517  imdtravel  pau1796165905-1  chamada.enviada  /points?user=pau1796165905
+22:58:37.518  imdtravel  pau1796165905-1  chamada.falhou  ms=1000  /points?user=pau1796165905  HttpTimeoutException: Request timed out
+22:58:37.518  imdtravel  pau1796165905-1  chamada.timeout
+22:58:37.518  imdtravel  pau1796165905-1  bonus.consulta_falhou  fidelity GET /points: sem resposta em 999 ms
+22:58:37.820  imdtravel  pau1796165905-1  chamada.enviada  /points?user=pau1796165905
+22:58:38.820  imdtravel  pau1796165905-1  chamada.falhou  ms=1000  /points?user=pau1796165905  HttpTimeoutException: Request timed out
+22:58:38.821  imdtravel  pau1796165905-1  chamada.timeout
+22:58:38.821  imdtravel  pau1796165905-1  bonus.consulta_falhou  fidelity GET /points: sem resposta em 999 ms
+22:58:39.122  imdtravel  pau1796165905-1  chamada.enviada  /points?user=pau1796165905
+22:58:40.123  imdtravel  pau1796165905-1  chamada.falhou  ms=1000  /points?user=pau1796165905  HttpTimeoutException: Request timed out
+22:58:40.123  imdtravel  pau1796165905-1  chamada.timeout
+22:58:40.123  imdtravel  pau1796165905-1  bonus.consulta_falhou  fidelity GET /points: sem resposta em 999 ms
+22:58:40.424  imdtravel  pau1796165905-1  chamada.enviada  /points?user=pau1796165905
+22:58:41.424  imdtravel  pau1796165905-1  chamada.falhou  ms=1000  /points?user=pau1796165905  HttpTimeoutException: Request timed out
+22:58:41.425  imdtravel  pau1796165905-1  chamada.timeout
+22:58:41.425  imdtravel  pau1796165905-1  bonus.consulta_falhou  fidelity GET /points: sem resposta em 999 ms
+22:58:41.727  imdtravel  pau1796165905-1  chamada.enviada  /points?user=pau1796165905
+22:58:42.727  imdtravel  pau1796165905-1  chamada.falhou  ms=1000  /points?user=pau1796165905  HttpTimeoutException: Request timed out
+22:58:42.727  imdtravel  pau1796165905-1  chamada.timeout
+22:58:42.728  imdtravel  pau1796165905-1  bonus.consulta_falhou  fidelity GET /points: sem resposta em 999 ms
+22:58:43.029  imdtravel  pau1796165905-1  chamada.enviada  /points?user=pau1796165905
+22:58:44.029  imdtravel  pau1796165905-1  chamada.falhou  ms=1000  /points?user=pau1796165905  HttpTimeoutException: Request timed out
+22:58:44.029  imdtravel  pau1796165905-1  chamada.timeout
+22:58:44.030  imdtravel  pau1796165905-1  bonus.consulta_falhou  fidelity GET /points: sem resposta em 999 ms
+22:58:44.331  imdtravel  pau1796165905-1  chamada.enviada  /points?user=pau1796165905
+22:58:45.331  imdtravel  pau1796165905-1  chamada.falhou  ms=1000  /points?user=pau1796165905  HttpTimeoutException: Request timed out
+22:58:45.332  imdtravel  pau1796165905-1  chamada.timeout
+22:58:45.332  imdtravel  pau1796165905-1  bonus.consulta_falhou  fidelity GET /points: sem resposta em 999 ms
+22:58:45.634  imdtravel  pau1796165905-1  chamada.enviada  /points?user=pau1796165905
+22:58:46.634  imdtravel  pau1796165905-1  chamada.falhou  ms=1000  /points?user=pau1796165905  HttpTimeoutException: Request timed out
+22:58:46.635  imdtravel  pau1796165905-1  chamada.timeout
+22:58:46.635  imdtravel  pau1796165905-1  bonus.consulta_falhou  fidelity GET /points: sem resposta em 999 ms
+22:58:46.936  imdtravel  pau1796165905-1  chamada.enviada  /points?user=pau1796165905
+22:58:47.937  imdtravel  pau1796165905-1  chamada.falhou  ms=1000  /points?user=pau1796165905  HttpTimeoutException: Request timed out
+22:58:47.937  imdtravel  pau1796165905-1  chamada.timeout
+22:58:47.937  imdtravel  pau1796165905-1  bonus.consulta_falhou  fidelity GET /points: sem resposta em 999 ms
+22:58:48.239  imdtravel  pau1796165905-1  chamada.enviada  /points?user=pau1796165905
+22:58:49.239  imdtravel  pau1796165905-1  chamada.falhou  ms=1000  /points?user=pau1796165905  HttpTimeoutException: Request timed out
+22:58:49.240  imdtravel  pau1796165905-1  chamada.timeout
+22:58:49.240  imdtravel  pau1796165905-1  bonus.consulta_falhou  fidelity GET /points: sem resposta em 999 ms
+22:58:49.541  imdtravel  pau1796165905-1  chamada.enviada  /points?user=pau1796165905
+22:58:50.542  imdtravel  pau1796165905-1  chamada.falhou  ms=1000  /points?user=pau1796165905  HttpTimeoutException: Request timed out
+22:58:50.543  imdtravel  pau1796165905-1  chamada.timeout
+22:58:50.543  imdtravel  pau1796165905-1  bonus.consulta_falhou  fidelity GET /points: sem resposta em 999 ms
+22:58:50.845  imdtravel  pau1796165905-1  chamada.enviada  /points?user=pau1796165905
+22:58:51.847  imdtravel  pau1796165905-1  chamada.falhou  ms=1001  /points?user=pau1796165905  HttpTimeoutException: Request timed out
+22:58:51.847  imdtravel  pau1796165905-1  chamada.timeout
+22:58:51.848  imdtravel  pau1796165905-1  bonus.consulta_falhou  fidelity GET /points: sem resposta em 999 ms
+22:58:52.150  imdtravel  pau1796165905-1  chamada.enviada  /points?user=pau1796165905
+22:58:53.151  imdtravel  pau1796165905-1  chamada.falhou  ms=1000  /points?user=pau1796165905  HttpTimeoutException: Request timed out
+22:58:53.151  imdtravel  pau1796165905-1  chamada.timeout
+22:58:53.151  imdtravel  pau1796165905-1  bonus.consulta_falhou  fidelity GET /points: sem resposta em 999 ms
+22:58:53.453  imdtravel  pau1796165905-1  chamada.enviada  /points?user=pau1796165905
+22:58:54.453  imdtravel  pau1796165905-1  chamada.falhou  ms=999  /points?user=pau1796165905  HttpTimeoutException: Request timed out
+22:58:54.453  imdtravel  pau1796165905-1  chamada.timeout
+22:58:54.453  imdtravel  pau1796165905-1  bonus.consulta_falhou  fidelity GET /points: sem resposta em 999 ms
+22:58:54.755  imdtravel  pau1796165905-1  chamada.enviada  /points?user=pau1796165905
+22:58:55.755  imdtravel  pau1796165905-1  chamada.falhou  ms=1000  /points?user=pau1796165905  HttpTimeoutException: Request timed out
+22:58:55.755  imdtravel  pau1796165905-1  chamada.timeout
+22:58:55.755  imdtravel  pau1796165905-1  bonus.consulta_falhou  fidelity GET /points: sem resposta em 999 ms
+22:58:56.057  imdtravel  pau1796165905-1  chamada.enviada  /points?user=pau1796165905
+22:58:57.057  imdtravel  pau1796165905-1  chamada.falhou  ms=1000  /points?user=pau1796165905  HttpTimeoutException: Request timed out
+22:58:57.057  imdtravel  pau1796165905-1  chamada.timeout
+22:58:57.058  imdtravel  pau1796165905-1  bonus.consulta_falhou  fidelity GET /points: sem resposta em 999 ms
+22:58:57.359  imdtravel  pau1796165905-1  chamada.enviada  /points?user=pau1796165905
+22:58:58.359  imdtravel  pau1796165905-1  chamada.falhou  ms=1000  /points?user=pau1796165905  HttpTimeoutException: Request timed out
+22:58:58.360  imdtravel  pau1796165905-1  chamada.timeout
+22:58:58.360  imdtravel  pau1796165905-1  bonus.consulta_falhou  fidelity GET /points: sem resposta em 999 ms
+22:58:58.661  imdtravel  pau1796165905-1  chamada.enviada  /points?user=pau1796165905
+22:58:59.661  imdtravel  pau1796165905-1  chamada.falhou  ms=999  /points?user=pau1796165905  HttpTimeoutException: Request timed out
+22:58:59.662  imdtravel  pau1796165905-1  chamada.timeout
+22:58:59.662  imdtravel  pau1796165905-1  bonus.consulta_falhou  fidelity GET /points: sem resposta em 999 ms
+22:58:59.964  imdtravel  pau1796165905-1  chamada.enviada  /points?user=pau1796165905
+22:59:00.964  imdtravel  pau1796165905-1  chamada.falhou  ms=1000  /points?user=pau1796165905  HttpTimeoutException: Request timed out
+22:59:00.964  imdtravel  pau1796165905-1  chamada.timeout
+22:59:00.964  imdtravel  pau1796165905-1  bonus.consulta_falhou  fidelity GET /points: sem resposta em 999 ms
+22:59:01.267  imdtravel  pau1796165905-1  chamada.enviada  /points?user=pau1796165905
+22:59:02.268  imdtravel  pau1796165905-1  chamada.falhou  ms=1000  /points?user=pau1796165905  HttpTimeoutException: Request timed out
+22:59:02.268  imdtravel  pau1796165905-1  chamada.timeout
+22:59:02.268  imdtravel  pau1796165905-1  bonus.consulta_falhou  fidelity GET /points: sem resposta em 999 ms
+22:59:02.570  imdtravel  pau1796165905-1  chamada.enviada  /points?user=pau1796165905
+22:59:03.570  imdtravel  pau1796165905-1  chamada.falhou  ms=1000  /points?user=pau1796165905  HttpTimeoutException: Request timed out
+22:59:03.571  imdtravel  pau1796165905-1  chamada.timeout
+22:59:03.571  imdtravel  pau1796165905-1  bonus.consulta_falhou  fidelity GET /points: sem resposta em 999 ms
+22:59:03.870  imdtravel  pau1796165905-1  chamada.enviada  /points?user=pau1796165905
+22:59:04.316  fidelity  pau1796165905-1  requisicao.recebida  /points?user=pau1796165905
+22:59:04.316  fidelity  pau1796165905-1  requisicao.recebida  /bonus
+22:59:04.316  fidelity  pau1796165905-3  requisicao.recebida  /bonus
+22:59:04.316  fidelity  pau1796165905-2  requisicao.recebida  /bonus
+22:59:04.317  fidelity  pau1796165905-1  requisicao.recebida  /points?user=pau1796165905
+22:59:04.317  fidelity  pau1796165905-1  requisicao.recebida  /points?user=pau1796165905
+22:59:04.318  fidelity  pau1796165905-1  resposta.enviada  ms=1  /bonus  status=201
+22:59:04.318  fidelity  pau1796165905-1  resposta.enviada  ms=1  /points?user=pau1796165905  status=200
+22:59:04.318  fidelity  pau1796165905-1  resposta.enviada  ms=1  /points?user=pau1796165905  status=200
+22:59:04.318  fidelity  pau1796165905-1  resposta.enviada  ms=1  /points?user=pau1796165905  status=200
+22:59:04.319  fidelity  pau1796165905-1  requisicao.recebida  /points?user=pau1796165905
+22:59:04.319  fidelity  pau1796165905-1  requisicao.recebida  /points?user=pau1796165905
+22:59:04.320  fidelity  pau1796165905-1  requisicao.recebida  /points?user=pau1796165905
+22:59:04.320  fidelity  pau1796165905-4  requisicao.recebida  /bonus
+22:59:04.320  fidelity  pau1796165905-1  requisicao.recebida  /points?user=pau1796165905
+22:59:04.320  fidelity  pau1796165905-1  resposta.enviada  ms=1  /points?user=pau1796165905  status=200
+22:59:04.320  fidelity  pau1796165905-1  resposta.enviada  ms=1  /points?user=pau1796165905  status=200
+22:59:04.320  fidelity  pau1796165905-3  resposta.enviada  ms=4  /bonus  status=201
+22:59:04.320  fidelity  pau1796165905-2  resposta.enviada  ms=4  /bonus  status=201
+22:59:04.321  fidelity  pau1796165905-1  requisicao.recebida  /points?user=pau1796165905
+22:59:04.322  fidelity  pau1796165905-1  requisicao.recebida  /points?user=pau1796165905
+22:59:04.322  fidelity  pau1796165905-4  resposta.enviada  ms=2  /bonus  status=201
+22:59:04.322  fidelity  pau1796165905-5  requisicao.recebida  /bonus
+22:59:04.322  fidelity  pau1796165905-1  requisicao.recebida  /points?user=pau1796165905
+22:59:04.323  fidelity  pau1796165905-1  requisicao.recebida  /points?user=pau1796165905
+22:59:04.324  fidelity  pau1796165905-1  requisicao.recebida  /points?user=pau1796165905
+22:59:04.324  fidelity  pau1796165905-1  requisicao.recebida  /points?user=pau1796165905
+22:59:04.324  fidelity  pau1796165905-1  resposta.enviada  ms=1  /points?user=pau1796165905  status=200
+22:59:04.324  fidelity  pau1796165905-1  requisicao.recebida  /points?user=pau1796165905
+22:59:04.325  fidelity  pau1796165905-1  resposta.enviada  ms=2  /points?user=pau1796165905  status=200
+22:59:04.325  fidelity  pau1796165905-1  requisicao.recebida  /points?user=pau1796165905
+22:59:04.326  fidelity  pau1796165905-1  resposta.enviada  ms=1  /points?user=pau1796165905  status=200
+22:59:04.326  fidelity  pau1796165905-1  resposta.enviada  ms=1  /points?user=pau1796165905  status=200
+22:59:04.326  fidelity  pau1796165905-5  resposta.enviada  ms=4  /bonus  status=201
+22:59:04.326  fidelity  pau1796165905-1  requisicao.recebida  /points?user=pau1796165905
+22:59:04.326  fidelity  pau1796165905-1  resposta.enviada  ms=6  /points?user=pau1796165905  status=200
+22:59:04.326  fidelity  pau1796165905-1  resposta.enviada  ms=5  /points?user=pau1796165905  status=200
+22:59:04.326  fidelity  pau1796165905-1  requisicao.recebida  /points?user=pau1796165905
+22:59:04.328  fidelity  pau1796165905-1  resposta.enviada  ms=1  /points?user=pau1796165905  status=200
+22:59:04.328  fidelity  pau1796165905-1  resposta.enviada  ms=6  /points?user=pau1796165905  status=200
+22:59:04.328  fidelity  pau1796165905-1  requisicao.recebida  /points?user=pau1796165905
+22:59:04.328  fidelity  pau1796165905-1  resposta.enviada  ms=4  /points?user=pau1796165905  status=200
+22:59:04.329  fidelity  pau1796165905-1  resposta.enviada  ms=7  /points?user=pau1796165905  status=200
+22:59:04.330  fidelity  pau1796165905-1  resposta.enviada  ms=6  /points?user=pau1796165905  status=200
+22:59:04.331  fidelity  pau1796165905-1  resposta.enviada  ms=5  /points?user=pau1796165905  status=200
+22:59:04.332  fidelity  pau1796165905-1  requisicao.recebida  /points?user=pau1796165905
+22:59:04.333  fidelity  pau1796165905-1  resposta.enviada  ms=5  /points?user=pau1796165905  status=200
+22:59:04.334  fidelity  pau1796165905-1  resposta.enviada  ms=1  /points?user=pau1796165905  status=200
+22:59:04.334  fidelity  pau1796165905-1  requisicao.recebida  /points?user=pau1796165905
+22:59:04.334  fidelity  pau1796165905-1  requisicao.recebida  /points?user=pau1796165905
+22:59:04.334  fidelity  pau1796165905-1  requisicao.recebida  /points?user=pau1796165905
+22:59:04.336  fidelity  pau1796165905-1  resposta.enviada  ms=1  /points?user=pau1796165905  status=200
+22:59:04.336  fidelity  pau1796165905-1  requisicao.recebida  /points?user=pau1796165905
+22:59:04.337  fidelity  pau1796165905-1  resposta.enviada  ms=2  /points?user=pau1796165905  status=200
+22:59:04.337  fidelity  pau1796165905-1  requisicao.recebida  /points?user=pau1796165905
+22:59:04.337  fidelity  pau1796165905-1  resposta.enviada  ms=2  /points?user=pau1796165905  status=200
+22:59:04.338  fidelity  pau1796165905-1  requisicao.recebida  /points?user=pau1796165905
+22:59:04.338  fidelity  pau1796165905-1  requisicao.recebida  /points?user=pau1796165905
+22:59:04.339  fidelity  pau1796165905-1  resposta.enviada  ms=2  /points?user=pau1796165905  status=200
+22:59:04.339  fidelity  pau1796165905-1  resposta.enviada  ms=1  /points?user=pau1796165905  status=200
+22:59:04.339  fidelity  pau1796165905-1  resposta.enviada  ms=1  /points?user=pau1796165905  status=200
+22:59:04.339  fidelity  pau1796165905-1  resposta.enviada  ms=1  /points?user=pau1796165905  status=200
+22:59:04.339  imdtravel  pau1796165905-1  chamada.respondida  ms=468  /points?user=pau1796165905  status=200
+22:59:04.340  fidelity  pau1796165905-1  requisicao.recebida  /points?user=pau1796165905
+22:59:04.345  fidelity  pau1796165905-1  resposta.enviada  ms=4  /points?user=pau1796165905  status=200
+22:59:04.352  imdtravel  pau1796165905-1  bonus.entregue  ms=34203
+22:59:04.353  imdtravel  pau1796165905-2  bonus.entregue  ms=33647
+22:59:04.354  imdtravel  pau1796165905-3  bonus.entregue  ms=32427
+22:59:04.355  imdtravel  pau1796165905-4  bonus.entregue  ms=31655
+22:59:04.356  imdtravel  pau1796165905-5  bonus.entregue  ms=30648
+
+(IMDTravel reiniciado depois do balanço)

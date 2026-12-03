@@ -1,0 +1,28 @@
+   [APROVADO ] P1.c-tempo-resposta nenhuma das 12 compras acima de 5000 ms (curl time_total) e nenhuma sem resposta
+               medido: máx 1.695670 s; acima do limite: 0; sem resposta: 0; status: 201×12
+   [APROVADO ] P2.c-tempo-resposta 0 taxas fora de [5,0 ; 6,0] ou não numéricas nas respostas 201/200 e em /sales (taxa e valueBRL/valueUSD)
+               medido: respostas com taxa: 12, fora: 0; vendas em /sales: 12, fora: 0; taxas rejeitadas pelo IMDTravel: 5; corrupções injetadas: 39
+   [APROVADO ] P3.c-tempo-resposta /sell recebidos pelo AirlinesHub por cid ≤ 1 (nenhum cid com dois) e assentos consumidos ≤ compras; /sell recebidos ≥ assentos consumidos (prova de que o log do AirlinesHub está completo)
+               medido: 12 compras; 12 /sell recebidos; máx por cid: 1; cids com dois ou mais: 0; assentos consumidos: 12 (140 → 128)
+   [APROVADO ] P4.c-tempo-resposta 201 com transactionId e degraded coerente; 200 sem transactionId com sale-unconfirmed; 500 com detail; nenhuma 201 sem /sell 201 no AirlinesHub; /sales confirmed/unconfirmed batendo com 201/200
+               medido: status: 201×12; degradações (201/200): [flight-cached+rate-cached]×12; malformadas: 0; 201 sem /sell 201: 0; divergências com /sales: 0
+   [APROVADO ] P5.c-tempo-resposta depois da falha: cada compra 201 com exatamente 1 entrada no /points (por cid), as demais com 0; 0 cids duplicados; entradas = compras 201
+               medido: 12 compras 201 (0 com bonus-pending); entradas: 12; duplicados: 0; cids fora da regra: 0; pendências no fim: 0
+   [APROVADO ] P1.c-omissao-crash nenhuma das 12 compras acima de 5000 ms (curl time_total) e nenhuma sem resposta
+               medido: máx 2.617665 s; acima do limite: 0; sem resposta: 0; status: 200×5 500×7
+   [APROVADO ] P3.c-omissao-crash /sell recebidos pelo AirlinesHub por cid ≤ 1 (nenhum cid com dois) e assentos consumidos ≤ compras; /sell recebidos ≥ assentos consumidos (prova de que o log do AirlinesHub está completo)
+               medido: 12 compras; 5 /sell recebidos; máx por cid: 1; cids com dois ou mais: 0; assentos consumidos: 5 (140 → 135)
+   [APROVADO ] P4.c-omissao-crash 201 com transactionId e degraded coerente; 200 sem transactionId com sale-unconfirmed; 500 com detail; nenhuma 201 sem /sell 201 no AirlinesHub; /sales confirmed/unconfirmed batendo com 201/200
+               medido: status: 200×5 500×7; degradações (201/200): [sale-unconfirmed]×5; malformadas: 0; 201 sem /sell 201: 0; divergências com /sales: 0
+   [APROVADO ] P5.c-omissao-crash depois da falha: cada compra 201 com exatamente 1 entrada no /points (por cid), as demais com 0; 0 cids duplicados; entradas = compras 201
+               medido: 0 compras 201 (0 com bonus-pending); entradas: 0; duplicados: 0; cids fora da regra: 0; pendências no fim: 0
+   [APROVADO ] P1.c-tempo-resposta-crash nenhuma das 12 compras acima de 5000 ms (curl time_total) e nenhuma sem resposta
+               medido: máx 1.646351 s; acima do limite: 0; sem resposta: 0; status: 201×12
+   [APROVADO ] P2.c-tempo-resposta-crash 0 taxas fora de [5,0 ; 6,0] ou não numéricas nas respostas 201/200 e em /sales (taxa e valueBRL/valueUSD)
+               medido: respostas com taxa: 12, fora: 0; vendas em /sales: 12, fora: 0; taxas rejeitadas pelo IMDTravel: 5; corrupções injetadas: 42
+   [APROVADO ] P3.c-tempo-resposta-crash /sell recebidos pelo AirlinesHub por cid ≤ 1 (nenhum cid com dois) e assentos consumidos ≤ compras; /sell recebidos ≥ assentos consumidos (prova de que o log do AirlinesHub está completo)
+               medido: 12 compras; 12 /sell recebidos; máx por cid: 1; cids com dois ou mais: 0; assentos consumidos: 12 (140 → 128)
+   [APROVADO ] P4.c-tempo-resposta-crash 201 com transactionId e degraded coerente; 200 sem transactionId com sale-unconfirmed; 500 com detail; nenhuma 201 sem /sell 201 no AirlinesHub; /sales confirmed/unconfirmed batendo com 201/200
+               medido: status: 201×12; degradações (201/200): [flight-cached+rate-cached+bonus-pending]×12; malformadas: 0; 201 sem /sell 201: 0; divergências com /sales: 0
+   [APROVADO ] P5.c-tempo-resposta-crash depois da falha: cada compra 201 com exatamente 1 entrada no /points (por cid), as demais com 0; 0 cids duplicados; entradas = compras 201
+               medido: 12 compras 201 (12 com bonus-pending); entradas: 12; duplicados: 0; cids fora da regra: 0; pendências no fim: 0

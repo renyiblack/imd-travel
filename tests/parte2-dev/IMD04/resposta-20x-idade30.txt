@@ -1,0 +1,225 @@
+# Comando: RATE_MAX_AGE_SEC=30 MANTER=1 ./cenario.sh resposta 1 0 20
+# Início (UTC): 2026-12-01T22:10:58Z
+# Commit: ffd2982 (IMD04: taxa validada + cache de preço)
+# IMDTravel: imdtravel-imdtravel:parte2 sha256:2cba22748bc9e9a629d41793f6
+# airlineshub: gibeonufrn/imdtravel-airlineshub@sha256:93bdd9e56bb40b107b5c36e84a49f17cb51e146f65c673c2cea9d6da3e3a7d25
+# exchange: gibeonufrn/imdtravel-exchange@sha256:c180e6b4272a11f47d4c93a8748bd1d5c52beb8bb91f91065d6f448f5abf23f3
+# fidelity: gibeonufrn/imdtravel-fidelity@sha256:945d685a4d4d5900d3f6ea7fca8b343ec41bde6a9f8e9f345732806b06fb83e1
+#
+# FAULT_* em vigor nos containers durante o cenário (printenv):
+#   airlineshub: FAULT_FLIGHT_P=0 FAULT_FLIGHT_TTL_SEC=0 FAULT_SELL_P=0 FAULT_SELL_TTL_SEC=0 
+#   exchange: FAULT_CONVERT_P=1 FAULT_CONVERT_TTL_SEC=0 
+#   fidelity: FAULT_BONUS_P=0 FAULT_BONUS_TTL_SEC=0 
+
+
+== Cenário: resposta
+   falha no endpoint de CONVERT, serviço exchange: FAULT_CONVERT_P=1 FAULT_CONVERT_TTL_SEC=0
+   20 compras de IMD200 em 2026-12-05 para o usuário cen1796163059, uma a cada 1 s
+
+== Preparando: recriando AirlinesHub, Exchange e Fidelity (falha ligada em exchange)
+   pronto: estoque reiniciado, falha ligada em exchange, IMDTravel reiniciado
+
+== Compras
+   nº   t(s)   status duração   resultado
+   1    +0     201    0.759857s valueBRL=2566.94  rate=5.4674
+   2    +1     201    0.525953s valueBRL=2566.94  rate=5.4674
+   3    +2     201    0.815378s valueBRL=2566.94  rate=5.4674
+   4    +3     201    0.433116s valueBRL=2566.94  rate=5.4674
+   5    +4     201    0.862857s valueBRL=2566.94  rate=5.4674
+   6    +5     201    0.839179s valueBRL=2566.94  rate=5.4674
+   7    +6     201    0.440311s valueBRL=2566.94  rate=5.4674
+   8    +7     201    0.689851s valueBRL=2566.94  rate=5.4674
+   9    +8     201    0.868181s valueBRL=2566.94  rate=5.4674
+   10   +9     500    0.029634s exchange GET /convert: sem taxa válida (taxa recebida rejeitada; a última taxa válida t
+   11   +10    500    0.028675s exchange GET /convert: sem taxa válida (taxa recebida rejeitada; a última taxa válida t
+   12   +11    500    0.024867s exchange GET /convert: sem taxa válida (taxa recebida rejeitada; a última taxa válida t
+   13   +13    500    0.059029s exchange GET /convert: sem taxa válida (taxa recebida rejeitada; a última taxa válida t
+   14   +14    500    0.028282s exchange GET /convert: sem taxa válida (taxa recebida rejeitada; a última taxa válida t
+   15   +15    500    0.027486s exchange GET /convert: sem taxa válida (taxa recebida rejeitada; a última taxa válida t
+   16   +16    500    0.028907s exchange GET /convert: sem taxa válida (taxa recebida rejeitada; a última taxa válida t
+   17   +17    500    0.025402s exchange GET /convert: sem taxa válida (taxa recebida rejeitada; a última taxa válida t
+   18   +18    500    0.026304s exchange GET /convert: sem taxa válida (taxa recebida rejeitada; a última taxa válida t
+   19   +19    500    0.027822s exchange GET /convert: sem taxa válida (taxa recebida rejeitada; a última taxa válida t
+   20   +20    500    0.028207s exchange GET /convert: sem taxa válida (taxa recebida rejeitada; a última taxa válida t
+
+== Balanço
+   compras respondidas com 201                  9 de 20
+   compras respondidas com 500                  11
+   assentos consumidos no AirlinesHub           9  (estoque 20 → 11)
+   vendas registradas no IMDTravel (/sales)     9
+   bônus creditados no Fidelity                 9
+
+   ✓ estoque, vendas e bônus batem
+
+== Caminho da compra cen1796163059-1 pelos logs (X-Correlation-Id)
+   22:11:21.467  imdtravel  requisicao.recebida  /buyTicket
+   22:11:21.487  imdtravel  chamada.enviada  /flight?flight=IMD200&day=2026-12-05
+   22:11:21.490  airlineshub  requisicao.recebida  /flight?flight=IMD200&day=2026-12-05
+   22:11:21.522  airlineshub  resposta.enviada  ms=32  /flight?flight=IMD200&day=2026-12-05  status=200
+   22:11:21.525  imdtravel  chamada.respondida  ms=38  /flight?flight=IMD200&day=2026-12-05  status=200
+   22:11:21.545  imdtravel  chamada.enviada  /convert
+   22:11:21.548  exchange  falha.disparada  tipo=resposta
+   22:11:21.548  exchange  requisicao.recebida  /convert
+   22:11:21.551  exchange  falha.aplicada  ms=0  tipo=resposta
+   22:11:21.551  exchange  falha.corrupcao  variante=nao_numerico rateEnviado="abc"
+   22:11:21.552  exchange  resposta.enviada  ms=3  /convert  status=200
+   22:11:21.553  imdtravel  chamada.respondida  ms=7  /convert  status=200
+   22:11:21.554  imdtravel  taxa.rejeitada
+   22:11:21.555  imdtravel  chamada.enviada  /convert
+   22:11:21.558  exchange  requisicao.recebida  /convert
+   22:11:21.559  exchange  falha.disparada  tipo=resposta
+   22:11:21.561  exchange  falha.aplicada  ms=0  tipo=resposta
+   22:11:21.561  exchange  falha.corrupcao  variante=nao_numerico rateEnviado="NaN"
+   22:11:21.561  exchange  resposta.enviada  ms=3  /convert  status=200
+   22:11:21.563  imdtravel  chamada.respondida  ms=7  /convert  status=200
+   22:11:21.564  imdtravel  taxa.cache_usada
+   22:11:21.564  imdtravel  taxa.rejeitada
+   22:11:21.568  imdtravel  chamada.enviada  /sell
+   22:11:21.571  airlineshub  requisicao.recebida  /sell
+   22:11:22.128  airlineshub  resposta.enviada  ms=556  /sell  status=201
+   22:11:22.128  imdtravel  chamada.respondida  ms=560  /sell  status=201
+   22:11:22.143  imdtravel  chamada.enviada  /bonus
+   22:11:22.147  fidelity  requisicao.recebida  /bonus
+   22:11:22.208  fidelity  resposta.enviada  ms=62  /bonus  status=201
+   22:11:22.209  imdtravel  chamada.respondida  ms=65  /bonus  status=201
+   22:11:22.211  imdtravel  compra.concluida  ms=725
+   22:11:22.222  imdtravel  resposta.enviada  ms=754  /buyTicket  status=201
+
+== Eventos da falha em exchange (todas as compras)
+   22:11:21.548  cen1796163059-1  falha.disparada  fimJanela=22:11:21.548
+   22:11:21.551  cen1796163059-1  falha.aplicada  ms=0  disparou=true  fimJanela=22:11:21.548
+   22:11:21.551  cen1796163059-1  falha.corrupcao  variante=nao_numerico
+   22:11:21.559  cen1796163059-1  falha.disparada  fimJanela=22:11:21.559
+   22:11:21.561  cen1796163059-1  falha.aplicada  ms=0  disparou=true  fimJanela=22:11:21.559
+   22:11:21.561  cen1796163059-1  falha.corrupcao  variante=nao_numerico
+   22:11:22.520  cen1796163059-2  falha.disparada  fimJanela=22:11:22.520
+   22:11:22.522  cen1796163059-2  falha.aplicada  ms=0  disparou=true  fimJanela=22:11:22.520
+   22:11:22.522  cen1796163059-2  falha.corrupcao  variante=absurdo
+   22:11:22.528  cen1796163059-2  falha.disparada  fimJanela=22:11:22.527
+   22:11:22.529  cen1796163059-2  falha.aplicada  ms=0  disparou=true  fimJanela=22:11:22.527
+   22:11:22.529  cen1796163059-2  falha.corrupcao  variante=zero
+   22:11:22.655  taxa-refresh  falha.disparada  fimJanela=22:11:22.655
+   22:11:22.657  taxa-refresh  falha.aplicada  ms=0  disparou=true  fimJanela=22:11:22.655
+   22:11:22.657  taxa-refresh  falha.corrupcao  variante=negativo
+   22:11:23.563  cen1796163059-3  falha.disparada  fimJanela=22:11:23.563
+   22:11:23.564  cen1796163059-3  falha.corrupcao  variante=nao_numerico
+   22:11:23.565  cen1796163059-3  falha.aplicada  ms=0  disparou=true  fimJanela=22:11:23.563
+   22:11:23.570  cen1796163059-3  falha.disparada  fimJanela=22:11:23.570
+   22:11:23.571  cen1796163059-3  falha.corrupcao  variante=zero
+   22:11:23.572  cen1796163059-3  falha.aplicada  ms=0  disparou=true  fimJanela=22:11:23.570
+   22:11:24.611  cen1796163059-4  falha.disparada  fimJanela=22:11:24.611
+   22:11:24.613  cen1796163059-4  falha.aplicada  ms=0  disparou=true  fimJanela=22:11:24.611
+   22:11:24.613  cen1796163059-4  falha.corrupcao  variante=nao_numerico
+   22:11:24.619  cen1796163059-4  falha.disparada  fimJanela=22:11:24.619
+   22:11:24.620  cen1796163059-4  falha.aplicada  ms=0  disparou=true  fimJanela=22:11:24.619
+   22:11:24.620  cen1796163059-4  falha.corrupcao  variante=absurdo
+   22:11:25.657  cen1796163059-5  falha.disparada  fimJanela=22:11:25.657
+   22:11:25.658  cen1796163059-5  falha.aplicada  ms=0  disparou=true  fimJanela=22:11:25.657
+   22:11:25.658  cen1796163059-5  falha.corrupcao  variante=zero
+   22:11:25.664  cen1796163059-5  falha.disparada  fimJanela=22:11:25.664
+   22:11:25.665  cen1796163059-5  falha.aplicada  ms=0  disparou=true  fimJanela=22:11:25.664
+   22:11:25.665  cen1796163059-5  falha.corrupcao  variante=negativo
+   22:11:26.723  cen1796163059-6  falha.disparada  fimJanela=22:11:26.723
+   22:11:26.725  cen1796163059-6  falha.aplicada  ms=0  disparou=true  fimJanela=22:11:26.723
+   22:11:26.725  cen1796163059-6  falha.corrupcao  variante=nao_numerico
+   22:11:26.729  cen1796163059-6  falha.disparada  fimJanela=22:11:26.729
+   22:11:26.730  cen1796163059-6  falha.aplicada  ms=0  disparou=true  fimJanela=22:11:26.729
+   22:11:26.730  cen1796163059-6  falha.corrupcao  variante=zero
+   22:11:27.666  taxa-refresh  falha.disparada  fimJanela=22:11:27.666
+   22:11:27.669  taxa-refresh  falha.corrupcao  variante=absurdo
+   22:11:27.670  taxa-refresh  falha.aplicada  ms=0  disparou=true  fimJanela=22:11:27.666
+   22:11:27.756  cen1796163059-7  falha.disparada  fimJanela=22:11:27.756
+   22:11:27.757  cen1796163059-7  falha.corrupcao  variante=absurdo
+   22:11:27.758  cen1796163059-7  falha.aplicada  ms=0  disparou=true  fimJanela=22:11:27.756
+   22:11:27.762  cen1796163059-7  falha.disparada  fimJanela=22:11:27.762
+   22:11:27.763  cen1796163059-7  falha.aplicada  ms=0  disparou=true  fimJanela=22:11:27.762
+   22:11:27.763  cen1796163059-7  falha.corrupcao  variante=negativo
+   22:11:28.798  cen1796163059-8  falha.disparada  fimJanela=22:11:28.798
+   22:11:28.800  cen1796163059-8  falha.aplicada  ms=0  disparou=true  fimJanela=22:11:28.798
+   22:11:28.800  cen1796163059-8  falha.corrupcao  variante=absurdo
+   22:11:28.804  cen1796163059-8  falha.disparada  fimJanela=22:11:28.804
+   22:11:28.806  cen1796163059-8  falha.aplicada  ms=0  disparou=true  fimJanela=22:11:28.804
+   22:11:28.806  cen1796163059-8  falha.corrupcao  variante=negativo
+   22:11:29.906  cen1796163059-9  falha.disparada  fimJanela=22:11:29.906
+   22:11:29.908  cen1796163059-9  falha.aplicada  ms=0  disparou=true  fimJanela=22:11:29.906
+   22:11:29.908  cen1796163059-9  falha.corrupcao  variante=negativo
+   22:11:29.913  cen1796163059-9  falha.disparada  fimJanela=22:11:29.913
+   22:11:29.914  cen1796163059-9  falha.corrupcao  variante=absurdo
+   22:11:29.915  cen1796163059-9  falha.aplicada  ms=0  disparou=true  fimJanela=22:11:29.913
+   22:11:30.926  cen1796163059-10  falha.disparada  fimJanela=22:11:30.926
+   22:11:30.928  cen1796163059-10  falha.aplicada  ms=0  disparou=true  fimJanela=22:11:30.926
+   22:11:30.928  cen1796163059-10  falha.corrupcao  variante=zero
+   22:11:30.932  cen1796163059-10  falha.disparada  fimJanela=22:11:30.932
+   22:11:30.933  cen1796163059-10  falha.corrupcao  variante=absurdo
+   22:11:30.934  cen1796163059-10  falha.aplicada  ms=0  disparou=true  fimJanela=22:11:30.932
+   22:11:31.978  cen1796163059-11  falha.disparada  fimJanela=22:11:31.978
+   22:11:31.980  cen1796163059-11  falha.aplicada  ms=0  disparou=true  fimJanela=22:11:31.978
+   22:11:31.980  cen1796163059-11  falha.corrupcao  variante=negativo
+   22:11:31.984  cen1796163059-11  falha.disparada  fimJanela=22:11:31.984
+   22:11:31.985  cen1796163059-11  falha.corrupcao  variante=nao_numerico
+   22:11:31.986  cen1796163059-11  falha.aplicada  ms=0  disparou=true  fimJanela=22:11:31.984
+   22:11:32.681  taxa-refresh  falha.disparada  fimJanela=22:11:32.681
+   22:11:32.684  taxa-refresh  falha.corrupcao  variante=zero
+   22:11:32.685  taxa-refresh  falha.aplicada  ms=0  disparou=true  fimJanela=22:11:32.681
+   22:11:33.022  cen1796163059-12  falha.disparada  fimJanela=22:11:33.022
+   22:11:33.023  cen1796163059-12  falha.aplicada  ms=0  disparou=true  fimJanela=22:11:33.022
+   22:11:33.023  cen1796163059-12  falha.corrupcao  variante=nao_numerico
+   22:11:33.027  cen1796163059-12  falha.disparada  fimJanela=22:11:33.027
+   22:11:33.028  cen1796163059-12  falha.corrupcao  variante=zero
+   22:11:33.029  cen1796163059-12  falha.aplicada  ms=0  disparou=true  fimJanela=22:11:33.027
+   22:11:34.082  cen1796163059-13  falha.disparada  fimJanela=22:11:34.082
+   22:11:34.085  cen1796163059-13  falha.aplicada  ms=0  disparou=true  fimJanela=22:11:34.082
+   22:11:34.085  cen1796163059-13  falha.corrupcao  variante=zero
+   22:11:34.093  cen1796163059-13  falha.disparada  fimJanela=22:11:34.093
+   22:11:34.095  cen1796163059-13  falha.aplicada  ms=0  disparou=true  fimJanela=22:11:34.093
+   22:11:34.095  cen1796163059-13  falha.corrupcao  variante=negativo
+   22:11:35.101  cen1796163059-14  falha.disparada  fimJanela=22:11:35.101
+   22:11:35.102  cen1796163059-14  falha.corrupcao  variante=negativo
+   22:11:35.103  cen1796163059-14  falha.aplicada  ms=0  disparou=true  fimJanela=22:11:35.101
+   22:11:35.108  cen1796163059-14  falha.disparada  fimJanela=22:11:35.108
+   22:11:35.110  cen1796163059-14  falha.aplicada  ms=0  disparou=true  fimJanela=22:11:35.108
+   22:11:35.110  cen1796163059-14  falha.corrupcao  variante=nao_numerico
+   22:11:36.144  cen1796163059-15  falha.disparada  fimJanela=22:11:36.144
+   22:11:36.145  cen1796163059-15  falha.corrupcao  variante=absurdo
+   22:11:36.146  cen1796163059-15  falha.aplicada  ms=0  disparou=true  fimJanela=22:11:36.144
+   22:11:36.150  cen1796163059-15  falha.disparada  fimJanela=22:11:36.150
+   22:11:36.152  cen1796163059-15  falha.aplicada  ms=0  disparou=true  fimJanela=22:11:36.150
+   22:11:36.152  cen1796163059-15  falha.corrupcao  variante=zero
+   22:11:37.192  cen1796163059-16  falha.disparada  fimJanela=22:11:37.192
+   22:11:37.193  cen1796163059-16  falha.corrupcao  variante=zero
+   22:11:37.194  cen1796163059-16  falha.aplicada  ms=0  disparou=true  fimJanela=22:11:37.192
+   22:11:37.199  cen1796163059-16  falha.disparada  fimJanela=22:11:37.199
+   22:11:37.200  cen1796163059-16  falha.corrupcao  variante=zero
+   22:11:37.201  cen1796163059-16  falha.aplicada  ms=0  disparou=true  fimJanela=22:11:37.199
+   22:11:37.692  taxa-refresh  falha.disparada  fimJanela=22:11:37.692
+   22:11:37.694  taxa-refresh  falha.aplicada  ms=0  disparou=true  fimJanela=22:11:37.692
+   22:11:37.694  taxa-refresh  falha.corrupcao  variante=nao_numerico
+   22:11:38.223  cen1796163059-17  falha.disparada  fimJanela=22:11:38.223
+   22:11:38.224  cen1796163059-17  falha.aplicada  ms=0  disparou=true  fimJanela=22:11:38.223
+   22:11:38.224  cen1796163059-17  falha.corrupcao  variante=negativo
+   22:11:38.229  cen1796163059-17  falha.disparada  fimJanela=22:11:38.229
+   22:11:38.230  cen1796163059-17  falha.aplicada  ms=0  disparou=true  fimJanela=22:11:38.229
+   22:11:38.230  cen1796163059-17  falha.corrupcao  variante=absurdo
+   22:11:39.257  cen1796163059-18  falha.disparada  fimJanela=22:11:39.257
+   22:11:39.258  cen1796163059-18  falha.aplicada  ms=0  disparou=true  fimJanela=22:11:39.257
+   22:11:39.258  cen1796163059-18  falha.corrupcao  variante=zero
+   22:11:39.262  cen1796163059-18  falha.disparada  fimJanela=22:11:39.262
+   22:11:39.264  cen1796163059-18  falha.aplicada  ms=0  disparou=true  fimJanela=22:11:39.262
+   22:11:39.264  cen1796163059-18  falha.corrupcao  variante=negativo
+   22:11:40.301  cen1796163059-19  falha.disparada  fimJanela=22:11:40.301
+   22:11:40.303  cen1796163059-19  falha.aplicada  ms=0  disparou=true  fimJanela=22:11:40.301
+   22:11:40.303  cen1796163059-19  falha.corrupcao  variante=zero
+   22:11:40.308  cen1796163059-19  falha.disparada  fimJanela=22:11:40.308
+   22:11:40.309  cen1796163059-19  falha.corrupcao  variante=negativo
+   22:11:40.310  cen1796163059-19  falha.aplicada  ms=0  disparou=true  fimJanela=22:11:40.308
+   22:11:41.352  cen1796163059-20  falha.disparada  fimJanela=22:11:41.352
+   22:11:41.354  cen1796163059-20  falha.aplicada  ms=0  disparou=true  fimJanela=22:11:41.352
+   22:11:41.354  cen1796163059-20  falha.corrupcao  variante=zero
+   22:11:41.359  cen1796163059-20  falha.disparada  fimJanela=22:11:41.359
+   22:11:41.361  cen1796163059-20  falha.aplicada  ms=0  disparou=true  fimJanela=22:11:41.359
+   22:11:41.361  cen1796163059-20  falha.corrupcao  variante=zero
+   22:11:42.699  taxa-refresh  falha.disparada  fimJanela=22:11:42.699
+   22:11:42.701  taxa-refresh  falha.aplicada  ms=0  disparou=true  fimJanela=22:11:42.699
+   22:11:42.701  taxa-refresh  falha.corrupcao  variante=negativo
+
+(runner) falha desligada: exchange recriado com os valores padrão e IMDTravel reiniciado

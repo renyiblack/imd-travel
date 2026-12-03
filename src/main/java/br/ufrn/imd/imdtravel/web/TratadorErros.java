@@ -1,5 +1,6 @@
 package br.ufrn.imd.imdtravel.web;
 
+import br.ufrn.imd.imdtravel.client.FalhaDependenciaException;
 import br.ufrn.imd.imdtravel.compra.EsgotadoException;
 import br.ufrn.imd.imdtravel.compra.NaoEncontradoException;
 import br.ufrn.imd.imdtravel.compra.PedidoInvalidoException;
@@ -13,11 +14,13 @@ import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Traduz exceções em respostas HTTP. Não há recuperação aqui: falha de dependência
- * (qualquer exceção que não seja erro do pedido) vira 500, e pronto.
+ * Traduz exceções em respostas HTTP. Não há recuperação aqui: falha de dependência que chega
+ * até este ponto (qualquer exceção que não seja erro do pedido) vira 500 com um "detail" legível.
+ * Os casos que não são falha (venda não confirmada, bônus pendente) são resolvidos no CompraService.
  */
 @RestControllerAdvice
 public class TratadorErros {
@@ -43,19 +46,39 @@ public class TratadorErros {
         return erro(HttpStatus.CONFLICT, "sold-out");
     }
 
+    /** Falha de dependência ANTES de qualquer venda (ou /sell certamente não enviado): 500 rápido, sem efeito. */
+    @ExceptionHandler(FalhaDependenciaException.class)
+    ResponseEntity<Map<String, String>> falhaDependencia(FalhaDependenciaException e) {
+        log.atError().setMessage("compra.falhou")
+                .addKeyValue("dep", e.dependencia())
+                .addKeyValue("op", e.operacao())
+                .addKeyValue("tipo", e.tipo().name())
+                .addKeyValue("erro", e.getMessage())
+                .log();
+        return erro(HttpStatus.INTERNAL_SERVER_ERROR, "dependency-failure", e.getMessage());
+    }
+
     @ExceptionHandler(Exception.class)
     ResponseEntity<Map<String, String>> falha(Exception e) {
         if (e instanceof ErrorResponse doSpring) {
             // Erros do próprio Spring MVC (rota inexistente, método não suportado...): mantém o status dele.
             return ResponseEntity.status(doSpring.getStatusCode()).body(Map.of("error", "invalid-request"));
         }
+        String detalhe = e.getClass().getSimpleName() + ": " + e.getMessage();
         log.atError().setMessage("compra.falhou")
-                .addKeyValue("erro", e.getClass().getSimpleName() + ": " + e.getMessage())
+                .addKeyValue("erro", detalhe)
                 .log();
-        return erro(HttpStatus.INTERNAL_SERVER_ERROR, "dependency-failure");
+        return erro(HttpStatus.INTERNAL_SERVER_ERROR, "dependency-failure", "falha inesperada (" + detalhe + ")");
     }
 
     private static ResponseEntity<Map<String, String>> erro(HttpStatus status, String codigo) {
         return ResponseEntity.status(status).body(Map.of("error", codigo));
+    }
+
+    private static ResponseEntity<Map<String, String>> erro(HttpStatus status, String codigo, String detalhe) {
+        Map<String, String> corpo = new LinkedHashMap<>();
+        corpo.put("error", codigo);
+        corpo.put("detail", detalhe);
+        return ResponseEntity.status(status).body(corpo);
     }
 }

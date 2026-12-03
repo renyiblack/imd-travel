@@ -1,0 +1,98 @@
+   [APROVADO ] P1.tempo18     nenhuma das 10 compras acima de 5000 ms (curl time_total) e nenhuma sem resposta
+               medido: máx 1.695654 s; acima do limite: 0; sem resposta: 0; status: 201×10
+   [APROVADO ] P1.omissao     nenhuma das 15 compras acima de 5000 ms (curl time_total) e nenhuma sem resposta
+               medido: máx 2.626506 s; acima do limite: 0; sem resposta: 0; status: 200×6 500×9
+   [APROVADO ] P1.crash       nenhuma das 8 compras acima de 5000 ms (curl time_total) e nenhuma sem resposta
+               medido: máx 0.937824 s; acima do limite: 0; sem resposta: 0; status: 201×8
+   [APROVADO ] P1.resposta1   nenhuma das 20 compras acima de 5000 ms (curl time_total) e nenhuma sem resposta
+               medido: máx 1.141036 s; acima do limite: 0; sem resposta: 0; status: 201×20
+   [APROVADO ] P1.pausa-airlineshub nenhuma das 30 compras acima de 5000 ms (curl time_total) e nenhuma sem resposta
+               medido: máx 3.379837 s; acima do limite: 0; sem resposta: 0; status: 200×8 500×22
+   [APROVADO ] P1.pausa-exchange nenhuma das 30 compras acima de 5000 ms (curl time_total) e nenhuma sem resposta
+               medido: máx 2.100791 s; acima do limite: 0; sem resposta: 0; status: 201×30
+   [APROVADO ] P1.pausa-fidelity nenhuma das 30 compras acima de 5000 ms (curl time_total) e nenhuma sem resposta
+               medido: máx 1.007909 s; acima do limite: 0; sem resposta: 0; status: 201×30
+   [APROVADO ] P2.resposta1   0 taxas fora de [5,0 ; 6,0] ou não numéricas nas respostas 201/200 e em /sales (taxa e valueBRL/valueUSD)
+               medido: respostas com taxa: 20, fora: 0; vendas em /sales: 20, fora: 0; taxas rejeitadas pelo IMDTravel: 4; corrupções injetadas: 12
+   [APROVADO ] P2.resposta05  0 taxas fora de [5,0 ; 6,0] ou não numéricas nas respostas 201/200 e em /sales (taxa e valueBRL/valueUSD)
+               medido: respostas com taxa: 20, fora: 0; vendas em /sales: 20, fora: 0; taxas rejeitadas pelo IMDTravel: 4; corrupções injetadas: 12
+   [APROVADO ] P3.omissao     /sell recebidos pelo AirlinesHub por cid ≤ 1 (nenhum cid com dois) e assentos consumidos ≤ compras; /sell recebidos ≥ assentos consumidos (prova de que o log do AirlinesHub está completo)
+               medido: 15 compras; 6 /sell recebidos; máx por cid: 1; cids com dois ou mais: 0; assentos consumidos: 6 (140 → 134)
+   [APROVADO ] P4.normal.201  normal: todas 201 com transactionId e degraded false
+               medido: 7 compras; fora da regra: 0
+   [APROVADO ] P4.omissao.200 omissão p=1: nenhuma 201 (o /sell nunca responde) e pelo menos uma 200 sale-unconfirmed sem transactionId
+               medido: 201: 0; 200 sale-unconfirmed: 6; 500: 9
+   [APROVADO ] P4.crash.201   crash p=1: todas 201 com bonus-pending
+               medido: 8 compras; fora da regra: 0
+   [APROVADO ] P4.normal      201 com transactionId e degraded coerente; 200 sem transactionId com sale-unconfirmed; 500 com detail; nenhuma 201 sem /sell 201 no AirlinesHub; /sales confirmed/unconfirmed batendo com 201/200
+               medido: status: 201×7; degradações (201/200): []×7; malformadas: 0; 201 sem /sell 201: 0; divergências com /sales: 0
+   [APROVADO ] P4.omissao     201 com transactionId e degraded coerente; 200 sem transactionId com sale-unconfirmed; 500 com detail; nenhuma 201 sem /sell 201 no AirlinesHub; /sales confirmed/unconfirmed batendo com 201/200
+               medido: status: 200×6 500×9; degradações (201/200): [sale-unconfirmed]×6; malformadas: 0; 201 sem /sell 201: 0; divergências com /sales: 0
+   [APROVADO ] P4.crash       201 com transactionId e degraded coerente; 200 sem transactionId com sale-unconfirmed; 500 com detail; nenhuma 201 sem /sell 201 no AirlinesHub; /sales confirmed/unconfirmed batendo com 201/200
+               medido: status: 201×8; degradações (201/200): [bonus-pending]×8; malformadas: 0; 201 sem /sell 201: 0; divergências com /sales: 0
+   [APROVADO ] P5.crash       depois da falha: cada compra 201 com exatamente 1 entrada no /points (por cid), as demais com 0; 0 cids duplicados; entradas = compras 201
+               medido: 8 compras 201 (8 com bonus-pending); entradas: 8; duplicados: 0; cids fora da regra: 0; pendências no fim: 0
+   [APROVADO ] P5.pausa-fidelity depois da falha: cada compra 201 com exatamente 1 entrada no /points (por cid), as demais com 0; 0 cids duplicados; entradas = compras 201
+               medido: 30 compras 201 (30 com bonus-pending); entradas: 30; duplicados: 0; cids fora da regra: 0; pendências no fim: 0
+   [APROVADO ] P5.reinicio.outbox as pendências gravadas antes do reinício do IMDTravel continuam lá depois dele (outbox persistente)
+               medido: pendências antes: 6; depois: 6; recarregadas no log: 6
+   [APROVADO ] P5.reinicio    depois da falha: cada compra 201 com exatamente 1 entrada no /points (por cid), as demais com 0; 0 cids duplicados; entradas = compras 201
+               medido: 6 compras 201 (6 com bonus-pending); entradas: 6; duplicados: 0; cids fora da regra: 0; pendências no fim: 0
+   [APROVADO ] P6.tempo18     tempo 1 8: todas 201 com flight-cached
+               medido: 10 compras; fora da regra: 0
+   [APROVADO ] P6.resposta1   resposta p=1: todas 201 com rate-cached
+               medido: 20 compras; fora da regra: 0
+   [APROVADO ] P6.idade       idade usada (voo.cache_usado / taxa.cache_usada) ≤ idade máxima declarada (FLIGHT_CACHE_MAX_AGE_SEC / RATE_MAX_AGE_SEC)
+               medido: voo: 10 usos, idade máx 37 s ≤ 3600 s; taxa: 20 usos, idade máx 40 s ≤ 60 s
+   [APROVADO ] P7.tempo.cortou airlineshub /flight recebidos da 1ª compra até 30 s depois da última ≤ metade do mínimo sem disjuntor (15 compras = 15; sem contar novas tentativas)
+               medido: /flight: 5 (contagem: {"segundos":56,"requisicoes":20,"porMinuto":21.4,"porCaminho":{"/flight":5,"/sell":15},"crashes":0})
+   [APROVADO ] P7.tempo.rapida compras recusadas pelo disjuntor airlineshub-flight respondem em ≤ 1500 ms
+               medido: compras recusadas: 11; acima de 1500 ms: 0; ms dessas compras: mín 427 máx 858
+   [APROVADO ] P7.tempo.voltou sem reiniciar o IMDTravel, as compras voltam a 201 sem degradação em até CB_OPEN_MS (10000 ms) + 5 s depois de airlineshub voltar, e continuam assim
+               medido: 1ª compra normal: nº 1 de 18 (+7.0 s do pedido; 0.5 s depois de airlineshub voltar às 02:52:13.979); IMDTravel no ar há 89 s (falha desligada há 21 s)
+   [APROVADO ] P7.omissao.cortou airlineshub /sell recebidos da 1ª compra até 30 s depois da última ≤ metade do mínimo sem disjuntor (15 compras = 15; sem contar novas tentativas)
+               medido: /sell: 6 (contagem: {"segundos":53,"requisicoes":21,"porMinuto":23.8,"porCaminho":{"/flight":15,"/sell":6},"crashes":0})
+   [APROVADO ] P7.omissao.rapida compras recusadas pelo disjuntor airlineshub-sell respondem em ≤ 1500 ms
+               medido: compras recusadas: 9; acima de 1500 ms: 0; ms dessas compras: mín 14 máx 20
+   [APROVADO ] P7.omissao.voltou sem reiniciar o IMDTravel, as compras voltam a 201 sem degradação em até CB_OPEN_MS (10000 ms) + 5 s depois de airlineshub voltar, e continuam assim
+               medido: 1ª compra normal: nº 1 de 18 (+6.9 s do pedido; 0.5 s depois de airlineshub voltar às 02:53:57.021); IMDTravel no ar há 86 s (falha desligada há 20 s)
+   [APROVADO ] P7.resposta.cortou exchange /convert recebidos da 1ª compra até 30 s depois da última ≤ metade do mínimo sem disjuntor (15 compras + 10 refreshes de 5 s em 50 s = 25; sem contar novas tentativas)
+               medido: /convert: 6 (contagem: {"segundos":50,"requisicoes":6,"porMinuto":7.2,"porCaminho":{"/convert":6},"crashes":0})
+   [APROVADO ] P7.resposta.rapida compras recusadas pelo disjuntor exchange respondem em ≤ 1500 ms
+               medido: compras recusadas: 15; acima de 1500 ms: 0; ms dessas compras: mín 382 máx 928
+   [APROVADO ] P7.resposta.voltou sem reiniciar o IMDTravel, as compras voltam a 201 sem degradação em até CB_OPEN_MS (10000 ms) + 5 s depois de exchange voltar, e continuam assim
+               medido: 1ª compra normal: nº 1 de 18 (+7.0 s do pedido; 0.5 s depois de exchange voltar às 02:55:37.886); IMDTravel no ar há 83 s (falha desligada há 21 s)
+   [APROVADO ] P7.crash.cortou fidelity crashes recebidos da 1ª compra até 30 s depois da última ≤ metade do mínimo sem disjuntor (15 compras = 15; sem contar novas tentativas)
+               medido: crashes: 2 (contagem: {"segundos":51,"requisicoes":4,"porMinuto":4.7,"porCaminho":{"/bonus":2,"/points":2},"crashes":2})
+   [APROVADO ] P7.crash.rapida compras recusadas pelo disjuntor fidelity respondem em ≤ 1500 ms
+               medido: compras recusadas: 16; acima de 1500 ms: 0; ms dessas compras: mín 355 máx 949
+   [APROVADO ] P7.crash.voltou sem reiniciar o IMDTravel, as compras voltam a 201 sem degradação em até CB_OPEN_MS (30000 ms) + 5 s depois de fidelity voltar, e continuam assim
+               medido: 1ª compra normal: nº 2 de 18 (+9.9 s do pedido; 3.5 s depois de fidelity voltar às 02:57:19.482); IMDTravel no ar há 119 s (falha desligada há 57 s)
+   [APROVADO ] P1.c-tempo-resposta nenhuma das 12 compras acima de 5000 ms (curl time_total) e nenhuma sem resposta
+               medido: máx 1.462394 s; acima do limite: 0; sem resposta: 0; status: 201×12
+   [APROVADO ] P2.c-tempo-resposta 0 taxas fora de [5,0 ; 6,0] ou não numéricas nas respostas 201/200 e em /sales (taxa e valueBRL/valueUSD)
+               medido: respostas com taxa: 12, fora: 0; vendas em /sales: 12, fora: 0; taxas rejeitadas pelo IMDTravel: 5; corrupções injetadas: 39
+   [APROVADO ] P3.c-tempo-resposta /sell recebidos pelo AirlinesHub por cid ≤ 1 (nenhum cid com dois) e assentos consumidos ≤ compras; /sell recebidos ≥ assentos consumidos (prova de que o log do AirlinesHub está completo)
+               medido: 12 compras; 12 /sell recebidos; máx por cid: 1; cids com dois ou mais: 0; assentos consumidos: 12 (140 → 128)
+   [APROVADO ] P4.c-tempo-resposta 201 com transactionId e degraded coerente; 200 sem transactionId com sale-unconfirmed; 500 com detail; nenhuma 201 sem /sell 201 no AirlinesHub; /sales confirmed/unconfirmed batendo com 201/200
+               medido: status: 201×12; degradações (201/200): [flight-cached+rate-cached]×12; malformadas: 0; 201 sem /sell 201: 0; divergências com /sales: 0
+   [APROVADO ] P5.c-tempo-resposta depois da falha: cada compra 201 com exatamente 1 entrada no /points (por cid), as demais com 0; 0 cids duplicados; entradas = compras 201
+               medido: 12 compras 201 (0 com bonus-pending); entradas: 12; duplicados: 0; cids fora da regra: 0; pendências no fim: 0
+   [APROVADO ] P1.c-omissao-crash nenhuma das 12 compras acima de 5000 ms (curl time_total) e nenhuma sem resposta
+               medido: máx 2.592740 s; acima do limite: 0; sem resposta: 0; status: 200×5 500×7
+   [APROVADO ] P3.c-omissao-crash /sell recebidos pelo AirlinesHub por cid ≤ 1 (nenhum cid com dois) e assentos consumidos ≤ compras; /sell recebidos ≥ assentos consumidos (prova de que o log do AirlinesHub está completo)
+               medido: 12 compras; 5 /sell recebidos; máx por cid: 1; cids com dois ou mais: 0; assentos consumidos: 5 (140 → 135)
+   [APROVADO ] P4.c-omissao-crash 201 com transactionId e degraded coerente; 200 sem transactionId com sale-unconfirmed; 500 com detail; nenhuma 201 sem /sell 201 no AirlinesHub; /sales confirmed/unconfirmed batendo com 201/200
+               medido: status: 200×5 500×7; degradações (201/200): [sale-unconfirmed]×5; malformadas: 0; 201 sem /sell 201: 0; divergências com /sales: 0
+   [APROVADO ] P5.c-omissao-crash depois da falha: cada compra 201 com exatamente 1 entrada no /points (por cid), as demais com 0; 0 cids duplicados; entradas = compras 201
+               medido: 0 compras 201 (0 com bonus-pending); entradas: 0; duplicados: 0; cids fora da regra: 0; pendências no fim: 0
+   [APROVADO ] P1.c-tempo-resposta-crash nenhuma das 12 compras acima de 5000 ms (curl time_total) e nenhuma sem resposta
+               medido: máx 1.386537 s; acima do limite: 0; sem resposta: 0; status: 201×12
+   [APROVADO ] P2.c-tempo-resposta-crash 0 taxas fora de [5,0 ; 6,0] ou não numéricas nas respostas 201/200 e em /sales (taxa e valueBRL/valueUSD)
+               medido: respostas com taxa: 12, fora: 0; vendas em /sales: 12, fora: 0; taxas rejeitadas pelo IMDTravel: 5; corrupções injetadas: 41
+   [APROVADO ] P3.c-tempo-resposta-crash /sell recebidos pelo AirlinesHub por cid ≤ 1 (nenhum cid com dois) e assentos consumidos ≤ compras; /sell recebidos ≥ assentos consumidos (prova de que o log do AirlinesHub está completo)
+               medido: 12 compras; 12 /sell recebidos; máx por cid: 1; cids com dois ou mais: 0; assentos consumidos: 12 (140 → 128)
+   [APROVADO ] P4.c-tempo-resposta-crash 201 com transactionId e degraded coerente; 200 sem transactionId com sale-unconfirmed; 500 com detail; nenhuma 201 sem /sell 201 no AirlinesHub; /sales confirmed/unconfirmed batendo com 201/200
+               medido: status: 201×12; degradações (201/200): [flight-cached+rate-cached+bonus-pending]×12; malformadas: 0; 201 sem /sell 201: 0; divergências com /sales: 0
+   [APROVADO ] P5.c-tempo-resposta-crash depois da falha: cada compra 201 com exatamente 1 entrada no /points (por cid), as demais com 0; 0 cids duplicados; entradas = compras 201
+               medido: 12 compras 201 (12 com bonus-pending); entradas: 12; duplicados: 0; cids fora da regra: 0; pendências no fim: 0

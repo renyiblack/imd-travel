@@ -1,0 +1,111 @@
+# Comando: MANTER=1 ./cenario.sh resposta
+# Início (UTC): 2026-12-01T23:02:01Z
+# Commit: 18ed416 (IMD05: outbox de bônus)
+# IMDTravel: imdtravel-imdtravel:parte2 sha256:e020958a525ba0a89f1d6f70dd
+# airlineshub: gibeonufrn/imdtravel-airlineshub@sha256:93bdd9e56bb40b107b5c36e84a49f17cb51e146f65c673c2cea9d6da3e3a7d25
+# exchange: gibeonufrn/imdtravel-exchange@sha256:c180e6b4272a11f47d4c93a8748bd1d5c52beb8bb91f91065d6f448f5abf23f3
+# fidelity: gibeonufrn/imdtravel-fidelity@sha256:945d685a4d4d5900d3f6ea7fca8b343ec41bde6a9f8e9f345732806b06fb83e1
+#
+# FAULT_* em vigor nos containers durante o cenário (printenv):
+#   airlineshub: FAULT_FLIGHT_P=0 FAULT_FLIGHT_TTL_SEC=0 FAULT_SELL_P=0 FAULT_SELL_TTL_SEC=0 
+#   exchange: FAULT_CONVERT_P=1 FAULT_CONVERT_TTL_SEC=0 
+#   fidelity: FAULT_BONUS_P=0 FAULT_BONUS_TTL_SEC=0 
+
+
+== Cenário: resposta
+   falha no endpoint de CONVERT, serviço exchange: FAULT_CONVERT_P=1 FAULT_CONVERT_TTL_SEC=0
+   5 compras de IMD200 em 2026-12-05 para o usuário cen1796166122, uma a cada 1 s
+
+== Preparando: recriando AirlinesHub, Exchange e Fidelity (falha ligada em exchange)
+   pronto: estoque reiniciado, falha ligada em exchange, IMDTravel reiniciado
+
+== Compras
+   nº   t(s)   status duração   resultado
+   1    +0     201    0.664752s valueBRL=2583.33  rate=5.5023
+   2    +1     201    0.911341s valueBRL=2583.33  rate=5.5023
+   3    +2     201    0.568421s valueBRL=2583.33  rate=5.5023
+   4    +3     201    0.579356s valueBRL=2583.33  rate=5.5023
+   5    +4     201    0.474135s valueBRL=2583.33  rate=5.5023
+
+== Balanço
+   compras respondidas com 201                  5 de 5
+   compras respondidas com 500                  0
+   assentos consumidos no AirlinesHub           5  (estoque 20 → 15)
+   vendas registradas no IMDTravel (/sales)     5
+   bônus creditados no Fidelity                 5
+
+   ✓ estoque, vendas e bônus batem
+
+== Caminho da compra cen1796166122-1 pelos logs (X-Correlation-Id)
+   23:02:24.207  imdtravel  requisicao.recebida  /buyTicket
+   23:02:24.222  imdtravel  chamada.enviada  /flight?flight=IMD200&day=2026-12-05
+   23:02:24.225  airlineshub  requisicao.recebida  /flight?flight=IMD200&day=2026-12-05
+   23:02:24.249  airlineshub  resposta.enviada  ms=23  /flight?flight=IMD200&day=2026-12-05  status=200
+   23:02:24.252  imdtravel  chamada.respondida  ms=29  /flight?flight=IMD200&day=2026-12-05  status=200
+   23:02:24.263  imdtravel  chamada.enviada  /convert
+   23:02:24.264  exchange  requisicao.recebida  /convert
+   23:02:24.265  exchange  falha.disparada  tipo=resposta
+   23:02:24.266  exchange  falha.corrupcao  variante=nao_numerico rateEnviado="NaN"
+   23:02:24.267  exchange  falha.aplicada  ms=0  tipo=resposta
+   23:02:24.267  exchange  resposta.enviada  ms=2  /convert  status=200
+   23:02:24.268  imdtravel  chamada.respondida  ms=5  /convert  status=200
+   23:02:24.269  imdtravel  taxa.rejeitada
+   23:02:24.270  imdtravel  chamada.enviada  /convert
+   23:02:24.272  exchange  falha.disparada  tipo=resposta
+   23:02:24.272  exchange  requisicao.recebida  /convert
+   23:02:24.273  exchange  falha.corrupcao  variante=absurdo rateEnviado=5.4968E+5
+   23:02:24.274  exchange  falha.aplicada  ms=0  tipo=resposta
+   23:02:24.274  exchange  resposta.enviada  ms=2  /convert  status=200
+   23:02:24.275  imdtravel  chamada.respondida  ms=5  /convert  status=200
+   23:02:24.277  imdtravel  taxa.cache_usada
+   23:02:24.277  imdtravel  taxa.rejeitada
+   23:02:24.280  imdtravel  chamada.enviada  /sell
+   23:02:24.284  airlineshub  requisicao.recebida  /sell
+   23:02:24.759  airlineshub  resposta.enviada  ms=475  /sell  status=201
+   23:02:24.761  imdtravel  chamada.respondida  ms=480  /sell  status=201
+   23:02:24.791  imdtravel  chamada.enviada  /bonus
+   23:02:24.797  fidelity  requisicao.recebida  /bonus
+   23:02:24.856  fidelity  resposta.enviada  ms=60  /bonus  status=201
+   23:02:24.857  imdtravel  chamada.respondida  ms=65  /bonus  status=201
+   23:02:24.858  imdtravel  compra.concluida  ms=637
+   23:02:24.868  imdtravel  resposta.enviada  ms=660  /buyTicket  status=201
+
+== Eventos da falha em exchange (todas as compras)
+   23:02:24.265  cen1796166122-1  falha.disparada  fimJanela=23:02:24.265
+   23:02:24.266  cen1796166122-1  falha.corrupcao  variante=nao_numerico
+   23:02:24.267  cen1796166122-1  falha.aplicada  ms=0  disparou=true  fimJanela=23:02:24.265
+   23:02:24.272  cen1796166122-1  falha.disparada  fimJanela=23:02:24.272
+   23:02:24.273  cen1796166122-1  falha.corrupcao  variante=absurdo
+   23:02:24.274  cen1796166122-1  falha.aplicada  ms=0  disparou=true  fimJanela=23:02:24.272
+   23:02:25.260  taxa-refresh  falha.disparada  fimJanela=23:02:25.260
+   23:02:25.262  taxa-refresh  falha.aplicada  ms=0  disparou=true  fimJanela=23:02:25.260
+   23:02:25.262  taxa-refresh  falha.corrupcao  variante=absurdo
+   23:02:25.291  cen1796166122-2  falha.disparada  fimJanela=23:02:25.291
+   23:02:25.292  cen1796166122-2  falha.aplicada  ms=0  disparou=true  fimJanela=23:02:25.291
+   23:02:25.292  cen1796166122-2  falha.corrupcao  variante=absurdo
+   23:02:25.297  cen1796166122-2  falha.disparada  fimJanela=23:02:25.297
+   23:02:25.299  cen1796166122-2  falha.aplicada  ms=0  disparou=true  fimJanela=23:02:25.297
+   23:02:25.299  cen1796166122-2  falha.corrupcao  variante=zero
+   23:02:26.356  cen1796166122-3  falha.disparada  fimJanela=23:02:26.356
+   23:02:26.359  cen1796166122-3  falha.aplicada  ms=0  disparou=true  fimJanela=23:02:26.356
+   23:02:26.359  cen1796166122-3  falha.corrupcao  variante=nao_numerico
+   23:02:26.365  cen1796166122-3  falha.disparada  fimJanela=23:02:26.365
+   23:02:26.367  cen1796166122-3  falha.corrupcao  variante=absurdo
+   23:02:26.368  cen1796166122-3  falha.aplicada  ms=0  disparou=true  fimJanela=23:02:26.365
+   23:02:27.394  cen1796166122-4  falha.disparada  fimJanela=23:02:27.394
+   23:02:27.396  cen1796166122-4  falha.aplicada  ms=0  disparou=true  fimJanela=23:02:27.394
+   23:02:27.396  cen1796166122-4  falha.corrupcao  variante=absurdo
+   23:02:27.401  cen1796166122-4  falha.disparada  fimJanela=23:02:27.401
+   23:02:27.403  cen1796166122-4  falha.aplicada  ms=0  disparou=true  fimJanela=23:02:27.401
+   23:02:27.403  cen1796166122-4  falha.corrupcao  variante=zero
+   23:02:28.424  cen1796166122-5  falha.disparada  fimJanela=23:02:28.424
+   23:02:28.426  cen1796166122-5  falha.aplicada  ms=0  disparou=true  fimJanela=23:02:28.424
+   23:02:28.426  cen1796166122-5  falha.corrupcao  variante=zero
+   23:02:28.430  cen1796166122-5  falha.disparada  fimJanela=23:02:28.430
+   23:02:28.432  cen1796166122-5  falha.aplicada  ms=0  disparou=true  fimJanela=23:02:28.430
+   23:02:28.432  cen1796166122-5  falha.corrupcao  variante=negativo
+   23:02:30.269  taxa-refresh  falha.disparada  fimJanela=23:02:30.269
+   23:02:30.271  taxa-refresh  falha.aplicada  ms=0  disparou=true  fimJanela=23:02:30.269
+   23:02:30.271  taxa-refresh  falha.corrupcao  variante=zero
+
+(runner) falha desligada: exchange recriado com os valores padrão e IMDTravel reiniciado

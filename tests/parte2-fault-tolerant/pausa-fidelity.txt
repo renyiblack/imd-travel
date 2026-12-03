@@ -1,0 +1,36 @@
+# pausa.sh fidelity IMD100 N=3 DEPOIS=0 EXTRA_PAUSA=55 REINICIAR_PAUSADO=0 usuário=pau1796181145
+# Commit: e23adc3  Início (UTC): 2026-12-02T03:12:25.193Z
+# IMDTravel: imdtravel-imdtravel:parte2 sha256:413a98ea86436d6bca6ccc1ca0
+# IMDTravel env: CB_ENABLED=true 
+# airlineshub: FAULT_FLIGHT_P=0 FAULT_SELL_P=0 
+# exchange: FAULT_CONVERT_P=0 
+# fidelity: FAULT_BONUS_P=0 
+cache aquecido: 7 compras de IMD100 (usuário pau1796181145-aquece)
+assentos livres de IMD100 (7 dias) antes: 113
+health: {"status":"ok","uptimeS":196,"bonusPendentes":0,"disjuntores":{"airlineshub-flight":"fechado","airlineshub-sell":"fechado","exchange":"fechado","fidelity":"fechado"}}
+
+== 1. docker compose pause fidelity e 3 compras, uma por segundo
+ Container imd-travel-fidelity-1  Paused
+p1   +  0.1s  201 0.968450 {"degradations":["bonus-pending"]}
+p2   +  1.2s  201 0.890518 {"degradations":["bonus-pending"]}
+p3   +  2.3s  201 0.363697 {"degradations":["bonus-pending"]}
+mantendo fidelity pausado mais 55 s
+health no fim da pausa: {"status":"ok","uptimeS":254,"bonusPendentes":3,"disjuntores":{"airlineshub-flight":"fechado","airlineshub-sell":"fechado","exchange":"fechado","fidelity":"aberto"}}
+
+== 2. docker compose unpause fidelity (58.0 s depois da pausa) e 0 compras
+ Container imd-travel-fidelity-1  Unpaused
+(tempo contado a partir do unpause)
+
+== 3. Balanço (15 s depois, e o outbox vazio)
+assentos consumidos (7 dias):          3  (113 → 110)
+vendas em /sales do usuário, por status: {"confirmed":3}
+bônus por cid:                          {"user":"pau1796181145","totalPoints":1124,"entradas":3,"porCid":{"pau1796181145-p1":1,"pau1796181145-p2":1,"pau1796181145-p3":1},"duplicados":0}
+health:                                 {"status":"ok","uptimeS":273,"bonusPendentes":0,"disjuntores":{"airlineshub-flight":"fechado","airlineshub-sell":"fechado","exchange":"fechado","fidelity":"fechado"}}
+transições dos disjuntores:
+  03:12:37.911 disjuntor.aberto fidelity fechado → aberto
+  03:13:08.063 disjuntor.meio_aberto fidelity aberto → meio-aberto
+  03:13:09.065 disjuntor.aberto fidelity meio-aberto → aberto
+  03:13:39.066 disjuntor.meio_aberto fidelity aberto → meio-aberto
+  03:13:39.078 disjuntor.fechado fidelity meio-aberto → fechado
+chamadas recusadas:  2 fidelity;
+requisições recebidas por fidelity a partir do unpause: {"segundos":20,"requisicoes":8,"porMinuto":24,"porCaminho":{"/bonus":3,"/points":5},"crashes":0}

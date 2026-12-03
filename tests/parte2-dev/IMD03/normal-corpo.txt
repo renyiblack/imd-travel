@@ -1,0 +1,3 @@
+{"transactionId":"1d7b7655-89e1-4a34-8063-39d2e89e7681","flight":"IMD300","day":"2026-12-06","user":"imd03-verif","valueUSD":571.75,"valueBRL":3160.58,"rate":5.5279,"rateAsOf":"2026-12-01T21:43:12.097943202Z","bonus":571,"degraded":false,"degradations":[]}
+status=201 t=0.929807
+{"correlationId":"imd03-verif-1","transactionId":"1d7b7655-89e1-4a34-8063-39d2e89e7681","status":"confirmed","flight":"IMD300","day":"2026-12-06","user":"imd03-verif","valueUSD":571.75,"valueBRL":3160.58,"rate":5.5279,"rateAsOf":"2026-12-01T21:43:12.097943202Z","ts":"2026-12-01T21:43:18.385288947Z"}

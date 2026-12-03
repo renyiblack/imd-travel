@@ -1,4 +1,4 @@
-# IMDTravel — Parte 1 (BASELINE)
+# IMDTravel — Parte 2 (tolerância a falhas)
 #
 # O IMDTravel é construído a partir deste repositório; AirlinesHub, Exchange e Fidelity
 # são serviços externos ("caixas-pretas"), usados a partir das imagens publicadas.
@@ -15,7 +15,7 @@ x-healthcheck: &healthcheck
 
 services:
   airlineshub:
-    image: gibeonufrn/imdtravel-airlineshub:${IMAGE_TAG:-baseline}
+    image: gibeonufrn/imdtravel-airlineshub:${IMAGE_TAG:-parte2}
     environment:
       PORT: 8080
       CATALOG_FLIGHTS: ${CATALOG_FLIGHTS:-IMD100,IMD200,IMD300}
@@ -26,11 +26,17 @@ services:
       CATALOG_SEATS: ${CATALOG_SEATS:-20}
       SELL_MIN_MS: ${SELL_MIN_MS:-300}
       SELL_MAX_MS: ${SELL_MAX_MS:-900}
+      # Injeção de falhas. Tipos fixos: /flight = Tempo,
+      # /sell = Omissão. _P = probabilidade por requisição; _TTL_SEC = duração da falha.
+      FAULT_FLIGHT_P: ${FAULT_FLIGHT_P:-0}
+      FAULT_FLIGHT_TTL_SEC: ${FAULT_FLIGHT_TTL_SEC:-0}
+      FAULT_SELL_P: ${FAULT_SELL_P:-0}
+      FAULT_SELL_TTL_SEC: ${FAULT_SELL_TTL_SEC:-0}
     networks: [interna]
     healthcheck: *healthcheck
 
   exchange:
-    image: gibeonufrn/imdtravel-exchange:${IMAGE_TAG:-baseline}
+    image: gibeonufrn/imdtravel-exchange:${IMAGE_TAG:-parte2}
     environment:
       PORT: 8080
       EXCHANGE_INITIAL_RATE: ${EXCHANGE_INITIAL_RATE:-5.50}
@@ -38,25 +44,64 @@ services:
       EXCHANGE_MAX_STEP_PCT: ${EXCHANGE_MAX_STEP_PCT:-0.3}
       EXCHANGE_MIN: ${EXCHANGE_MIN:-5.00}
       EXCHANGE_MAX: ${EXCHANGE_MAX:-6.00}
+      # Injeção de falhas. Tipo fixo: /convert = Resposta.
+      FAULT_CONVERT_P: ${FAULT_CONVERT_P:-0}
+      FAULT_CONVERT_TTL_SEC: ${FAULT_CONVERT_TTL_SEC:-0}
     networks: [interna]
     healthcheck: *healthcheck
 
   fidelity:
-    image: gibeonufrn/imdtravel-fidelity:${IMAGE_TAG:-baseline}
+    image: gibeonufrn/imdtravel-fidelity:${IMAGE_TAG:-parte2}
     environment:
       PORT: 8080
+      # Injeção de falhas. Tipo fixo: /bonus = Crash.
+      FAULT_BONUS_P: ${FAULT_BONUS_P:-0}
+      FAULT_BONUS_TTL_SEC: ${FAULT_BONUS_TTL_SEC:-0}
     networks: [interna]
     healthcheck: *healthcheck
 
   imdtravel:
     build: .
-    image: imdtravel-imdtravel:baseline
+    image: imdtravel-imdtravel:parte2
     environment:
       PORT: 8080
       SALES_DIR: /data
       AIRLINESHUB_URL: http://airlineshub:8080
       EXCHANGE_URL: http://exchange:8080
       FIDELITY_URL: http://fidelity:8080
+      # Prazo da compra (P1) e timeouts por dependência, em ms. Cada chamada usa
+      # min(timeout próprio, restante do prazo − CALL_MARGIN_MS) e não começa sem esse orçamento.
+      PURCHASE_DEADLINE_MS: ${PURCHASE_DEADLINE_MS:-4500}  # prazo interno; o limite externo é 5000
+      CALL_MARGIN_MS: ${CALL_MARGIN_MS:-100}               # reserva para o trabalho local depois de cada chamada
+      CONNECT_TIMEOUT_MS: ${CONNECT_TIMEOUT_MS:-300}       # também é o mínimo para iniciar uma chamada
+      FLIGHT_TIMEOUT_MS: ${FLIGHT_TIMEOUT_MS:-800}
+      CONVERT_TIMEOUT_MS: ${CONVERT_TIMEOUT_MS:-500}
+      SELL_TIMEOUT_MS: ${SELL_TIMEOUT_MS:-2500}
+      SELL_MIN_BUDGET_MS: ${SELL_MIN_BUDGET_MS:-1500}      # sem isso de prazo, o /sell não começa
+      BONUS_TIMEOUT_MS: ${BONUS_TIMEOUT_MS:-500}
+      # Taxa de câmbio (P2, P6): só número JSON em [RATE_MIN, RATE_MAX]; senão o último valor bom,
+      # guardado em /data, se tiver até RATE_MAX_AGE_SEC ("rate-cached").
+      RATE_MIN: ${RATE_MIN:-5.0}
+      RATE_MAX: ${RATE_MAX:-6.0}
+      CONVERT_RETRIES: ${CONVERT_RETRIES:-1}               # novas tentativas, se o prazo comportar
+      RATE_MAX_AGE_SEC: ${RATE_MAX_AGE_SEC:-60}
+      RATE_REFRESH_SEC: ${RATE_REFRESH_SEC:-5}             # atualização em segundo plano
+      # Preço do voo (P6): cache por (voo, dia) em /data ("flight-cached").
+      FLIGHT_CACHE_MAX_AGE_SEC: ${FLIGHT_CACHE_MAX_AGE_SEC:-3600}
+      FLIGHT_FILL_MAX_WAIT_MS: ${FLIGHT_FILL_MAX_WAIT_MS:-15000}  # preenchimento pela resposta atrasada
+      # Bônus (P5): outbox em /data, entregue por um worker que reconcilia pelo cid no /points.
+      BONUS_RETRY_MS: ${BONUS_RETRY_MS:-150}              # espera entre rodadas
+      BONUS_RETRY_MAX_MS: ${BONUS_RETRY_MAX_MS:-300}       # teto da espera crescente com o Fidelity fora
+      BONUS_SETTLE_MS: ${BONUS_SETTLE_MS:-400}             # 2 consultas sem o cid, distantes disso, antes de reenviar
+      BONUS_RETRY_TIMEOUT_MS: ${BONUS_RETRY_TIMEOUT_MS:-1000}
+      # Disjuntores (P7): um por dependência (airlineshub-flight, airlineshub-sell, exchange, fidelity).
+      CB_ENABLED: ${CB_ENABLED:-true}                     # false só para medir "sem disjuntor"
+      CB_SLIDING_WINDOW: ${CB_SLIDING_WINDOW:-4}           # janela, em chamadas
+      CB_MIN_CALLS: ${CB_MIN_CALLS:-3}                     # mínimo na janela antes de avaliar
+      CB_FAILURE_RATE_PCT: ${CB_FAILURE_RATE_PCT:-50}      # taxa de falha que abre
+      CB_OPEN_MS: ${CB_OPEN_MS:-10000}                     # tempo em aberto antes da chamada de teste
+      CB_FIDELITY_OPEN_MS: ${CB_FIDELITY_OPEN_MS:-30000}   # idem, fidelity (o teste do /bonus pode derrubá-lo de novo)
+      CB_HALF_OPEN_CALLS: ${CB_HALF_OPEN_CALLS:-1}         # chamadas de teste no meio-aberto
     ports:
       - "${IMDTRAVEL_HOST_PORT:-8080}:8080"   # a única porta exposta ao hospedeiro
     volumes:

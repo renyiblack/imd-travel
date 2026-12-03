@@ -1,0 +1,114 @@
+# testes-propriedades.sh C  (execução pp1796178971, saídas em <pasta temporária>/ppC)
+# Commit: e23adc3  Início (UTC): 2026-12-02T02:36:11.800Z
+# IMDTravel: imdtravel-imdtravel:parte2 sha256:413a98ea86436d6bca6ccc1ca0
+# IMDTravel env: CB_ENABLED=true 
+# airlineshub: FAULT_FLIGHT_P=0 FAULT_SELL_P=0 
+# exchange: FAULT_CONVERT_P=0 
+# fidelity: FAULT_BONUS_P=0 
+# IMDTravel parâmetros: CB_ENABLED=true CB_FAILURE_RATE_PCT=50 CB_FIDELITY_OPEN_MS=30000 CB_HALF_OPEN_CALLS=1 CB_MIN_CALLS=3 CB_OPEN_MS=10000 CB_SLIDING_WINDOW=4 FLIGHT_CACHE_MAX_AGE_SEC=3600 PURCHASE_DEADLINE_MS=4500 RATE_MAX_AGE_SEC=60 
+
+== Combinações — P1, P2, P3, P4 e P5 com várias falhas ao mesmo tempo (12 compras cada)
+
+== Cenário normal (usuário pp1796178971-normal)
+   ambiente: sem falhas (dependências recriadas, IMDTravel reiniciado)
+      1	201	0.835108s	{"transactionId":"ecaec5a8-8f2a-46c7-b220-d231703cf4f7","rate":5.4861,"degradations":[]}
+      2	201	0.624182s	{"transactionId":"047de0fd-f2d2-4556-abef-edc191b5e717","rate":5.4861,"degradations":[]}
+      3	201	0.836031s	{"transactionId":"fd4357e9-b118-4445-8368-07660a3e30af","rate":5.4861,"degradations":[]}
+      4	201	0.913095s	{"transactionId":"f6b2012b-88f9-4df0-a58b-207f0c69fde0","rate":5.4861,"degradations":[]}
+      5	201	0.709526s	{"transactionId":"6e517afc-2426-473f-bb9d-2b106bc4cce4","rate":5.4861,"degradations":[]}
+      6	201	0.732752s	{"transactionId":"683624f0-2d34-4879-bcea-b746ca35351a","rate":5.4861,"degradations":[]}
+      7	201	0.580158s	{"transactionId":"6a28e657-226f-4d0c-af00-cafe58fa4edf","rate":5.4861,"degradations":[]}
+
+== Cenário c-tempo-resposta (usuário pp1796178971-c-tempo-resposta)
+   ambiente: FAULT_FLIGHT_P=1 FAULT_FLIGHT_TTL_SEC=8 FAULT_CONVERT_P=1 FAULT_CONVERT_TTL_SEC=0 (dependências recriadas, IMDTravel reiniciado)
+      1	201	1.695670s	{"transactionId":"289c38ad-831f-48ac-b6c8-451760c11372","rate":5.4861,"degradations":["flight-cached","rate-cached"]}
+      2	201	1.460893s	{"transactionId":"aeedb60e-fcfd-432a-8ae8-7da47aba463f","rate":5.4861,"degradations":["flight-cached","rate-cached"]}
+      3	201	1.619214s	{"transactionId":"87d68455-5f75-42a2-8d72-e320103f932a","rate":5.4861,"degradations":["flight-cached","rate-cached"]}
+      4	201	0.915689s	{"transactionId":"69e9fc0e-0746-4f39-9124-2862ec3b14b0","rate":5.4861,"degradations":["flight-cached","rate-cached"]}
+      5	201	0.393406s	{"transactionId":"11aeaecc-5d63-4246-bab3-4acc5e4c85cd","rate":5.4861,"degradations":["flight-cached","rate-cached"]}
+      6	201	0.545268s	{"transactionId":"eca12121-351b-429e-b9ec-93fadf488e3a","rate":5.4861,"degradations":["flight-cached","rate-cached"]}
+      7	201	0.361488s	{"transactionId":"246b6f0a-adde-45f0-acdb-c60d290803e2","rate":5.4861,"degradations":["flight-cached","rate-cached"]}
+      8	201	0.773011s	{"transactionId":"dce1abf0-3075-4b3c-a7d6-58842df31fb4","rate":5.4861,"degradations":["flight-cached","rate-cached"]}
+      9	201	0.566015s	{"transactionId":"b595479b-6a8e-4b8e-88c3-b5ceb8df16ff","rate":5.4861,"degradations":["flight-cached","rate-cached"]}
+      10	201	0.782472s	{"transactionId":"c2c8c950-1c41-455f-b7d3-54debbe7c127","rate":5.4861,"degradations":["flight-cached","rate-cached"]}
+      11	201	0.343459s	{"transactionId":"c143b98a-632e-4852-9c70-7388abaa3d8b","rate":5.4861,"degradations":["flight-cached","rate-cached"]}
+      12	201	0.420296s	{"transactionId":"18601ef3-ffc6-446b-a5da-8e49d43eb674","rate":5.4861,"degradations":["flight-cached","rate-cached"]}
+   falha desligada em airlineshub exchange às 2026-12-02T02:38:05.702Z (IMDTravel não reiniciado)
+
+== Cenário c-omissao-crash (usuário pp1796178971-c-omissao-crash)
+   ambiente: FAULT_SELL_P=1 FAULT_SELL_TTL_SEC=5 FAULT_BONUS_P=1 FAULT_BONUS_TTL_SEC=10 (dependências recriadas, IMDTravel reiniciado)
+      1	200	2.617665s	{"rate":5.5038,"degradations":["sale-unconfirmed"]}
+      2	200	2.540574s	{"rate":5.5038,"degradations":["sale-unconfirmed"]}
+      3	200	2.543488s	{"rate":5.5038,"degradations":["sale-unconfirmed"]}
+      4	200	1.967769s	{"rate":5.5038,"degradations":["sale-unconfirmed"]}
+      5	200	0.937262s	{"rate":5.5038,"degradations":["sale-unconfirmed"]}
+      6	500	0.032161s	{"detail":"airlineshub POST /sell: disjuntor airlineshub-sell aberto: dependência em quarentena por mais 9360 ms"}
+      7	500	0.025439s	{"detail":"airlineshub POST /sell: disjuntor airlineshub-sell aberto: dependência em quarentena por mais 8330 ms"}
+      8	500	0.025724s	{"detail":"airlineshub POST /sell: disjuntor airlineshub-sell aberto: dependência em quarentena por mais 7271 ms"}
+      9	500	0.021012s	{"detail":"airlineshub POST /sell: disjuntor airlineshub-sell aberto: dependência em quarentena por mais 6249 ms"}
+      10	500	0.022691s	{"detail":"airlineshub POST /sell: disjuntor airlineshub-sell aberto: dependência em quarentena por mais 5196 ms"}
+      11	500	0.026147s	{"detail":"airlineshub POST /sell: disjuntor airlineshub-sell aberto: dependência em quarentena por mais 4162 ms"}
+      12	500	0.024001s	{"detail":"airlineshub POST /sell: disjuntor airlineshub-sell aberto: dependência em quarentena por mais 3127 ms"}
+   falha desligada em airlineshub fidelity às 2026-12-02T02:39:05.185Z (IMDTravel não reiniciado)
+
+== Cenário c-tempo-resposta-crash (usuário pp1796178971-c-tempo-resposta-crash)
+   ambiente: FAULT_FLIGHT_P=1 FAULT_FLIGHT_TTL_SEC=8 FAULT_CONVERT_P=1 FAULT_CONVERT_TTL_SEC=0 FAULT_BONUS_P=1 FAULT_BONUS_TTL_SEC=10 (dependências recriadas, IMDTravel reiniciado)
+      1	201	1.646351s	{"transactionId":"b21c06c1-1f88-4028-b77b-2fa27f9c0cb2","rate":5.4965,"degradations":["flight-cached","rate-cached","bonus-pending"]}
+      2	201	1.511037s	{"transactionId":"e34c6396-1cf3-4517-9acd-e8eb649af32f","rate":5.4965,"degradations":["flight-cached","rate-cached","bonus-pending"]}
+      3	201	1.262470s	{"transactionId":"a3f049cc-aa88-4a7f-9624-4f61c4221f2a","rate":5.4965,"degradations":["flight-cached","rate-cached","bonus-pending"]}
+      4	201	0.915967s	{"transactionId":"1eec01a9-a4c6-4cea-aa84-af6ce009589b","rate":5.4965,"degradations":["flight-cached","rate-cached","bonus-pending"]}
+      5	201	0.570946s	{"transactionId":"e6f952d3-fd21-4784-a9b2-912185ffe13c","rate":5.4965,"degradations":["flight-cached","rate-cached","bonus-pending"]}
+      6	201	0.449537s	{"transactionId":"4ada7039-4601-4b20-9379-30d7cd9c6541","rate":5.4965,"degradations":["flight-cached","rate-cached","bonus-pending"]}
+      7	201	0.662128s	{"transactionId":"981bae35-0003-49dd-90e3-b16568186322","rate":5.4965,"degradations":["flight-cached","rate-cached","bonus-pending"]}
+      8	201	0.478171s	{"transactionId":"b3dc4ddd-73bb-441f-a29f-e9016ec47a0d","rate":5.4965,"degradations":["flight-cached","rate-cached","bonus-pending"]}
+      9	201	0.428643s	{"transactionId":"b6d77063-1d4c-43ad-9a77-ab66e9f4c678","rate":5.4965,"degradations":["flight-cached","rate-cached","bonus-pending"]}
+      10	201	0.509976s	{"transactionId":"4f11cead-2ec9-440d-aef9-0644cee9b9c6","rate":5.4965,"degradations":["flight-cached","rate-cached","bonus-pending"]}
+      11	201	0.487482s	{"transactionId":"d3404cda-aab6-4ebe-98c2-2ae80bef217b","rate":5.4965,"degradations":["flight-cached","rate-cached","bonus-pending"]}
+      12	201	0.588881s	{"transactionId":"11f300e3-b9dc-4aee-a2e5-aa4e84ce3ee4","rate":5.4965,"degradations":["flight-cached","rate-cached","bonus-pending"]}
+   falha desligada em airlineshub exchange fidelity às 2026-12-02T02:40:27.190Z (IMDTravel não reiniciado)
+   [APROVADO ] P1.c-tempo-resposta nenhuma das 12 compras acima de 5000 ms (curl time_total) e nenhuma sem resposta
+               medido: máx 1.695670 s; acima do limite: 0; sem resposta: 0; status: 201×12
+   [APROVADO ] P2.c-tempo-resposta 0 taxas fora de [5,0 ; 6,0] ou não numéricas nas respostas 201/200 e em /sales (taxa e valueBRL/valueUSD)
+               medido: respostas com taxa: 12, fora: 0; vendas em /sales: 12, fora: 0; taxas rejeitadas pelo IMDTravel: 5; corrupções injetadas: 39
+   [APROVADO ] P3.c-tempo-resposta /sell recebidos pelo AirlinesHub por cid ≤ 1 (nenhum cid com dois) e assentos consumidos ≤ compras; /sell recebidos ≥ assentos consumidos (prova de que o log do AirlinesHub está completo)
+               medido: 12 compras; 12 /sell recebidos; máx por cid: 1; cids com dois ou mais: 0; assentos consumidos: 12 (140 → 128)
+   [APROVADO ] P4.c-tempo-resposta 201 com transactionId e degraded coerente; 200 sem transactionId com sale-unconfirmed; 500 com detail; nenhuma 201 sem /sell 201 no AirlinesHub; /sales confirmed/unconfirmed batendo com 201/200
+               medido: status: 201×12; degradações (201/200): [flight-cached+rate-cached]×12; malformadas: 0; 201 sem /sell 201: 0; divergências com /sales: 0
+   [APROVADO ] P5.c-tempo-resposta depois da falha: cada compra 201 com exatamente 1 entrada no /points (por cid), as demais com 0; 0 cids duplicados; entradas = compras 201
+               medido: 12 compras 201 (0 com bonus-pending); entradas: 12; duplicados: 0; cids fora da regra: 0; pendências no fim: 0
+   [APROVADO ] P1.c-omissao-crash nenhuma das 12 compras acima de 5000 ms (curl time_total) e nenhuma sem resposta
+               medido: máx 2.617665 s; acima do limite: 0; sem resposta: 0; status: 200×5 500×7
+   [APROVADO ] P3.c-omissao-crash /sell recebidos pelo AirlinesHub por cid ≤ 1 (nenhum cid com dois) e assentos consumidos ≤ compras; /sell recebidos ≥ assentos consumidos (prova de que o log do AirlinesHub está completo)
+               medido: 12 compras; 5 /sell recebidos; máx por cid: 1; cids com dois ou mais: 0; assentos consumidos: 5 (140 → 135)
+   [APROVADO ] P4.c-omissao-crash 201 com transactionId e degraded coerente; 200 sem transactionId com sale-unconfirmed; 500 com detail; nenhuma 201 sem /sell 201 no AirlinesHub; /sales confirmed/unconfirmed batendo com 201/200
+               medido: status: 200×5 500×7; degradações (201/200): [sale-unconfirmed]×5; malformadas: 0; 201 sem /sell 201: 0; divergências com /sales: 0
+   [APROVADO ] P5.c-omissao-crash depois da falha: cada compra 201 com exatamente 1 entrada no /points (por cid), as demais com 0; 0 cids duplicados; entradas = compras 201
+               medido: 0 compras 201 (0 com bonus-pending); entradas: 0; duplicados: 0; cids fora da regra: 0; pendências no fim: 0
+   [APROVADO ] P1.c-tempo-resposta-crash nenhuma das 12 compras acima de 5000 ms (curl time_total) e nenhuma sem resposta
+               medido: máx 1.646351 s; acima do limite: 0; sem resposta: 0; status: 201×12
+   [APROVADO ] P2.c-tempo-resposta-crash 0 taxas fora de [5,0 ; 6,0] ou não numéricas nas respostas 201/200 e em /sales (taxa e valueBRL/valueUSD)
+               medido: respostas com taxa: 12, fora: 0; vendas em /sales: 12, fora: 0; taxas rejeitadas pelo IMDTravel: 5; corrupções injetadas: 42
+   [APROVADO ] P3.c-tempo-resposta-crash /sell recebidos pelo AirlinesHub por cid ≤ 1 (nenhum cid com dois) e assentos consumidos ≤ compras; /sell recebidos ≥ assentos consumidos (prova de que o log do AirlinesHub está completo)
+               medido: 12 compras; 12 /sell recebidos; máx por cid: 1; cids com dois ou mais: 0; assentos consumidos: 12 (140 → 128)
+   [APROVADO ] P4.c-tempo-resposta-crash 201 com transactionId e degraded coerente; 200 sem transactionId com sale-unconfirmed; 500 com detail; nenhuma 201 sem /sell 201 no AirlinesHub; /sales confirmed/unconfirmed batendo com 201/200
+               medido: status: 201×12; degradações (201/200): [flight-cached+rate-cached+bonus-pending]×12; malformadas: 0; 201 sem /sell 201: 0; divergências com /sales: 0
+   [APROVADO ] P5.c-tempo-resposta-crash depois da falha: cada compra 201 com exatamente 1 entrada no /points (por cid), as demais com 0; 0 cids duplicados; entradas = compras 201
+               medido: 12 compras 201 (12 com bonus-pending); entradas: 12; duplicados: 0; cids fora da regra: 0; pendências no fim: 0
+
+== Resumo
+   [APROVADO ] P1.c-tempo-resposta nenhuma das 12 compras acima de 5000 ms (curl time_total) e nenhuma sem resposta
+   [APROVADO ] P2.c-tempo-resposta 0 taxas fora de [5,0 ; 6,0] ou não numéricas nas respostas 201/200 e em /sales (tax
+   [APROVADO ] P3.c-tempo-resposta /sell recebidos pelo AirlinesHub por cid ≤ 1 (nenhum cid com dois) e assentos consu
+   [APROVADO ] P4.c-tempo-resposta 201 com transactionId e degraded coerente; 200 sem transactionId com sale-unconfirmed
+   [APROVADO ] P5.c-tempo-resposta depois da falha: cada compra 201 com exatamente 1 entrada no /points (por cid), as de
+   [APROVADO ] P1.c-omissao-crash nenhuma das 12 compras acima de 5000 ms (curl time_total) e nenhuma sem resposta
+   [APROVADO ] P3.c-omissao-crash /sell recebidos pelo AirlinesHub por cid ≤ 1 (nenhum cid com dois) e assentos consum
+   [APROVADO ] P4.c-omissao-crash 201 com transactionId e degraded coerente; 200 sem transactionId com sale-unconfirmed;
+   [APROVADO ] P5.c-omissao-crash depois da falha: cada compra 201 com exatamente 1 entrada no /points (por cid), as dem
+   [APROVADO ] P1.c-tempo-resposta-crash nenhuma das 12 compras acima de 5000 ms (curl time_total) e nenhuma sem respost
+   [APROVADO ] P2.c-tempo-resposta-crash 0 taxas fora de [5,0 ; 6,0] ou não numéricas nas respostas 201/200 e em /sale
+   [APROVADO ] P3.c-tempo-resposta-crash /sell recebidos pelo AirlinesHub por cid ≤ 1 (nenhum cid com dois) e assentos
+   [APROVADO ] P4.c-tempo-resposta-crash 201 com transactionId e degraded coerente; 200 sem transactionId com sale-uncon
+   [APROVADO ] P5.c-tempo-resposta-crash depois da falha: cada compra 201 com exatamente 1 entrada no /points (por cid),
+
+   14 de 14 aprovados   (tempo total: 5 min 2 s)

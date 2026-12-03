@@ -1,0 +1,15 @@
+# Fidelity recriado com FAULT_BONUS_P=0.5 FAULT_BONUS_TTL_SEC=5
+ Container imd-travel-fidelity-1  Healthy
+A tentativa 1: 201
+pontos de A antes do crash: {"user":"invA","totalPoints":7,"entries":[{"bonus":7,"cid":"invA-1","ts":"2026-12-01T22:30:55.993453266Z"}]}
+B tentativa 1: 000
+health logo depois: 000
+Fidelity voltou em ~5s
+pontos de A depois do crash: {"user":"invA","totalPoints":7,"entries":[{"bonus":7,"cid":"invA-1","ts":"2026-12-01T22:30:55.993453266Z"}]}
+pontos de B depois do crash: {"user":"invB","totalPoints":0,"entries":[]}
+{"ts":"22:30:53.001","cid":null,"event":"falha.configurada","statusOmitido":null}
+{"ts":"22:30:56.048","cid":"invB-1","event":"falha.disparada","statusOmitido":null}
+{"ts":"22:30:56.048","cid":"invB-1","event":"falha.aplicada","statusOmitido":null}
+{"ts":"22:30:56.051","cid":"invB-1","event":"resposta.omitida","statusOmitido":200}
+{"ts":"22:30:56.061","cid":null,"event":"falha.crash.inicio","statusOmitido":null}
+{"ts":"22:31:01.052","cid":null,"event":"falha.crash.fim","statusOmitido":null}

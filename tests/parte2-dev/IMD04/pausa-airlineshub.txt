@@ -1,0 +1,60 @@
+# P1 com dependência pausada: airlineshub
+# Início (UTC): 2026-12-01T22:18:19Z
+# Commit: ffd2982 (IMD04: taxa validada + cache de preço)
+# IMDTravel: imdtravel-imdtravel:parte2 sha256:2cba22748bc9e9a629d41793f6
+# airlineshub: gibeonufrn/imdtravel-airlineshub@sha256:93bdd9e56bb40b107b5c36e84a49f17cb51e146f65c673c2cea9d6da3e3a7d25  FAULT_FLIGHT_P=0 FAULT_FLIGHT_TTL_SEC=0 FAULT_SELL_P=0 FAULT_SELL_TTL_SEC=0 
+# exchange: gibeonufrn/imdtravel-exchange@sha256:c180e6b4272a11f47d4c93a8748bd1d5c52beb8bb91f91065d6f448f5abf23f3  FAULT_CONVERT_P=0 FAULT_CONVERT_TTL_SEC=0 
+# fidelity: gibeonufrn/imdtravel-fidelity@sha256:945d685a4d4d5900d3f6ea7fca8b343ec41bde6a9f8e9f345732806b06fb83e1  FAULT_BONUS_P=0 FAULT_BONUS_TTL_SEC=0 
+# Compras: 3 × POST /buyTicket {IMD100, 2026-12-02, pau1796163499}, cid pau1796163499-i, uma por segundo, em paralelo,
+#          curl -s --max-time 60 -w '%{http_code} %{time_total}'
+
+estoque de IMD100/2026-12-02 antes: 20
+$ docker compose pause airlineshub
+ Container imd-travel-airlineshub-1  Paused
+
+nº  t(s)   status duração   corpo
+1    +0     500    0.842673s   {"error":"dependency-failure","detail":"airlineshub GET /flight: sem resposta em 800 ms; sem preço em cache para IMD100
+2    +2     500    0.809656s   {"error":"dependency-failure","detail":"airlineshub GET /flight: sem resposta em 800 ms; sem preço em cache para IMD100
+3    +3     500    0.810688s   {"error":"dependency-failure","detail":"airlineshub GET /flight: sem resposta em 800 ms; sem preço em cache para IMD100
+
+$ docker compose unpause airlineshub
+ Container imd-travel-airlineshub-1  Unpaused
+aguardando 15 s para as requisições presas no IMDTravel terminarem...
+assentos consumidos no AirlinesHub        0  (estoque 20 → 20)
+vendas registradas no IMDTravel (/sales)  0  (por status: {})
+bônus creditados no Fidelity              0
+
+== Eventos das compras pelos logs (imdtravel + airlineshub)
+22:18:23.056  imdtravel  pau1796163499-1  requisicao.recebida  /buyTicket
+22:18:23.080  imdtravel  pau1796163499-1  chamada.enviada  /flight?flight=IMD100&day=2026-12-02
+22:18:23.883  imdtravel  pau1796163499-1  chamada.falhou  ms=802  /flight?flight=IMD100&day=2026-12-02  HttpTimeoutException: Request timed out
+22:18:23.884  imdtravel  pau1796163499-1  chamada.timeout
+22:18:23.886  imdtravel  pau1796163499-1-preenchimento  chamada.enviada  /flight?flight=IMD100&day=2026-12-02
+22:18:23.889  imdtravel  pau1796163499-1  compra.falhou  airlineshub GET /flight: sem resposta em 800 ms; sem preço em cache para IMD100 2026-12-02
+22:18:23.892  imdtravel  pau1796163499-1  resposta.enviada  ms=835  /buyTicket  status=500
+22:18:24.091  imdtravel  pau1796163499-2  requisicao.recebida  /buyTicket
+22:18:24.093  imdtravel  pau1796163499-2  chamada.enviada  /flight?flight=IMD100&day=2026-12-02
+22:18:24.894  imdtravel  pau1796163499-2  chamada.falhou  ms=801  /flight?flight=IMD100&day=2026-12-02  HttpTimeoutException: Request timed out
+22:18:24.894  imdtravel  pau1796163499-2  chamada.timeout
+22:18:24.895  imdtravel  pau1796163499-2  voo.preenchimento_em_andamento
+22:18:24.895  imdtravel  pau1796163499-2  compra.falhou  airlineshub GET /flight: sem resposta em 800 ms; sem preço em cache para IMD100 2026-12-02
+22:18:24.896  imdtravel  pau1796163499-2  resposta.enviada  ms=805  /buyTicket  status=500
+22:18:25.116  imdtravel  pau1796163499-3  requisicao.recebida  /buyTicket
+22:18:25.117  imdtravel  pau1796163499-3  chamada.enviada  /flight?flight=IMD100&day=2026-12-02
+22:18:25.919  imdtravel  pau1796163499-3  chamada.falhou  ms=801  /flight?flight=IMD100&day=2026-12-02  HttpTimeoutException: Request timed out
+22:18:25.919  imdtravel  pau1796163499-3  chamada.timeout
+22:18:25.920  imdtravel  pau1796163499-3  voo.preenchimento_em_andamento
+22:18:25.920  imdtravel  pau1796163499-3  compra.falhou  airlineshub GET /flight: sem resposta em 800 ms; sem preço em cache para IMD100 2026-12-02
+22:18:25.922  imdtravel  pau1796163499-3  resposta.enviada  ms=806  /buyTicket  status=500
+22:18:26.295  airlineshub  pau1796163499-1  requisicao.recebida  /flight?flight=IMD100&day=2026-12-02
+22:18:26.296  airlineshub  pau1796163499-2  requisicao.recebida  /flight?flight=IMD100&day=2026-12-02
+22:18:26.296  airlineshub  pau1796163499-3  requisicao.recebida  /flight?flight=IMD100&day=2026-12-02
+22:18:26.297  airlineshub  pau1796163499-1  resposta.enviada  ms=2  /flight?flight=IMD100&day=2026-12-02  status=200
+22:18:26.298  airlineshub  pau1796163499-1-preenchimento  requisicao.recebida  /flight?flight=IMD100&day=2026-12-02
+22:18:26.298  airlineshub  pau1796163499-3  resposta.enviada  ms=1  /flight?flight=IMD100&day=2026-12-02  status=200
+22:18:26.300  airlineshub  pau1796163499-1-preenchimento  resposta.enviada  ms=2  /flight?flight=IMD100&day=2026-12-02  status=200
+22:18:26.301  airlineshub  pau1796163499-2  resposta.enviada  ms=5  /flight?flight=IMD100&day=2026-12-02  status=200
+22:18:26.302  imdtravel  pau1796163499-1-preenchimento  chamada.respondida  ms=2415  /flight?flight=IMD100&day=2026-12-02  status=200
+22:18:26.309  imdtravel  pau1796163499-1-preenchimento  voo.preenchido  ms=2423
+
+(IMDTravel reiniciado depois do balanço)

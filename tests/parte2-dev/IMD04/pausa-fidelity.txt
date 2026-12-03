@@ -1,0 +1,74 @@
+# P1 com dependência pausada: fidelity
+# Início (UTC): 2026-12-01T22:19:19Z
+# Commit: ffd2982 (IMD04: taxa validada + cache de preço)
+# IMDTravel: imdtravel-imdtravel:parte2 sha256:2cba22748bc9e9a629d41793f6
+# airlineshub: gibeonufrn/imdtravel-airlineshub@sha256:93bdd9e56bb40b107b5c36e84a49f17cb51e146f65c673c2cea9d6da3e3a7d25  FAULT_FLIGHT_P=0 FAULT_FLIGHT_TTL_SEC=0 FAULT_SELL_P=0 FAULT_SELL_TTL_SEC=0 
+# exchange: gibeonufrn/imdtravel-exchange@sha256:c180e6b4272a11f47d4c93a8748bd1d5c52beb8bb91f91065d6f448f5abf23f3  FAULT_CONVERT_P=0 FAULT_CONVERT_TTL_SEC=0 
+# fidelity: gibeonufrn/imdtravel-fidelity@sha256:945d685a4d4d5900d3f6ea7fca8b343ec41bde6a9f8e9f345732806b06fb83e1  FAULT_BONUS_P=0 FAULT_BONUS_TTL_SEC=0 
+# Compras: 3 × POST /buyTicket {IMD100, 2026-12-04, pau1796163559}, cid pau1796163559-i, uma por segundo, em paralelo,
+#          curl -s --max-time 60 -w '%{http_code} %{time_total}'
+
+estoque de IMD100/2026-12-04 antes: 20
+$ docker compose pause fidelity
+ Container imd-travel-fidelity-1  Paused
+
+nº  t(s)   status duração   corpo
+1    +0     201    1.352526s   {"transactionId":"977ec708-5e56-4584-aa3b-e588ab2f8809","flight":"IMD100","day":"2026-12-04","user":"pau1796163559","val
+2    +1     201    1.390763s   {"transactionId":"16f0f38b-7bc9-4ef5-8210-cf387ee70355","flight":"IMD100","day":"2026-12-04","user":"pau1796163559","val
+3    +2     201    1.242447s   {"transactionId":"b1586fbc-acab-4c20-a90a-eeebf699e228","flight":"IMD100","day":"2026-12-04","user":"pau1796163559","val
+
+$ docker compose unpause fidelity
+ Container imd-travel-fidelity-1  Unpaused
+aguardando 15 s para as requisições presas no IMDTravel terminarem...
+assentos consumidos no AirlinesHub        3  (estoque 20 → 17)
+vendas registradas no IMDTravel (/sales)  3  (por status: {"confirmed":3})
+bônus creditados no Fidelity              3
+
+== Eventos das compras pelos logs (imdtravel + fidelity)
+22:19:22.571  imdtravel  pau1796163559-1  requisicao.recebida  /buyTicket
+22:19:22.595  imdtravel  pau1796163559-1  chamada.enviada  /flight?flight=IMD100&day=2026-12-04
+22:19:22.602  imdtravel  pau1796163559-1  chamada.respondida  ms=6  /flight?flight=IMD100&day=2026-12-04  status=200
+22:19:22.609  imdtravel  pau1796163559-1  chamada.enviada  /convert
+22:19:22.614  imdtravel  pau1796163559-1  chamada.respondida  ms=4  /convert  status=200
+22:19:22.620  imdtravel  pau1796163559-1  chamada.enviada  /sell
+22:19:23.376  imdtravel  pau1796163559-1  chamada.respondida  ms=756  /sell  status=201
+22:19:23.392  imdtravel  pau1796163559-1  chamada.enviada  /bonus
+22:19:23.608  imdtravel  pau1796163559-2  requisicao.recebida  /buyTicket
+22:19:23.610  imdtravel  pau1796163559-2  chamada.enviada  /flight?flight=IMD100&day=2026-12-04
+22:19:23.616  imdtravel  pau1796163559-2  chamada.respondida  ms=5  /flight?flight=IMD100&day=2026-12-04  status=200
+22:19:23.618  imdtravel  pau1796163559-2  chamada.enviada  /convert
+22:19:23.623  imdtravel  pau1796163559-2  chamada.respondida  ms=4  /convert  status=200
+22:19:23.625  imdtravel  pau1796163559-2  chamada.enviada  /sell
+22:19:23.894  imdtravel  pau1796163559-1  chamada.falhou  ms=502  /bonus  HttpTimeoutException: Request timed out
+22:19:23.895  imdtravel  pau1796163559-1  chamada.timeout
+22:19:23.896  imdtravel  pau1796163559-1  bonus.pendente  fidelity POST /bonus: sem resposta em 500 ms
+22:19:23.897  imdtravel  pau1796163559-1  compra.concluida  ms=1303
+22:19:23.918  imdtravel  pau1796163559-1  resposta.enviada  ms=1347  /buyTicket  status=201
+22:19:24.486  imdtravel  pau1796163559-2  chamada.respondida  ms=859  /sell  status=201
+22:19:24.491  imdtravel  pau1796163559-2  chamada.enviada  /bonus
+22:19:24.651  imdtravel  pau1796163559-3  requisicao.recebida  /buyTicket
+22:19:24.653  imdtravel  pau1796163559-3  chamada.enviada  /flight?flight=IMD100&day=2026-12-04
+22:19:24.658  imdtravel  pau1796163559-3  chamada.respondida  ms=4  /flight?flight=IMD100&day=2026-12-04  status=200
+22:19:24.661  imdtravel  pau1796163559-3  chamada.enviada  /convert
+22:19:24.666  imdtravel  pau1796163559-3  chamada.respondida  ms=4  /convert  status=200
+22:19:24.668  imdtravel  pau1796163559-3  chamada.enviada  /sell
+22:19:24.992  imdtravel  pau1796163559-2  chamada.falhou  ms=501  /bonus  HttpTimeoutException: Request timed out
+22:19:24.992  imdtravel  pau1796163559-2  chamada.timeout
+22:19:24.992  imdtravel  pau1796163559-2  bonus.pendente  fidelity POST /bonus: sem resposta em 500 ms
+22:19:24.993  imdtravel  pau1796163559-2  compra.concluida  ms=1382
+22:19:24.994  imdtravel  pau1796163559-2  resposta.enviada  ms=1385  /buyTicket  status=201
+22:19:25.381  imdtravel  pau1796163559-3  chamada.respondida  ms=712  /sell  status=201
+22:19:25.385  imdtravel  pau1796163559-3  chamada.enviada  /bonus
+22:19:25.886  imdtravel  pau1796163559-3  chamada.falhou  ms=501  /bonus  HttpTimeoutException: Request timed out
+22:19:25.887  imdtravel  pau1796163559-3  chamada.timeout
+22:19:25.887  imdtravel  pau1796163559-3  bonus.pendente  fidelity POST /bonus: sem resposta em 500 ms
+22:19:25.887  imdtravel  pau1796163559-3  compra.concluida  ms=1234
+22:19:25.889  imdtravel  pau1796163559-3  resposta.enviada  ms=1237  /buyTicket  status=201
+22:19:26.315  fidelity  pau1796163559-1  requisicao.recebida  /bonus
+22:19:26.315  fidelity  pau1796163559-2  requisicao.recebida  /bonus
+22:19:26.315  fidelity  pau1796163559-3  requisicao.recebida  /bonus
+22:19:26.318  fidelity  pau1796163559-1  resposta.enviada  ms=2  /bonus  status=201
+22:19:26.318  fidelity  pau1796163559-3  resposta.enviada  ms=2  /bonus  status=201
+22:19:26.318  fidelity  pau1796163559-2  resposta.enviada  ms=2  /bonus  status=201
+
+(IMDTravel reiniciado depois do balanço)

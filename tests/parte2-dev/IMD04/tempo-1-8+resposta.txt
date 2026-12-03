@@ -1,0 +1,124 @@
+# Comando: FALHAS_EXTRA="FAULT_CONVERT_P=1 FAULT_CONVERT_TTL_SEC=0" (cópia do cenario.sh que liga as duas falhas) MANTER=1 <pasta temporária>/cenario-combinado.sh tempo 1 8
+# Início (UTC): 2026-12-01T22:15:45Z
+# Commit: ffd2982 (IMD04: taxa validada + cache de preço)
+# IMDTravel: imdtravel-imdtravel:parte2 sha256:2cba22748bc9e9a629d41793f6
+# airlineshub: gibeonufrn/imdtravel-airlineshub@sha256:93bdd9e56bb40b107b5c36e84a49f17cb51e146f65c673c2cea9d6da3e3a7d25
+# exchange: gibeonufrn/imdtravel-exchange@sha256:c180e6b4272a11f47d4c93a8748bd1d5c52beb8bb91f91065d6f448f5abf23f3
+# fidelity: gibeonufrn/imdtravel-fidelity@sha256:945d685a4d4d5900d3f6ea7fca8b343ec41bde6a9f8e9f345732806b06fb83e1
+#
+# FAULT_* em vigor nos containers durante o cenário (printenv):
+#   airlineshub: FAULT_FLIGHT_P=1 FAULT_FLIGHT_TTL_SEC=8 FAULT_SELL_P=0 FAULT_SELL_TTL_SEC=0 
+#   exchange: FAULT_CONVERT_P=1 FAULT_CONVERT_TTL_SEC=0 
+#   fidelity: FAULT_BONUS_P=0 FAULT_BONUS_TTL_SEC=0 
+
+
+== Cenário: tempo
+   falha no endpoint de FLIGHT, serviço airlineshub: FAULT_FLIGHT_P=1 FAULT_FLIGHT_TTL_SEC=8
+   5 compras de IMD200 em 2026-12-05 para o usuário cen1796163346, uma a cada 1 s
+
+== Preparando: recriando AirlinesHub, Exchange e Fidelity (falha ligada em airlineshub)
+   pronto: estoque reiniciado, falha ligada em airlineshub, IMDTravel reiniciado
+
+== Compras
+   nº   t(s)   status duração   resultado
+   1    +0     201    1.615281s valueBRL=2584.46  rate=5.5047
+   2    +1     201    1.452681s valueBRL=2584.46  rate=5.5047
+   3    +2     201    1.619594s valueBRL=2584.46  rate=5.5047
+   4    +3     201    1.600555s valueBRL=2584.46  rate=5.5047
+   5    +4     201    1.333617s valueBRL=2584.46  rate=5.5047
+
+== Balanço
+   lendo o estoque pelo GET /flight (que também sofre o atraso)...
+   compras respondidas com 201                  5 de 5
+   compras respondidas com 500                  0
+   assentos consumidos no AirlinesHub           5  (estoque 20 → 15)
+   vendas registradas no IMDTravel (/sales)     5
+   bônus creditados no Fidelity                 5
+
+   ✓ estoque, vendas e bônus batem
+
+== Caminho da compra cen1796163346-1 pelos logs (X-Correlation-Id)
+   22:16:07.510  imdtravel  requisicao.recebida  /buyTicket
+   22:16:07.527  imdtravel  chamada.enviada  /flight?flight=IMD200&day=2026-12-05
+   22:16:07.531  airlineshub  falha.disparada  tipo=tempo
+   22:16:07.531  airlineshub  requisicao.recebida  /flight?flight=IMD200&day=2026-12-05
+   22:16:07.532  airlineshub  falha.aplicada  ms=7999  tipo=tempo
+   22:16:08.331  imdtravel  chamada.falhou  ms=803  /flight?flight=IMD200&day=2026-12-05
+   22:16:08.333  imdtravel  chamada.timeout
+   22:16:08.337  imdtravel  voo.cache_usado
+   22:16:08.338  imdtravel  chamada.enviada  /convert
+   22:16:08.341  exchange  falha.disparada  tipo=resposta
+   22:16:08.341  exchange  requisicao.recebida  /convert
+   22:16:08.343  exchange  falha.aplicada  ms=0  tipo=resposta
+   22:16:08.343  exchange  falha.corrupcao  variante=nao_numerico rateEnviado="5,50"
+   22:16:08.344  exchange  resposta.enviada  ms=2  /convert  status=200
+   22:16:08.345  imdtravel  chamada.respondida  ms=6  /convert  status=200
+   22:16:08.346  imdtravel  taxa.rejeitada
+   22:16:08.347  imdtravel  chamada.enviada  /convert
+   22:16:08.349  exchange  falha.disparada  tipo=resposta
+   22:16:08.349  exchange  requisicao.recebida  /convert
+   22:16:08.351  exchange  falha.aplicada  ms=0  tipo=resposta
+   22:16:08.351  exchange  falha.corrupcao  variante=negativo rateEnviado=-5.4962
+   22:16:08.351  exchange  resposta.enviada  ms=2  /convert  status=200
+   22:16:08.353  imdtravel  chamada.respondida  ms=5  /convert  status=200
+   22:16:08.354  imdtravel  taxa.cache_usada
+   22:16:08.354  imdtravel  taxa.rejeitada
+   22:16:08.360  imdtravel  chamada.enviada  /sell
+   22:16:08.365  airlineshub  requisicao.recebida  /sell
+   22:16:09.002  airlineshub  resposta.enviada  ms=637  /sell  status=201
+   22:16:09.004  imdtravel  chamada.respondida  ms=643  /sell  status=201
+   22:16:09.033  imdtravel  chamada.enviada  /bonus
+   22:16:09.039  fidelity  requisicao.recebida  /bonus
+   22:16:09.107  fidelity  resposta.enviada  ms=70  /bonus  status=201
+   22:16:09.108  imdtravel  chamada.respondida  ms=74  /bonus  status=201
+   22:16:09.110  imdtravel  compra.concluida  ms=1584
+   22:16:09.120  imdtravel  resposta.enviada  ms=1610  /buyTicket  status=201
+   22:16:15.551  airlineshub  resposta.enviada  ms=8020  /flight?flight=IMD200&day=2026-12-05  status=200
+
+== Eventos da falha em airlineshub (todas as compras)
+   22:16:07.531  cen1796163346-1  falha.disparada  fimJanela=22:16:15.531
+   22:16:07.532  cen1796163346-1  falha.aplicada  ms=7999  disparou=true  fimJanela=22:16:15.531
+   22:16:07.846  taxa-refresh  falha.disparada  fimJanela=22:16:07.846
+   22:16:07.850  taxa-refresh  falha.corrupcao  variante=zero
+   22:16:07.851  taxa-refresh  falha.aplicada  ms=0  disparou=true  fimJanela=22:16:07.846
+   22:16:08.341  cen1796163346-1  falha.disparada  fimJanela=22:16:08.341
+   22:16:08.341  cen1796163346-1-preenchimento  falha.aplicada  ms=7190  disparou=false  fimJanela=22:16:15.531
+   22:16:08.343  cen1796163346-1  falha.aplicada  ms=0  disparou=true  fimJanela=22:16:08.341
+   22:16:08.343  cen1796163346-1  falha.corrupcao  variante=nao_numerico
+   22:16:08.349  cen1796163346-1  falha.disparada  fimJanela=22:16:08.349
+   22:16:08.351  cen1796163346-1  falha.aplicada  ms=0  disparou=true  fimJanela=22:16:08.349
+   22:16:08.351  cen1796163346-1  falha.corrupcao  variante=negativo
+   22:16:08.573  cen1796163346-2  falha.aplicada  ms=6958  disparou=false  fimJanela=22:16:15.531
+   22:16:09.380  cen1796163346-2  falha.disparada  fimJanela=22:16:09.380
+   22:16:09.383  cen1796163346-2  falha.aplicada  ms=0  disparou=true  fimJanela=22:16:09.380
+   22:16:09.383  cen1796163346-2  falha.corrupcao  variante=absurdo
+   22:16:09.391  cen1796163346-2  falha.disparada  fimJanela=22:16:09.391
+   22:16:09.393  cen1796163346-2  falha.aplicada  ms=0  disparou=true  fimJanela=22:16:09.391
+   22:16:09.393  cen1796163346-2  falha.corrupcao  variante=zero
+   22:16:09.642  cen1796163346-3  falha.aplicada  ms=5889  disparou=false  fimJanela=22:16:15.531
+   22:16:10.448  cen1796163346-3  falha.disparada  fimJanela=22:16:10.448
+   22:16:10.452  cen1796163346-3  falha.aplicada  ms=0  disparou=true  fimJanela=22:16:10.448
+   22:16:10.452  cen1796163346-3  falha.corrupcao  variante=negativo
+   22:16:10.461  cen1796163346-3  falha.disparada  fimJanela=22:16:10.461
+   22:16:10.463  cen1796163346-3  falha.aplicada  ms=0  disparou=true  fimJanela=22:16:10.461
+   22:16:10.463  cen1796163346-3  falha.corrupcao  variante=negativo
+   22:16:10.685  cen1796163346-4  falha.aplicada  ms=4846  disparou=false  fimJanela=22:16:15.531
+   22:16:11.486  cen1796163346-4  falha.disparada  fimJanela=22:16:11.486
+   22:16:11.487  cen1796163346-4  falha.aplicada  ms=0  disparou=true  fimJanela=22:16:11.486
+   22:16:11.487  cen1796163346-4  falha.corrupcao  variante=zero
+   22:16:11.493  cen1796163346-4  falha.disparada  fimJanela=22:16:11.493
+   22:16:11.494  cen1796163346-4  falha.corrupcao  variante=zero
+   22:16:11.495  cen1796163346-4  falha.aplicada  ms=0  disparou=true  fimJanela=22:16:11.493
+   22:16:11.714  cen1796163346-5  falha.aplicada  ms=3817  disparou=false  fimJanela=22:16:15.531
+   22:16:12.515  cen1796163346-5  falha.disparada  fimJanela=22:16:12.515
+   22:16:12.517  cen1796163346-5  falha.aplicada  ms=0  disparou=true  fimJanela=22:16:12.515
+   22:16:12.517  cen1796163346-5  falha.corrupcao  variante=nao_numerico
+   22:16:12.522  cen1796163346-5  falha.disparada  fimJanela=22:16:12.522
+   22:16:12.524  cen1796163346-5  falha.aplicada  ms=0  disparou=true  fimJanela=22:16:12.522
+   22:16:12.524  cen1796163346-5  falha.corrupcao  variante=absurdo
+   22:16:12.859  taxa-refresh  falha.disparada  fimJanela=22:16:12.859
+   22:16:12.860  taxa-refresh  falha.corrupcao  variante=nao_numerico
+   22:16:12.861  taxa-refresh  falha.aplicada  ms=0  disparou=true  fimJanela=22:16:12.859
+   22:16:13.766  cen1796163346-leitura  falha.aplicada  ms=1765  disparou=false  fimJanela=22:16:15.531
+
+(runner) falha desligada: airlineshub recriado com os valores padrão e IMDTravel reiniciado

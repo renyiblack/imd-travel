@@ -1,0 +1,38 @@
+# ./cenario.sh normal no worktree da BASELINE (COMPOSE_PROJECT_NAME=imdbaseline; cenario.sh copiado de e23adc3 só para esta execução)
+
+== Cenário: normal
+   5 compras de IMD200 em 2026-12-05 para o usuário cen1796181498, uma a cada 1 s
+
+== Preparando: recriando AirlinesHub, Exchange e Fidelity
+   pronto: estoque reiniciado, IMDTravel reiniciado
+
+== Compras
+   nº   t(s)   status duração   resultado
+   1    +0     201    1.130386s valueBRL=2579.15  rate=5.4934
+   2    +1     201    0.499964s valueBRL=2579.15  rate=5.4934
+   3    +2     201    0.680456s valueBRL=2579.15  rate=5.4934
+   4    +3     201    0.826912s valueBRL=2579.15  rate=5.4934
+   5    +4     201    0.867418s valueBRL=2579.15  rate=5.4934
+
+== Balanço
+   compras respondidas com 201                  5 de 5
+   compras respondidas com 500                  0
+   assentos consumidos no AirlinesHub           5  (estoque 20 → 15)
+   vendas registradas no IMDTravel (/sales)     5
+   bônus creditados no Fidelity                 5
+
+   ✓ estoque, vendas e bônus batem
+
+== Caminho da compra cen1796181498-1 pelos logs (X-Correlation-Id)
+   03:18:39.427  imdtravel  requisicao.recebida  /buyTicket
+   03:18:39.503  imdtravel  chamada.enviada  /flight?flight=IMD200&day=2026-12-05
+   03:18:39.582  imdtravel  chamada.respondida  ms=78  /flight?flight=IMD200&day=2026-12-05  status=200
+   03:18:39.598  imdtravel  chamada.enviada  /convert
+   03:18:39.646  imdtravel  chamada.respondida  ms=47  /convert  status=200
+   03:18:39.654  imdtravel  chamada.enviada  /sell
+   03:18:40.435  imdtravel  chamada.respondida  ms=781  /sell  status=201
+   03:18:40.440  imdtravel  chamada.enviada  /bonus
+   03:18:40.527  imdtravel  chamada.respondida  ms=85  /bonus  status=201
+   03:18:40.546  imdtravel  compra.concluida  ms=1056
+   03:18:40.551  imdtravel  resposta.enviada  ms=1126  /buyTicket  status=201
+

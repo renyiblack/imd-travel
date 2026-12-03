@@ -1,0 +1,57 @@
+# Comando: ./cenario.sh normal  (com MANTER=1)
+# Commit: 72d0c33  Início (UTC): 2026-12-02T00:02:15.505Z
+# IMDTravel: imdtravel-imdtravel:parte2 sha256:d04dbd039c151b72c81e7bc231
+# IMDTravel env: CB_ENABLED=true 
+# airlineshub: FAULT_FLIGHT_P=0 FAULT_SELL_P=0 
+# exchange: FAULT_CONVERT_P=0 
+# fidelity: FAULT_BONUS_P=0 
+# FAULT_* durante o cenário:
+#   airlineshub: FAULT_FLIGHT_P=0 FAULT_FLIGHT_TTL_SEC=0 FAULT_SELL_P=0 FAULT_SELL_TTL_SEC=0 
+#   exchange: FAULT_CONVERT_P=0 FAULT_CONVERT_TTL_SEC=0 
+#   fidelity: FAULT_BONUS_P=0 FAULT_BONUS_TTL_SEC=0 
+
+
+== Cenário: normal
+   5 compras de IMD200 em 2026-12-05 para o usuário cen1796169737, uma a cada 1 s
+
+== Preparando: recriando AirlinesHub, Exchange e Fidelity
+   pronto: estoque reiniciado, IMDTravel reiniciado
+
+== Compras
+   nº   t(s)   status duração   resultado
+   1    +0     201    0.635983s valueBRL=2575.25  rate=5.4851
+   2    +1     201    0.569478s valueBRL=2575.25  rate=5.4851
+   3    +2     201    0.576524s valueBRL=2575.25  rate=5.4851
+   4    +3     201    0.572469s valueBRL=2575.25  rate=5.4851
+   5    +4     201    0.767152s valueBRL=2575.25  rate=5.4851
+
+== Balanço
+   compras respondidas com 201                  5 de 5
+   compras respondidas com 500                  0
+   assentos consumidos no AirlinesHub           5  (estoque 20 → 15)
+   vendas registradas no IMDTravel (/sales)     5
+   bônus creditados no Fidelity                 5
+
+   ✓ estoque, vendas e bônus batem
+
+== Caminho da compra cen1796169737-1 pelos logs (X-Correlation-Id)
+   00:02:39.478  imdtravel  requisicao.recebida  /buyTicket
+   00:02:39.492  imdtravel  chamada.enviada  /flight?flight=IMD200&day=2026-12-05
+   00:02:39.497  airlineshub  requisicao.recebida  /flight?flight=IMD200&day=2026-12-05
+   00:02:39.536  airlineshub  resposta.enviada  ms=40  /flight?flight=IMD200&day=2026-12-05  status=200
+   00:02:39.537  imdtravel  chamada.respondida  ms=44  /flight?flight=IMD200&day=2026-12-05  status=200
+   00:02:39.543  imdtravel  chamada.enviada  /convert
+   00:02:39.545  exchange  requisicao.recebida  /convert
+   00:02:39.547  exchange  resposta.enviada  ms=2  /convert  status=200
+   00:02:39.548  imdtravel  chamada.respondida  ms=5  /convert  status=200
+   00:02:39.553  imdtravel  chamada.enviada  /sell
+   00:02:39.557  airlineshub  requisicao.recebida  /sell
+   00:02:39.999  airlineshub  resposta.enviada  ms=442  /sell  status=201
+   00:02:40.001  imdtravel  chamada.respondida  ms=448  /sell  status=201
+   00:02:40.032  imdtravel  chamada.enviada  /bonus
+   00:02:40.040  fidelity  requisicao.recebida  /bonus
+   00:02:40.098  fidelity  resposta.enviada  ms=60  /bonus  status=201
+   00:02:40.099  imdtravel  chamada.respondida  ms=66  /bonus  status=201
+   00:02:40.101  imdtravel  compra.concluida  ms=610
+   00:02:40.110  imdtravel  resposta.enviada  ms=631  /buyTicket  status=201
+

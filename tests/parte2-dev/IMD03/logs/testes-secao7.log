@@ -1,0 +1,13 @@
+{"ts":"2026-12-01T21:37:43.892Z","cid":"7ed1a20c-d423-4744-acd6-dea7006ac371","event":"requisicao.recebida","ms":null,"method":"POST","path":"/buyTicket"}
+{"ts":"2026-12-01T21:37:43.893Z","cid":"7ed1a20c-d423-4744-acd6-dea7006ac371","event":"chamada.enviada","ms":null,"dep":"airlineshub","method":"GET","path":"/flight?flight=IMD100&day=2026-12-01","timeoutMs":800}
+{"ts":"2026-12-01T21:37:43.898Z","cid":"7ed1a20c-d423-4744-acd6-dea7006ac371","event":"chamada.respondida","ms":4,"dep":"airlineshub","method":"GET","path":"/flight?flight=IMD100&day=2026-12-01","status":200}
+{"ts":"2026-12-01T21:37:43.899Z","cid":"7ed1a20c-d423-4744-acd6-dea7006ac371","event":"chamada.enviada","ms":null,"dep":"exchange","method":"GET","path":"/convert","timeoutMs":500}
+{"ts":"2026-12-01T21:37:43.904Z","cid":"7ed1a20c-d423-4744-acd6-dea7006ac371","event":"chamada.respondida","ms":4,"dep":"exchange","method":"GET","path":"/convert","status":200}
+{"ts":"2026-12-01T21:37:43.905Z","cid":"7ed1a20c-d423-4744-acd6-dea7006ac371","event":"chamada.enviada","ms":null,"dep":"airlineshub","method":"POST","path":"/sell","timeoutMs":2500}
+{"ts":"2026-12-01T21:37:44.490Z","cid":"7ed1a20c-d423-4744-acd6-dea7006ac371","event":"chamada.respondida","ms":584,"dep":"airlineshub","method":"POST","path":"/sell","status":201}
+{"ts":"2026-12-01T21:37:44.494Z","cid":"7ed1a20c-d423-4744-acd6-dea7006ac371","event":"chamada.enviada","ms":null,"dep":"fidelity","method":"POST","path":"/bonus","timeoutMs":500}
+{"ts":"2026-12-01T21:37:44.796Z","cid":"7ed1a20c-d423-4744-acd6-dea7006ac371","event":"chamada.falhou","ms":302,"dep":"fidelity","method":"POST","path":"/bonus","erro":"HttpConnectTimeoutException: HTTP connect timed out"}
+{"ts":"2026-12-01T21:37:44.797Z","cid":"7ed1a20c-d423-4744-acd6-dea7006ac371","event":"chamada.timeout","ms":null,"dep":"fidelity","op":"POST /bonus","fase":"conexao","timeoutMs":300,"proprioMs":500,"limitadoPeloPrazo":false,"restanteMs":3594}
+{"ts":"2026-12-01T21:37:44.798Z","cid":"7ed1a20c-d423-4744-acd6-dea7006ac371","event":"bonus.pendente","ms":null,"transactionId":"7e9d20e2-3419-45f8-a900-d06efd88b3a2","user":"r1796161047-o4","bonus":350,"erro":"fidelity POST /bonus: sem conexão em 300 ms"}
+{"ts":"2026-12-01T21:37:44.798Z","cid":"7ed1a20c-d423-4744-acd6-dea7006ac371","event":"compra.concluida","ms":905,"transactionId":"7e9d20e2-3419-45f8-a900-d06efd88b3a2","flight":"IMD100","day":"2026-12-01","valueBRL":1931.75,"degradations":["bonus-pending"]}
+{"ts":"2026-12-01T21:37:44.801Z","cid":"7ed1a20c-d423-4744-acd6-dea7006ac371","event":"resposta.enviada","ms":909,"method":"POST","path":"/buyTicket","status":201}
