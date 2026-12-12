@@ -1,0 +1,73 @@
+# M14 GET /status (estado dos mecanismos)
+# Execução: FAULT-TOLERANT 612c98f · usuário p31797100976
+# Consultas: 94 (uma a cada STATUS_A_CADA_S); respostas por código HTTP:
+#        94 200
+
+# A consulta com mais disjuntores abertos (no empate, mais bônus pendentes):
+{
+  "ts": "2026-12-12T18:44:06.208Z",
+  "http": "200",
+  "corpo": {
+    "uptimeS": 72,
+    "disjuntores": {
+      "airlineshub-flight": {
+        "estado": "aberto",
+        "testeEmMs": 1661
+      },
+      "airlineshub-sell": {
+        "estado": "aberto",
+        "testeEmMs": 7861
+      },
+      "exchange": {
+        "estado": "aberto",
+        "testeEmMs": 4395
+      },
+      "fidelity": {
+        "estado": "aberto",
+        "testeEmMs": 17381
+      }
+    },
+    "bonus": {
+      "pendentes": 21
+    },
+    "taxa": {
+      "rate": 5.5328,
+      "asOf": "2026-12-12T18:43:45.531427748Z",
+      "idadeSec": 16,
+      "utilizavel": true,
+      "idadeMaxSec": 60
+    },
+    "voos": {
+      "paresEmCache": 21,
+      "idadeMaxSec": 3600
+    }
+  }
+}
+
+# Bônus pendentes ao longo do tempo (ts, pendentes, disjuntores abertos):
+#   18:43:01  0  
+#   18:43:03  0  exchange
+#   18:43:12  0  airlineshub-sell,exchange
+#   18:43:20  0  airlineshub-flight,airlineshub-sell,exchange
+#   18:43:23  1  airlineshub-flight,fidelity
+#   18:43:25  1  airlineshub-flight,exchange,fidelity
+#   18:43:27  1  airlineshub-flight,airlineshub-sell,exchange,fidelity
+#   18:43:31  1  airlineshub-sell,exchange,fidelity
+#   18:43:38  2  exchange,fidelity
+#   18:43:40  7  exchange,fidelity
+#   18:43:42  11  exchange,fidelity
+#   18:43:44  16  exchange,fidelity
+#   18:43:46  19  fidelity
+#   18:43:48  20  fidelity
+#   18:43:51  20  airlineshub-sell,exchange,fidelity
+#   18:43:53  20  airlineshub-sell,exchange
+#   18:43:55  20  airlineshub-sell,exchange,fidelity
+#   18:43:59  20  airlineshub-flight,airlineshub-sell,exchange,fidelity
+#   18:44:01  21  airlineshub-flight,exchange,fidelity
+#   18:44:06  21  airlineshub-flight,airlineshub-sell,exchange,fidelity
+#   18:44:08  21  airlineshub-sell,exchange,fidelity
+#   18:44:12  21  airlineshub-flight,airlineshub-sell,fidelity
+#   18:44:14  22  airlineshub-flight,fidelity
+#   18:44:16  24  airlineshub-flight,fidelity
+#   18:44:19  24  airlineshub-flight,airlineshub-sell,fidelity
+#   18:44:25  0  airlineshub-flight,airlineshub-sell

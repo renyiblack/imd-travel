@@ -1,0 +1,62 @@
+
+== Parte 3 — execução da FAULT-TOLERANT com as quatro falhas ligadas
+   tag FAULT-TOLERANT → commit 612c98f35201aea4b8fadcaa5aba42fc0008e950
+   saída em /c/Users/Arthu/imd-travel/evidencias/saidas/2026-12-12/fault-tolerant-1
+   falhas: flight p=0.05 ttl=6 · sell p=0.05 ttl=4 · convert p=0.25 ttl=0 · bonus p=0.05 ttl=5
+   carga: 150 compras, uma a cada 500 ms; assentamento 120 s; curl --max-time 60
+
+== Estado limpo (down -v) e subida (up --build --wait)
+   pronto em 19 s
+
+== Ambiente
+   imagem airlineshub: gibeonufrn/imdtravel-airlineshub:parte2 sha256:93bdd9e56bb40b107b5c36e84a49f17cb51e146f65c673c2cea9d6da3e3a7d25
+   imagem exchange: gibeonufrn/imdtravel-exchange:parte2 sha256:c180e6b4272a11f47d4c93a8748bd1d5c52beb8bb91f91065d6f448f5abf23f3
+   imagem fidelity: gibeonufrn/imdtravel-fidelity:parte2 sha256:945d685a4d4d5900d3f6ea7fca8b343ec41bde6a9f8e9f345732806b06fb83e1
+   imagem imdtravel: imdtravel-imdtravel:parte2 sha256:7e9b22645d0eda948e0dfed135d5affa388fffe98916c6a5d2a7c09b644ab332
+   env airlineshub: FAULT_FLIGHT_P=0.05 FAULT_FLIGHT_TTL_SEC=6 FAULT_SELL_P=0.05 FAULT_SELL_TTL_SEC=4 
+   env exchange: FAULT_CONVERT_P=0.25 FAULT_CONVERT_TTL_SEC=0 
+   env fidelity: FAULT_BONUS_P=0.05 FAULT_BONUS_TTL_SEC=5 
+   catálogo: 21 pares (IMD100 IMD200 IMD300 × 7 dias desde 2026-12-01), 20 assentos cada
+   máquina: Docker Desktop (containerized) · kernel 6.18.58.1-microsoft-standard-WSL2 · 8 CPUs · 12429455360 bytes · Docker 28.5.1 · host MINGW64_NT-10.0-26300 3.3.6-bec3d608-341.x86_64 x86_64
+
+== Carga: 150 compras para o usuário p31797099980 (cid p31797099980-<n>)
+   25 disparadas (+12 s)
+   50 disparadas (+24 s)
+   75 disparadas (+37 s)
+   100 disparadas (+49 s)
+   125 disparadas (+62 s)
+   150 disparadas (+74 s)
+   todas disparadas em 74 s; esperando as respostas...
+   última resposta em +76 s
+   status 21 200
+   status 64 201
+   status 65 500
+
+== Assentamento: 120 s com as falhas ligadas
+   faltam 119 s · bônus pendentes: 19
+   faltam 89 s · bônus pendentes: 4
+   faltam 59 s · bônus pendentes: 0
+   faltam 29 s · bônus pendentes: 0
+
+== Coleta
+   /sales: 85 vendas do usuário
+   /points: 64 entradas
+   estoque: 21 pares lidos
+   logs: 2770 linhas JSON
+
+== Encerrando (down -v)
+
+== Métricas (/c/Users/Arthu/imd-travel/evidencias/saidas/2026-12-12/fault-tolerant-1/metricas.json)
+   versão                          FAULT-TOLERANT (612c98f)
+   compras tentadas / 201          150 / 64
+   respostas por código            200=21  201=64  500=65
+   concorrência máxima             6
+   tempo médio / p95 / máx (s)     0.644 / 2.519 / 2.531
+   acima do prazo (5 s)            0
+   vendas registradas              85 {"confirmed":64,"unconfirmed":21}
+   inválidas em /sales             0 (devolvidas ao cliente: 0)
+   assentos consumidos (estoque)   85 (log: 85 = 64 confirmados + 21 omitidos)
+   assentos sem venda registrada   0
+   bônus devidos × creditados      64 × 64 (duplicados 0, pendentes no fim 0)
+   janelas de falha abertas        airlineshub /flight=3  airlineshub /sell=4  exchange /convert=17  fidelity /bonus=3
+   propriedades                    P1_acimaDoPrazo=0  P2_comprasComValorInvalido=0  P3_cidsComMaisDeUmSell=0  P4_erroComAssentoVendido=0  P4_201SemVendaConfirmada=0  P5_bonusFaltando=0  P5_bonusDuplicados=0  P6_cacheAcimaDaIdade=0

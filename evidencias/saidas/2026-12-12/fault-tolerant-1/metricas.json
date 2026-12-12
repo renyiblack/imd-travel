@@ -1,0 +1,167 @@
+{
+  "versao": "FAULT-TOLERANT",
+  "commit": "612c98f35201aea4b8fadcaa5aba42fc0008e950",
+  "usuario": "p31797099980",
+  "inicioCarga": "2026-12-12T18:26:26.158Z",
+  "falhas": {
+    "FAULT_FLIGHT_P": 0.05,
+    "FAULT_FLIGHT_TTL_SEC": 6,
+    "FAULT_SELL_P": 0.05,
+    "FAULT_SELL_TTL_SEC": 4,
+    "FAULT_CONVERT_P": 0.25,
+    "FAULT_CONVERT_TTL_SEC": 0,
+    "FAULT_BONUS_P": 0.05,
+    "FAULT_BONUS_TTL_SEC": 5
+  },
+  "compras": {
+    "tentadas": 150,
+    "concluidas201": 64,
+    "concluidas201ComValorValido": 64,
+    "porCodigo": {
+      "200": 21,
+      "201": 64,
+      "500": 65
+    },
+    "semResposta": 0,
+    "concorrenciaMax": 6,
+    "erros": {
+      "dependency-failure": 65
+    },
+    "degradacoes": {
+      "bonus-pending": 2,
+      "flight-cached+bonus-pending": 11,
+      "flight-cached+rate-cached+bonus-pending": 4,
+      "flight-cached+rate-cached+sale-unconfirmed": 12,
+      "nenhuma": 12,
+      "rate-cached": 15,
+      "rate-cached+bonus-pending": 20,
+      "rate-cached+sale-unconfirmed": 9
+    }
+  },
+  "tempoS": {
+    "media": 0.644,
+    "p95": 2.519,
+    "max": 2.531,
+    "media201": 0.694,
+    "p95_201": 1.01,
+    "acimaDoPrazo": 0
+  },
+  "vendas": {
+    "registradas": 85,
+    "porStatus": {
+      "confirmed": 64,
+      "unconfirmed": 21
+    },
+    "invalidasEmSales": 0,
+    "exemplosInvalidas": [],
+    "invalidasDevolvidas": 0
+  },
+  "assentos": {
+    "consumidosEstoque": 85,
+    "paresLidos": 21,
+    "vendidosPeloLog": 85,
+    "confirmados201": 64,
+    "omitidos": 21,
+    "semVendaRegistrada": 0,
+    "semVendaPorEstoque": 0,
+    "sellMaxPorCid": 1
+  },
+  "bonus": {
+    "devidos": 64,
+    "creditados": 64,
+    "entradas": 64,
+    "duplicados": 0,
+    "devidosSemCredito": 0,
+    "creditadosSemConfirmacao": 0,
+    "pendentesNoFim": 0
+  },
+  "propriedades": {
+    "P1_acimaDoPrazo": 0,
+    "P2_comprasComValorInvalido": 0,
+    "P3_cidsComMaisDeUmSell": 0,
+    "P4_erroComAssentoVendido": 0,
+    "P4_201SemVendaConfirmada": 0,
+    "P5_bonusFaltando": 0,
+    "P5_bonusDuplicados": 0,
+    "P6_cacheAcimaDaIdade": 0
+  },
+  "falhasInjetadas": {
+    "janelasAbertas": {
+      "airlineshub /flight": 3,
+      "airlineshub /sell": 4,
+      "exchange /convert": 17,
+      "fidelity /bonus": 3
+    },
+    "corrupcoesDaTaxa": {
+      "absurdo": 8,
+      "nao_numerico": 4,
+      "negativo": 1,
+      "zero": 4
+    },
+    "crashesDoFidelity": 3,
+    "requisicoesAfetadas": {
+      "airlineshub /flight": 12,
+      "airlineshub /sell": 21,
+      "exchange /convert": 17,
+      "fidelity /bonus": 3
+    }
+  },
+  "chamadasRecebidas": {
+    "total": {
+      "airlineshub /flight": 99,
+      "airlineshub /sell": 85,
+      "exchange /convert": 68,
+      "fidelity /bonus": 67,
+      "fidelity /points": 4
+    },
+    "dasCompras": {
+      "airlineshub /flight": 99,
+      "airlineshub /sell": 85,
+      "exchange /convert": 41,
+      "fidelity /bonus": 67,
+      "fidelity /points": 4
+    },
+    "segundoPlano": {
+      "exchange /convert": 27
+    }
+  },
+  "mecanismos": {
+    "eventos": {
+      "bonus.aguardando_assentamento": 4,
+      "bonus.consulta_falhou": 2,
+      "bonus.entregue": 37,
+      "bonus.pendente": 37,
+      "bonus.pendente_registrado": 37,
+      "bonus.reenvio_falhou": 2,
+      "chamada.timeout": 22,
+      "disjuntor.aberto": 18,
+      "disjuntor.chamada_recusada": 250,
+      "disjuntor.fechado": 14,
+      "disjuntor.meio_aberto": 16,
+      "taxa.cache_usada": 106,
+      "taxa.rejeitada": 17,
+      "venda.nao_confirmada": 21,
+      "voo.cache_usado": 50,
+      "voo.preenchido": 3
+    },
+    "bonusEntreguePorOrigem": {
+      "reenviado": 37
+    },
+    "novaTentativa": {
+      "comprasComTaxaRejeitadaNa1a": 10,
+      "fizeram2aTentativa": 4,
+      "salvasPela2a": 4
+    },
+    "statusConsultas": 94,
+    "statusHttp": {
+      "200": 94
+    },
+    "statusMaxPendentes": 34,
+    "statusDisjuntoresAbertos": {
+      "airlineshub-flight": 72,
+      "airlineshub-sell": 73,
+      "exchange": 42,
+      "fidelity": 42
+    }
+  }
+}

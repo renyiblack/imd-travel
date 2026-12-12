@@ -1,0 +1,26 @@
+# M13 Disjuntor por dependência, Resilience4j (Quarantine; Leaky Bucket Counter)
+# Execução: FAULT-TOLERANT 612c98f · usuário p31797100483
+# Eventos disjuntor.* em toda a execução, por disjuntor e tipo:
+#         4 airlineshub-flight disjuntor.aberto
+#        80 airlineshub-flight disjuntor.chamada_recusada
+#         4 airlineshub-flight disjuntor.fechado
+#         4 airlineshub-flight disjuntor.meio_aberto
+#         3 airlineshub-sell disjuntor.aberto
+#        42 airlineshub-sell disjuntor.chamada_recusada
+#         2 airlineshub-sell disjuntor.fechado
+#         2 airlineshub-sell disjuntor.meio_aberto
+#        10 exchange disjuntor.aberto
+#       105 exchange disjuntor.chamada_recusada
+#         6 exchange disjuntor.fechado
+#         9 exchange disjuntor.meio_aberto
+#         1 fidelity disjuntor.aberto
+#        36 fidelity disjuntor.chamada_recusada
+#         1 fidelity disjuntor.fechado
+#         1 fidelity disjuntor.meio_aberto
+
+# Ciclo do disjuntor "airlineshub-sell" (até o primeiro fechamento; só as 2 primeiras recusas de cada abertura):
+{"ts":"2026-12-12T18:35:14.233Z","svc":"imdtravel","cid":"p31797100483-46","event":"disjuntor.aberto","ms":null,"disjuntor":"airlineshub-sell","motivo":"fechado → aberto","taxaFalhaPct":50.0,"falhas":2,"chamadas":4,"abertoMs":10000}
+{"ts":"2026-12-12T18:35:14.241Z","svc":"imdtravel","cid":"p31797100483-51","event":"disjuntor.chamada_recusada","ms":null,"disjuntor":"airlineshub-sell","estado":"aberto","dep":"airlineshub","op":"POST /sell","esperaMs":9992}
+{"ts":"2026-12-12T18:35:14.736Z","svc":"imdtravel","cid":"p31797100483-52","event":"disjuntor.chamada_recusada","ms":null,"disjuntor":"airlineshub-sell","estado":"aberto","dep":"airlineshub","op":"POST /sell","esperaMs":9497}
+{"ts":"2026-12-12T18:35:24.718Z","svc":"imdtravel","cid":"p31797100483-72","event":"disjuntor.meio_aberto","ms":null,"disjuntor":"airlineshub-sell","motivo":"aberto → meio-aberto","taxaFalhaPct":-1.0,"falhas":0,"chamadas":0,"abertoMs":10000}
+{"ts":"2026-12-12T18:35:25.467Z","svc":"imdtravel","cid":"p31797100483-72","event":"disjuntor.fechado","ms":null,"disjuntor":"airlineshub-sell","motivo":"meio-aberto → fechado","taxaFalhaPct":-1.0,"falhas":0,"chamadas":0,"abertoMs":10000}

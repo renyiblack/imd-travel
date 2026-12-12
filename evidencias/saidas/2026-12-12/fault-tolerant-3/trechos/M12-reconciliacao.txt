@@ -1,0 +1,66 @@
+# M12 Reconciliação pelo cid no /points (Routine Audits)
+# Execução: FAULT-TOLERANT 612c98f · usuário p31797100976 · carga desde 2026-12-12T18:43:01.456Z
+# Evento característico: (.event == "bonus.entregue" and .origem == "reconciliado") or .event == "bonus.aguardando_assentamento"
+# Ocorrências na execução: 3
+
+# Todos os eventos do cid p31797100976-42 (4 serviços, em ordem de tempo):
+{"ts":"2026-12-12T18:43:22.117Z","svc":"imdtravel","cid":"p31797100976-42","event":"requisicao.recebida","ms":null,"method":"POST","path":"/buyTicket"}
+{"ts":"2026-12-12T18:43:22.118Z","svc":"imdtravel","cid":"p31797100976-42","event":"disjuntor.chamada_recusada","ms":null,"disjuntor":"airlineshub-flight","estado":"aberto","dep":"airlineshub","op":"GET /flight","esperaMs":7316}
+{"ts":"2026-12-12T18:43:22.119Z","svc":"imdtravel","cid":"p31797100976-42","event":"voo.cache_usado","ms":null,"flight":"IMD300","day":"2026-12-07","priceUSD":584.00,"idadeSec":10,"idadeMaxSec":3600}
+{"ts":"2026-12-12T18:43:22.119Z","svc":"imdtravel","cid":"p31797100976-42","event":"disjuntor.chamada_recusada","ms":null,"disjuntor":"exchange","estado":"aberto","dep":"exchange","op":"GET /convert","esperaMs":15}
+{"ts":"2026-12-12T18:43:22.119Z","svc":"imdtravel","cid":"p31797100976-42","event":"taxa.cache_usada","ms":null,"rate":5.513,"rateAsOf":"2026-12-12T18:42:55.534371038Z","idadeSec":20,"idadeMaxSec":60}
+{"ts":"2026-12-12T18:43:22.119Z","svc":"imdtravel","cid":"p31797100976-42","event":"disjuntor.meio_aberto","ms":null,"disjuntor":"airlineshub-sell","motivo":"aberto → meio-aberto","taxaFalhaPct":-1.0,"falhas":0,"chamadas":0,"abertoMs":10000}
+{"ts":"2026-12-12T18:43:22.120Z","svc":"imdtravel","cid":"p31797100976-42","event":"chamada.enviada","ms":null,"dep":"airlineshub","method":"POST","path":"/sell","timeoutMs":2500}
+{"ts":"2026-12-12T18:43:22.123Z","svc":"airlineshub","cid":"p31797100976-42","event":"requisicao.recebida","ms":null,"msg":"POST /sell recebida","method":"POST","path":"/sell","cidGerado":false}
+{"ts":"2026-12-12T18:43:22.123Z","svc":"airlineshub","cid":"p31797100976-42","event":"falha.janela.fechada","ms":null,"msg":"janela de omissao fechada em /sell","endpoint":"/sell","tipo":"omissao","fimJanela":"2026-12-12T18:43:13.126Z"}
+{"ts":"2026-12-12T18:43:22.939Z","svc":"airlineshub","cid":"p31797100976-42","event":"resposta.enviada","ms":815,"msg":"POST /sell respondida com 201 em 815 ms","method":"POST","path":"/sell","status":201}
+{"ts":"2026-12-12T18:43:22.939Z","svc":"imdtravel","cid":"p31797100976-42","event":"chamada.respondida","ms":818,"dep":"airlineshub","method":"POST","path":"/sell","status":201}
+{"ts":"2026-12-12T18:43:22.940Z","svc":"imdtravel","cid":"p31797100976-42","event":"disjuntor.fechado","ms":null,"disjuntor":"airlineshub-sell","motivo":"meio-aberto → fechado","taxaFalhaPct":-1.0,"falhas":0,"chamadas":0,"abertoMs":10000}
+{"ts":"2026-12-12T18:43:22.955Z","svc":"imdtravel","cid":"p31797100976-42","event":"chamada.enviada","ms":null,"dep":"fidelity","method":"POST","path":"/bonus","timeoutMs":500}
+{"ts":"2026-12-12T18:43:22.957Z","svc":"fidelity","cid":"p31797100976-42","event":"requisicao.recebida","ms":null,"msg":"POST /bonus recebida","method":"POST","path":"/bonus","cidGerado":false}
+{"ts":"2026-12-12T18:43:22.957Z","svc":"fidelity","cid":"p31797100976-42","event":"falha.disparada","ms":null,"msg":"falha crash disparou em /bonus","endpoint":"/bonus","tipo":"crash","p":0.05,"ttlSec":5,"fimJanela":"2026-12-12T18:43:27.957Z"}
+{"ts":"2026-12-12T18:43:22.958Z","svc":"fidelity","cid":"p31797100976-42","event":"falha.aplicada","ms":0,"msg":"falha crash aplicada em /bonus","endpoint":"/bonus","tipo":"crash","disparou":true,"fimJanela":"2026-12-12T18:43:27.957Z"}
+{"ts":"2026-12-12T18:43:22.959Z","svc":"fidelity","cid":"p31797100976-42","event":"resposta.omitida","ms":2,"msg":"POST /bonus sem resposta: conexão fechada depois de 2 ms","method":"POST","path":"/bonus","statusOmitido":200}
+{"ts":"2026-12-12T18:43:22.961Z","svc":"imdtravel","cid":"p31797100976-42","event":"chamada.falhou","ms":6,"dep":"fidelity","method":"POST","path":"/bonus","erro":"IOException: HTTP/1.1 header parser received no bytes"}
+{"ts":"2026-12-12T18:43:22.961Z","svc":"imdtravel","cid":"p31797100976-42","event":"bonus.pendente","ms":null,"transactionId":"9db54e26-230a-4cbb-9d64-037e02a18523","user":"p31797100976","bonus":584,"erro":"fidelity POST /bonus: conexão encerrada sem resposta (EOFException: EOF reached while reading)"}
+{"ts":"2026-12-12T18:43:22.967Z","svc":"imdtravel","cid":"p31797100976-42","event":"bonus.pendente_registrado","ms":null,"user":"p31797100976","bonus":584,"tipo":"ENVIADA_SEM_RESPOSTA","pendencias":1}
+{"ts":"2026-12-12T18:43:22.967Z","svc":"imdtravel","cid":"p31797100976-42","event":"compra.concluida","ms":849,"transactionId":"9db54e26-230a-4cbb-9d64-037e02a18523","flight":"IMD300","day":"2026-12-07","valueBRL":3219.59,"degradations":["flight-cached","rate-cached","bonus-pending"]}
+{"ts":"2026-12-12T18:43:22.968Z","svc":"imdtravel","cid":"p31797100976-42","event":"chamada.enviada","ms":null,"dep":"fidelity","method":"GET","path":"/points?user=p31797100976","timeoutMs":999}
+{"ts":"2026-12-12T18:43:22.969Z","svc":"imdtravel","cid":"p31797100976-42","event":"resposta.enviada","ms":851,"method":"POST","path":"/buyTicket","status":201}
+{"ts":"2026-12-12T18:43:22.972Z","svc":"imdtravel","cid":"p31797100976-42","event":"chamada.falhou","ms":3,"dep":"fidelity","method":"GET","path":"/points?user=p31797100976","erro":"ConnectException: null"}
+{"ts":"2026-12-12T18:43:22.972Z","svc":"imdtravel","cid":"p31797100976-42","event":"disjuntor.aberto","ms":null,"disjuntor":"fidelity","motivo":"fechado → aberto","taxaFalhaPct":50.0,"falhas":2,"chamadas":4,"abertoMs":30000}
+{"ts":"2026-12-12T18:43:22.973Z","svc":"imdtravel","cid":"p31797100976-42","event":"bonus.consulta_falhou","ms":null,"erro":"fidelity GET /points: conexão não estabelecida (ClosedChannelException)"}
+{"ts":"2026-12-12T18:43:52.973Z","svc":"imdtravel","cid":"p31797100976-42","event":"disjuntor.meio_aberto","ms":null,"disjuntor":"fidelity","motivo":"aberto → meio-aberto","taxaFalhaPct":-1.0,"falhas":0,"chamadas":0,"abertoMs":30000}
+{"ts":"2026-12-12T18:43:52.973Z","svc":"imdtravel","cid":"p31797100976-42","event":"chamada.enviada","ms":null,"dep":"fidelity","method":"GET","path":"/points?user=p31797100976","timeoutMs":999}
+{"ts":"2026-12-12T18:43:52.976Z","svc":"fidelity","cid":"p31797100976-42","event":"requisicao.recebida","ms":null,"msg":"GET /points?user=p31797100976 recebida","method":"GET","path":"/points?user=p31797100976","cidGerado":false}
+{"ts":"2026-12-12T18:43:52.990Z","svc":"fidelity","cid":"p31797100976-42","event":"resposta.enviada","ms":13,"msg":"GET /points?user=p31797100976 respondida com 200 em 13 ms","method":"GET","path":"/points?user=p31797100976","status":200}
+{"ts":"2026-12-12T18:43:52.991Z","svc":"imdtravel","cid":"p31797100976-42","event":"chamada.respondida","ms":17,"dep":"fidelity","method":"GET","path":"/points?user=p31797100976","status":200}
+{"ts":"2026-12-12T18:43:52.999Z","svc":"imdtravel","cid":"p31797100976-42","event":"disjuntor.fechado","ms":null,"disjuntor":"fidelity","motivo":"meio-aberto → fechado","taxaFalhaPct":-1.0,"falhas":0,"chamadas":0,"abertoMs":30000}
+{"ts":"2026-12-12T18:43:53.319Z","svc":"imdtravel","cid":"p31797100976-42","event":"chamada.enviada","ms":null,"dep":"fidelity","method":"GET","path":"/points?user=p31797100976","timeoutMs":999}
+{"ts":"2026-12-12T18:43:53.323Z","svc":"imdtravel","cid":"p31797100976-42","event":"chamada.falhou","ms":3,"dep":"fidelity","method":"GET","path":"/points?user=p31797100976","erro":"ConnectException: null"}
+{"ts":"2026-12-12T18:43:53.323Z","svc":"imdtravel","cid":"p31797100976-42","event":"bonus.consulta_falhou","ms":null,"erro":"fidelity GET /points: conexão não estabelecida (ClosedChannelException)"}
+{"ts":"2026-12-12T18:43:53.626Z","svc":"imdtravel","cid":"p31797100976-42","event":"chamada.enviada","ms":null,"dep":"fidelity","method":"GET","path":"/points?user=p31797100976","timeoutMs":999}
+{"ts":"2026-12-12T18:43:53.630Z","svc":"imdtravel","cid":"p31797100976-42","event":"chamada.falhou","ms":2,"dep":"fidelity","method":"GET","path":"/points?user=p31797100976","erro":"ConnectException: null"}
+{"ts":"2026-12-12T18:43:53.630Z","svc":"imdtravel","cid":"p31797100976-42","event":"disjuntor.aberto","ms":null,"disjuntor":"fidelity","motivo":"fechado → aberto","taxaFalhaPct":100.0,"falhas":3,"chamadas":3,"abertoMs":30000}
+{"ts":"2026-12-12T18:43:53.630Z","svc":"imdtravel","cid":"p31797100976-42","event":"bonus.consulta_falhou","ms":null,"erro":"fidelity GET /points: conexão não estabelecida (ClosedChannelException)"}
+{"ts":"2026-12-12T18:43:53Z","svc":"imdtravel","cid":"p31797100976-42","event":"bonus.aguardando_assentamento","ms":null,"ultimoTipoFalha":"ENVIADA_SEM_RESPOSTA","ate":"2026-12-12T18:43:53.399710788Z"}
+{"ts":"2026-12-12T18:44:23.629Z","svc":"imdtravel","cid":"p31797100976-42","event":"disjuntor.chamada_recusada","ms":null,"disjuntor":"fidelity","estado":"aberto","dep":"fidelity","op":"GET /points","esperaMs":0}
+{"ts":"2026-12-12T18:44:23.780Z","svc":"imdtravel","cid":"p31797100976-42","event":"disjuntor.meio_aberto","ms":null,"disjuntor":"fidelity","motivo":"aberto → meio-aberto","taxaFalhaPct":-1.0,"falhas":0,"chamadas":0,"abertoMs":30000}
+{"ts":"2026-12-12T18:44:23.781Z","svc":"imdtravel","cid":"p31797100976-42","event":"chamada.enviada","ms":null,"dep":"fidelity","method":"GET","path":"/points?user=p31797100976","timeoutMs":999}
+{"ts":"2026-12-12T18:44:23.783Z","svc":"fidelity","cid":"p31797100976-42","event":"requisicao.recebida","ms":null,"msg":"GET /points?user=p31797100976 recebida","method":"GET","path":"/points?user=p31797100976","cidGerado":false}
+{"ts":"2026-12-12T18:44:23.785Z","svc":"fidelity","cid":"p31797100976-42","event":"resposta.enviada","ms":2,"msg":"GET /points?user=p31797100976 respondida com 200 em 2 ms","method":"GET","path":"/points?user=p31797100976","status":200}
+{"ts":"2026-12-12T18:44:23.786Z","svc":"imdtravel","cid":"p31797100976-42","event":"chamada.respondida","ms":5,"dep":"fidelity","method":"GET","path":"/points?user=p31797100976","status":200}
+{"ts":"2026-12-12T18:44:23.787Z","svc":"imdtravel","cid":"p31797100976-42","event":"disjuntor.fechado","ms":null,"disjuntor":"fidelity","motivo":"meio-aberto → fechado","taxaFalhaPct":-1.0,"falhas":0,"chamadas":0,"abertoMs":30000}
+{"ts":"2026-12-12T18:44:23.792Z","svc":"imdtravel","cid":"p31797100976-42","event":"bonus.aguardando_assentamento","ms":null,"ultimoTipoFalha":"ENVIADA_SEM_RESPOSTA","ate":"2026-12-12T18:44:24.187417214Z"}
+{"ts":"2026-12-12T18:44:24.187Z","svc":"imdtravel","cid":"p31797100976-42","event":"chamada.enviada","ms":null,"dep":"fidelity","method":"GET","path":"/points?user=p31797100976","timeoutMs":999}
+{"ts":"2026-12-12T18:44:24.189Z","svc":"fidelity","cid":"p31797100976-42","event":"requisicao.recebida","ms":null,"msg":"GET /points?user=p31797100976 recebida","method":"GET","path":"/points?user=p31797100976","cidGerado":false}
+{"ts":"2026-12-12T18:44:24.191Z","svc":"fidelity","cid":"p31797100976-42","event":"resposta.enviada","ms":2,"msg":"GET /points?user=p31797100976 respondida com 200 em 2 ms","method":"GET","path":"/points?user=p31797100976","status":200}
+{"ts":"2026-12-12T18:44:24.192Z","svc":"imdtravel","cid":"p31797100976-42","event":"chamada.respondida","ms":4,"dep":"fidelity","method":"GET","path":"/points?user=p31797100976","status":200}
+{"ts":"2026-12-12T18:44:24.193Z","svc":"imdtravel","cid":"p31797100976-42","event":"chamada.enviada","ms":null,"dep":"fidelity","method":"POST","path":"/bonus","timeoutMs":999}
+{"ts":"2026-12-12T18:44:24.195Z","svc":"fidelity","cid":"p31797100976-42","event":"requisicao.recebida","ms":null,"msg":"POST /bonus recebida","method":"POST","path":"/bonus","cidGerado":false}
+{"ts":"2026-12-12T18:44:24.197Z","svc":"fidelity","cid":"p31797100976-42","event":"resposta.enviada","ms":1,"msg":"POST /bonus respondida com 201 em 1 ms","method":"POST","path":"/bonus","status":201}
+{"ts":"2026-12-12T18:44:24.198Z","svc":"imdtravel","cid":"p31797100976-42","event":"chamada.respondida","ms":4,"dep":"fidelity","method":"POST","path":"/bonus","status":201}
+{"ts":"2026-12-12T18:44:24.204Z","svc":"imdtravel","cid":"p31797100976-42","event":"bonus.entregue","ms":61242,"origem":"reenviado","user":"p31797100976","bonus":584,"tentativas":2,"pendencias":1}
+
+# Resposta recebida pelo cliente:
+{"cid":"p31797100976-42","status":"201","tempoS":0.856589,"corpo":{"transactionId":"9db54e26-230a-4cbb-9d64-037e02a18523","flight":"IMD300","day":"2026-12-07","user":"p31797100976","valueUSD":584.00,"valueBRL":3219.59,"rate":5.513,"rateAsOf":"2026-12-12T18:42:55.534371038Z","bonus":584,"degraded":true,"degradations":["flight-cached","rate-cached","bonus-pending"]}}

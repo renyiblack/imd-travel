@@ -1,0 +1,31 @@
+# M11 Outbox do bônus e reenvio pelo worker (Deferrable Work; Roll-Forward)
+# Execução: FAULT-TOLERANT 612c98f · usuário p31797100483 · carga desde 2026-12-12T18:34:49.064Z
+# Evento característico: .event == "bonus.entregue" and .origem == "reenviado"
+# Ocorrências na execução: 36
+
+# Todos os eventos do cid p31797100483-9 (4 serviços, em ordem de tempo):
+{"ts":"2026-12-12T18:34:53.306Z","svc":"imdtravel","cid":"p31797100483-9","event":"requisicao.recebida","ms":null,"method":"POST","path":"/buyTicket"}
+{"ts":"2026-12-12T18:34:53.308Z","svc":"imdtravel","cid":"p31797100483-9","event":"chamada.enviada","ms":null,"dep":"airlineshub","method":"GET","path":"/flight?flight=IMD200&day=2026-12-02","timeoutMs":800}
+{"ts":"2026-12-12T18:34:53.311Z","svc":"airlineshub","cid":"p31797100483-9","event":"requisicao.recebida","ms":null,"msg":"GET /flight?flight=IMD200&day=2026-12-02 recebida","method":"GET","path":"/flight?flight=IMD200&day=2026-12-02","cidGerado":false}
+{"ts":"2026-12-12T18:34:53.314Z","svc":"airlineshub","cid":"p31797100483-9","event":"resposta.enviada","ms":2,"msg":"GET /flight?flight=IMD200&day=2026-12-02 respondida com 200 em 2 ms","method":"GET","path":"/flight?flight=IMD200&day=2026-12-02","status":200}
+{"ts":"2026-12-12T18:34:53.315Z","svc":"imdtravel","cid":"p31797100483-9","event":"chamada.respondida","ms":5,"dep":"airlineshub","method":"GET","path":"/flight?flight=IMD200&day=2026-12-02","status":200}
+{"ts":"2026-12-12T18:34:53.319Z","svc":"imdtravel","cid":"p31797100483-9","event":"disjuntor.chamada_recusada","ms":null,"disjuntor":"exchange","estado":"aberto","dep":"exchange","op":"GET /convert","esperaMs":8468}
+{"ts":"2026-12-12T18:34:53.319Z","svc":"imdtravel","cid":"p31797100483-9","event":"taxa.cache_usada","ms":null,"rate":5.505,"rateAsOf":"2026-12-12T18:34:42.883661032Z","idadeSec":2,"idadeMaxSec":60}
+{"ts":"2026-12-12T18:34:53.321Z","svc":"imdtravel","cid":"p31797100483-9","event":"chamada.enviada","ms":null,"dep":"airlineshub","method":"POST","path":"/sell","timeoutMs":2500}
+{"ts":"2026-12-12T18:34:53.325Z","svc":"airlineshub","cid":"p31797100483-9","event":"requisicao.recebida","ms":null,"msg":"POST /sell recebida","method":"POST","path":"/sell","cidGerado":false}
+{"ts":"2026-12-12T18:34:53.862Z","svc":"airlineshub","cid":"p31797100483-9","event":"resposta.enviada","ms":537,"msg":"POST /sell respondida com 201 em 537 ms","method":"POST","path":"/sell","status":201}
+{"ts":"2026-12-12T18:34:53.863Z","svc":"imdtravel","cid":"p31797100483-9","event":"chamada.respondida","ms":541,"dep":"airlineshub","method":"POST","path":"/sell","status":201}
+{"ts":"2026-12-12T18:34:53.878Z","svc":"imdtravel","cid":"p31797100483-9","event":"disjuntor.chamada_recusada","ms":null,"disjuntor":"fidelity","estado":"aberto","dep":"fidelity","op":"POST /bonus","esperaMs":29412}
+{"ts":"2026-12-12T18:34:53.879Z","svc":"imdtravel","cid":"p31797100483-9","event":"bonus.pendente","ms":null,"transactionId":"65190cdc-cb15-41cb-aeff-2b22e094efe9","user":"p31797100483","bonus":432,"erro":"fidelity POST /bonus: disjuntor fidelity aberto: dependência em quarentena por mais 29412 ms"}
+{"ts":"2026-12-12T18:34:53.879Z","svc":"imdtravel","cid":"p31797100483-9","event":"bonus.pendente_registrado","ms":null,"user":"p31797100483","bonus":432,"tipo":"NAO_ENVIADA","pendencias":2}
+{"ts":"2026-12-12T18:34:53.880Z","svc":"imdtravel","cid":"p31797100483-9","event":"compra.concluida","ms":571,"transactionId":"65190cdc-cb15-41cb-aeff-2b22e094efe9","flight":"IMD200","day":"2026-12-02","valueBRL":2382.29,"degradations":["rate-cached","bonus-pending"]}
+{"ts":"2026-12-12T18:34:53.881Z","svc":"imdtravel","cid":"p31797100483-9","event":"resposta.enviada","ms":574,"method":"POST","path":"/buyTicket","status":201}
+{"ts":"2026-12-12T18:35:23.476Z","svc":"imdtravel","cid":"p31797100483-9","event":"chamada.enviada","ms":null,"dep":"fidelity","method":"POST","path":"/bonus","timeoutMs":999}
+{"ts":"2026-12-12T18:35:23.478Z","svc":"fidelity","cid":"p31797100483-9","event":"requisicao.recebida","ms":null,"msg":"POST /bonus recebida","method":"POST","path":"/bonus","cidGerado":false}
+{"ts":"2026-12-12T18:35:23.479Z","svc":"fidelity","cid":"p31797100483-9","event":"falha.janela.fechada","ms":null,"msg":"janela de crash fechada em /bonus","endpoint":"/bonus","tipo":"crash","fimJanela":"2026-12-12T18:34:58.257Z"}
+{"ts":"2026-12-12T18:35:23.481Z","svc":"fidelity","cid":"p31797100483-9","event":"resposta.enviada","ms":2,"msg":"POST /bonus respondida com 201 em 2 ms","method":"POST","path":"/bonus","status":201}
+{"ts":"2026-12-12T18:35:23.482Z","svc":"imdtravel","cid":"p31797100483-9","event":"chamada.respondida","ms":6,"dep":"fidelity","method":"POST","path":"/bonus","status":201}
+{"ts":"2026-12-12T18:35:23.484Z","svc":"imdtravel","cid":"p31797100483-9","event":"bonus.entregue","ms":29604,"origem":"reenviado","user":"p31797100483","bonus":432,"tentativas":2,"pendencias":35}
+
+# Resposta recebida pelo cliente:
+{"cid":"p31797100483-9","status":"201","tempoS":0.582974,"corpo":{"transactionId":"65190cdc-cb15-41cb-aeff-2b22e094efe9","flight":"IMD200","day":"2026-12-02","user":"p31797100483","valueUSD":432.75,"valueBRL":2382.29,"rate":5.505,"rateAsOf":"2026-12-12T18:34:42.883661032Z","bonus":432,"degraded":true,"degradations":["rate-cached","bonus-pending"]}}

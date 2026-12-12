@@ -1,0 +1,21 @@
+# M2 Ponto único de chamada e classificação da falha (Error Containment Barrier)
+# Execução: FAULT-TOLERANT 612c98f · usuário p31797100483
+# Falhas classificadas na execução, por tipo (eventos com o campo tipo no IMDTravel):
+#         1 bonus.pendente_registrado ENVIADA_SEM_RESPOSTA
+#        35 bonus.pendente_registrado NAO_ENVIADA
+#         1 compra.falhou ENVIADA_SEM_RESPOSTA
+#        42 compra.falhou NAO_ENVIADA
+
+# NAO_ENVIADA: a primeira compra com essa classificação (p31797100483-9) e a resposta que ela deu:
+{"ts":"2026-12-12T18:34:53.879Z","svc":"imdtravel","cid":"p31797100483-9","event":"bonus.pendente_registrado","ms":null,"user":"p31797100483","bonus":432,"tipo":"NAO_ENVIADA","pendencias":2}
+{"ts":"2026-12-12T18:34:53.880Z","svc":"imdtravel","cid":"p31797100483-9","event":"compra.concluida","ms":571,"transactionId":"65190cdc-cb15-41cb-aeff-2b22e094efe9","flight":"IMD200","day":"2026-12-02","valueBRL":2382.29,"degradations":["rate-cached","bonus-pending"]}
+{"ts":"2026-12-12T18:34:53.881Z","svc":"imdtravel","cid":"p31797100483-9","event":"resposta.enviada","ms":574,"method":"POST","path":"/buyTicket","status":201}
+
+# ENVIADA_SEM_RESPOSTA: a primeira compra com essa classificação (p31797100483-8) e a resposta que ela deu:
+{"ts":"2026-12-12T18:34:53.279Z","svc":"imdtravel","cid":"p31797100483-8","event":"bonus.pendente_registrado","ms":null,"user":"p31797100483","bonus":420,"tipo":"ENVIADA_SEM_RESPOSTA","pendencias":1}
+{"ts":"2026-12-12T18:34:53.280Z","svc":"imdtravel","cid":"p31797100483-8","event":"compra.concluida","ms":470,"transactionId":"faa131da-c923-41e9-988a-dd31ffdaa625","flight":"IMD200","day":"2026-12-01","valueBRL":2314.85,"degradations":["rate-cached","bonus-pending"]}
+{"ts":"2026-12-12T18:34:53.288Z","svc":"imdtravel","cid":"p31797100483-8","event":"resposta.enviada","ms":480,"method":"POST","path":"/buyTicket","status":201}
+
+# RESPOSTA_COM_ERRO: a primeira compra com essa classificação () e a resposta que ela deu:
+(nenhuma nesta execução)
+

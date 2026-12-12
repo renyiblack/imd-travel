@@ -1,0 +1,6 @@
+# M4 Nova tentativa do /convert (Riding Over Transients)
+# Execução: BASELINE 624e47d · usuário p31797100224
+# Ocorrências: 2ª tentativa 0 vez(es) rejeitada; 1ª tentativa rejeitada em compra 0 vez(es)
+# Critério: taxa rejeitada também na tentativa 2 (a nova tentativa aconteceu, mas não salvou; seguiu para o M5)
+
+(nenhuma ocorrência nesta execução)

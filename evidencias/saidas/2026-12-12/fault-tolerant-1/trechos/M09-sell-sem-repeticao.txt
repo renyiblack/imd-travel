@@ -1,0 +1,25 @@
+# M9 /sell nunca repetido e 200 sale-unconfirmed (Limit Retries; Marked Data)
+# Execução: FAULT-TOLERANT 612c98f · usuário p31797099980 · carga desde 2026-12-12T18:26:26.158Z
+# Evento característico: .event == "venda.nao_confirmada"
+# Ocorrências na execução: 21
+
+# Todos os eventos do cid p31797099980-8 (4 serviços, em ordem de tempo):
+{"ts":"2026-12-12T18:26:29.825Z","svc":"imdtravel","cid":"p31797099980-8","event":"requisicao.recebida","ms":null,"method":"POST","path":"/buyTicket"}
+{"ts":"2026-12-12T18:26:29.828Z","svc":"imdtravel","cid":"p31797099980-8","event":"chamada.enviada","ms":null,"dep":"airlineshub","method":"GET","path":"/flight?flight=IMD200&day=2026-12-01","timeoutMs":800}
+{"ts":"2026-12-12T18:26:29.830Z","svc":"airlineshub","cid":"p31797099980-8","event":"requisicao.recebida","ms":null,"msg":"GET /flight?flight=IMD200&day=2026-12-01 recebida","method":"GET","path":"/flight?flight=IMD200&day=2026-12-01","cidGerado":false}
+{"ts":"2026-12-12T18:26:29.832Z","svc":"airlineshub","cid":"p31797099980-8","event":"resposta.enviada","ms":1,"msg":"GET /flight?flight=IMD200&day=2026-12-01 respondida com 200 em 1 ms","method":"GET","path":"/flight?flight=IMD200&day=2026-12-01","status":200}
+{"ts":"2026-12-12T18:26:29.833Z","svc":"imdtravel","cid":"p31797099980-8","event":"chamada.respondida","ms":4,"dep":"airlineshub","method":"GET","path":"/flight?flight=IMD200&day=2026-12-01","status":200}
+{"ts":"2026-12-12T18:26:29.834Z","svc":"imdtravel","cid":"p31797099980-8","event":"disjuntor.chamada_recusada","ms":null,"disjuntor":"exchange","estado":"aberto","dep":"exchange","op":"GET /convert","esperaMs":9006}
+{"ts":"2026-12-12T18:26:29.835Z","svc":"imdtravel","cid":"p31797099980-8","event":"taxa.cache_usada","ms":null,"rate":5.4938,"rateAsOf":"2026-12-12T18:26:20.745829231Z","idadeSec":1,"idadeMaxSec":60}
+{"ts":"2026-12-12T18:26:29.835Z","svc":"imdtravel","cid":"p31797099980-8","event":"chamada.enviada","ms":null,"dep":"airlineshub","method":"POST","path":"/sell","timeoutMs":2500}
+{"ts":"2026-12-12T18:26:29.838Z","svc":"airlineshub","cid":"p31797099980-8","event":"requisicao.recebida","ms":null,"msg":"POST /sell recebida","method":"POST","path":"/sell","cidGerado":false}
+{"ts":"2026-12-12T18:26:29.838Z","svc":"airlineshub","cid":"p31797099980-8","event":"falha.disparada","ms":null,"msg":"falha omissao disparou em /sell","endpoint":"/sell","tipo":"omissao","p":0.05,"ttlSec":4,"fimJanela":"2026-12-12T18:26:33.838Z"}
+{"ts":"2026-12-12T18:26:30.155Z","svc":"airlineshub","cid":"p31797099980-8","event":"falha.aplicada","ms":3683,"msg":"falha omissao em /sell: resposta 201 retida por 3683 ms e descartada","endpoint":"/sell","tipo":"omissao","disparou":true,"fimJanela":"2026-12-12T18:26:33.838Z","statusOmitido":201}
+{"ts":"2026-12-12T18:26:32.337Z","svc":"imdtravel","cid":"p31797099980-8","event":"chamada.falhou","ms":2501,"dep":"airlineshub","method":"POST","path":"/sell","erro":"HttpTimeoutException: Request timed out"}
+{"ts":"2026-12-12T18:26:32.337Z","svc":"imdtravel","cid":"p31797099980-8","event":"chamada.timeout","ms":null,"dep":"airlineshub","op":"POST /sell","fase":"leitura","timeoutMs":2500,"proprioMs":2500,"limitadoPeloPrazo":false,"restanteMs":1987}
+{"ts":"2026-12-12T18:26:32.341Z","svc":"imdtravel","cid":"p31797099980-8","event":"venda.nao_confirmada","ms":2513,"flight":"IMD200","day":"2026-12-01","valueBRL":2310.14,"degradations":["rate-cached","sale-unconfirmed"],"erro":"airlineshub POST /sell: sem resposta em 2500 ms"}
+{"ts":"2026-12-12T18:26:32.344Z","svc":"imdtravel","cid":"p31797099980-8","event":"resposta.enviada","ms":2518,"method":"POST","path":"/buyTicket","status":200}
+{"ts":"2026-12-12T18:26:33.839Z","svc":"airlineshub","cid":"p31797099980-8","event":"resposta.omitida","ms":4001,"msg":"POST /sell sem resposta: conexão fechada depois de 4001 ms","method":"POST","path":"/sell","statusOmitido":201}
+
+# Resposta recebida pelo cliente:
+{"cid":"p31797099980-8","status":"200","tempoS":2.523312,"corpo":{"transactionId":null,"flight":"IMD200","day":"2026-12-01","user":"p31797099980","valueUSD":420.50,"valueBRL":2310.14,"rate":5.4938,"rateAsOf":"2026-12-12T18:26:20.745829231Z","bonus":420,"degraded":true,"degradations":["rate-cached","sale-unconfirmed"]}}
