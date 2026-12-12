@@ -1,0 +1,155 @@
+{
+  "versao": "BASELINE",
+  "commit": "624e47dbceaf7c50a23451f7688aef81444c0e96",
+  "usuario": "p31797099442",
+  "inicioCarga": "2026-12-12T18:17:27.491Z",
+  "falhas": {
+    "FAULT_FLIGHT_P": 0.05,
+    "FAULT_FLIGHT_TTL_SEC": 6,
+    "FAULT_SELL_P": 0.03,
+    "FAULT_SELL_TTL_SEC": 4,
+    "FAULT_CONVERT_P": 0.25,
+    "FAULT_CONVERT_TTL_SEC": 0,
+    "FAULT_BONUS_P": 0.03,
+    "FAULT_BONUS_TTL_SEC": 5
+  },
+  "compras": {
+    "tentadas": 150,
+    "concluidas201": 104,
+    "porCodigo": {
+      "201": 104,
+      "500": 46
+    },
+    "semResposta": 0,
+    "concorrenciaMax": 13,
+    "erros": {
+      "dependency-failure": 46
+    },
+    "degradacoes": {
+      "nenhuma": 104
+    }
+  },
+  "tempoS": {
+    "media": 1.628,
+    "p95": 5.454,
+    "max": 6.825,
+    "media201": 1.704,
+    "p95_201": 6.233,
+    "acimaDoPrazo": 12
+  },
+  "vendas": {
+    "registradas": 104,
+    "porStatus": {
+      "(sem status)": 104
+    },
+    "invalidasEmSales": 22,
+    "exemplosInvalidas": [
+      {
+        "correlationId": "p31797099442-2",
+        "rate": -5.4929,
+        "valueUSD": 362.75,
+        "valueBRL": -1992.55
+      },
+      {
+        "correlationId": "p31797099442-17",
+        "rate": 0,
+        "valueUSD": 535.00,
+        "valueBRL": 0.00
+      },
+      {
+        "correlationId": "p31797099442-20",
+        "rate": -5.4939,
+        "valueUSD": 571.75,
+        "valueBRL": -3141.14
+      },
+      {
+        "correlationId": "p31797099442-44",
+        "rate": 0,
+        "valueUSD": 362.75,
+        "valueBRL": 0.00
+      },
+      {
+        "correlationId": "p31797099442-45",
+        "rate": -5.4955,
+        "valueUSD": 375.00,
+        "valueBRL": -2060.81
+      }
+    ],
+    "invalidasDevolvidas": 22
+  },
+  "assentos": {
+    "consumidosEstoque": 141,
+    "paresLidos": 21,
+    "vendidosPeloLog": 141,
+    "confirmados201": 118,
+    "omitidos": 23,
+    "semVendaRegistrada": 37,
+    "semVendaPorEstoque": 37,
+    "sellMaxPorCid": 1
+  },
+  "bonus": {
+    "devidos": 118,
+    "creditados": 104,
+    "entradas": 104,
+    "duplicados": 0,
+    "devidosSemCredito": 14,
+    "creditadosSemConfirmacao": 0,
+    "pendentesNoFim": null
+  },
+  "propriedades": {
+    "P1_acimaDoPrazo": 12,
+    "P2_comprasComValorInvalido": 22,
+    "P3_cidsComMaisDeUmSell": 0,
+    "P4_erroComAssentoVendido": 37,
+    "P4_201SemVendaConfirmada": 0,
+    "P5_bonusFaltando": 14,
+    "P5_bonusDuplicados": 0,
+    "P6_cacheAcimaDaIdade": 0
+  },
+  "falhasInjetadas": {
+    "janelasAbertas": {
+      "airlineshub /flight": 3,
+      "airlineshub /sell": 3,
+      "exchange /convert": 43,
+      "fidelity /bonus": 2
+    },
+    "corrupcoesDaTaxa": {
+      "absurdo": 10,
+      "nao_numerico": 9,
+      "negativo": 10,
+      "zero": 14
+    },
+    "crashesDoFidelity": 2,
+    "requisicoesAfetadas": {
+      "airlineshub /flight": 37,
+      "airlineshub /sell": 23,
+      "exchange /convert": 43,
+      "fidelity /bonus": 2
+    }
+  },
+  "chamadasRecebidas": {
+    "total": {
+      "airlineshub /flight": 150,
+      "airlineshub /sell": 141,
+      "exchange /convert": 150,
+      "fidelity /bonus": 106
+    },
+    "dasCompras": {
+      "airlineshub /flight": 150,
+      "airlineshub /sell": 141,
+      "exchange /convert": 150,
+      "fidelity /bonus": 106
+    },
+    "segundoPlano": {}
+  },
+  "mecanismos": {
+    "eventos": {},
+    "bonusEntreguePorOrigem": {},
+    "statusConsultas": 93,
+    "statusHttp": {
+      "404": 93
+    },
+    "statusMaxPendentes": null,
+    "statusDisjuntoresAbertos": {}
+  }
+}

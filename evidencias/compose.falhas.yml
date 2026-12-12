@@ -1,0 +1,29 @@
+# Parte 3 — override aplicado IGUAL às duas versões, sobre o docker-compose.yml da própria tag.
+#
+# Não toca no serviço imdtravel: cada versão é construída do código da sua tag, com os
+# parâmetros da sua tag. Aqui só se fixa o que a spec exige que seja igual nas duas:
+#   - as mesmas imagens de dependência (tag parte2 do Docker Hub, que tem injeção de falhas);
+#   - as quatro falhas ligadas ao mesmo tempo, com os valores de evidencias/falhas.env.
+# O compose da BASELINE não declara FAULT_*; o da FAULT-TOLERANT declara com padrão 0.
+# Com este override, as duas recebem exatamente os mesmos valores.
+
+services:
+  airlineshub:
+    image: gibeonufrn/imdtravel-airlineshub:parte2
+    environment:
+      FAULT_FLIGHT_P: ${FAULT_FLIGHT_P:?defina em evidencias/falhas.env}
+      FAULT_FLIGHT_TTL_SEC: ${FAULT_FLIGHT_TTL_SEC:?defina em evidencias/falhas.env}
+      FAULT_SELL_P: ${FAULT_SELL_P:?defina em evidencias/falhas.env}
+      FAULT_SELL_TTL_SEC: ${FAULT_SELL_TTL_SEC:?defina em evidencias/falhas.env}
+
+  exchange:
+    image: gibeonufrn/imdtravel-exchange:parte2
+    environment:
+      FAULT_CONVERT_P: ${FAULT_CONVERT_P:?defina em evidencias/falhas.env}
+      FAULT_CONVERT_TTL_SEC: ${FAULT_CONVERT_TTL_SEC:?defina em evidencias/falhas.env}
+
+  fidelity:
+    image: gibeonufrn/imdtravel-fidelity:parte2
+    environment:
+      FAULT_BONUS_P: ${FAULT_BONUS_P:?defina em evidencias/falhas.env}
+      FAULT_BONUS_TTL_SEC: ${FAULT_BONUS_TTL_SEC:?defina em evidencias/falhas.env}

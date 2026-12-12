@@ -1,0 +1,9 @@
+imagem airlineshub: gibeonufrn/imdtravel-airlineshub:parte2 sha256:93bdd9e56bb40b107b5c36e84a49f17cb51e146f65c673c2cea9d6da3e3a7d25
+imagem exchange: gibeonufrn/imdtravel-exchange:parte2 sha256:c180e6b4272a11f47d4c93a8748bd1d5c52beb8bb91f91065d6f448f5abf23f3
+imagem fidelity: gibeonufrn/imdtravel-fidelity:parte2 sha256:945d685a4d4d5900d3f6ea7fca8b343ec41bde6a9f8e9f345732806b06fb83e1
+imagem imdtravel: imdtravel-imdtravel:parte2 sha256:97824ad17a33ecbb76400d7ec38f761e224be21e0adf78250bee0e3aed5ccfeb
+env airlineshub: FAULT_FLIGHT_P=0.05 FAULT_FLIGHT_TTL_SEC=6 FAULT_SELL_P=0.03 FAULT_SELL_TTL_SEC=4 
+env exchange: FAULT_CONVERT_P=0.25 FAULT_CONVERT_TTL_SEC=0 
+env fidelity: FAULT_BONUS_P=0.03 FAULT_BONUS_TTL_SEC=5 
+catálogo: 21 pares (IMD100 IMD200 IMD300 × 7 dias desde 2026-12-01), 20 assentos cada
+máquina: Docker Desktop (containerized) · kernel 6.18.58.1-microsoft-standard-WSL2 · 8 CPUs · 12429455360 bytes · Docker 28.5.1 · host MINGW64_NT-10.0-26300 3.3.6-bec3d608-341.x86_64 x86_64
