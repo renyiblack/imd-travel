@@ -27,10 +27,13 @@ caminho() {
     jq -c --arg c "$cid" 'select(.cid == $c) | {cid, status, tempoS, corpo}' "$D/compras.jsonl"
 }
 
-# Primeiro cid de compra com um evento que satisfaz o filtro jq.
+# Primeiro cid de compra com um evento que satisfaz o filtro jq. Prefere uma compra que
+# terminou com 201 ou 200 (o mecanismo salvando a compra); senão, a primeira que houver.
 primeiro_cid() {
-    jq -r --arg p "$PRE-" "select((.cid // \"\") | startswith(\$p)) | select($1) | .cid" "$LOGS" 2>/dev/null \
-        | sed 's/-preenchimento$//' | head -1
+    jq -rs --arg p "$PRE-" "
+        (map(select(.event == \"compra.concluida\" or .event == \"venda.nao_confirmada\") | .cid) | unique) as \$ok
+        | [ .[] | select((.cid // \"\") | startswith(\$p)) | select($1) | .cid | sub(\"-preenchimento\$\"; \"\") ]
+        | (map(select(. as \$c | \$ok | index(\$c))) | first) // first // empty" "$LOGS" 2>/dev/null | tr -d '\r'
 }
 
 trecho() {  # trecho <arquivo> <título> <filtro-do-evento>
@@ -47,9 +50,25 @@ trecho() {  # trecho <arquivo> <título> <filtro-do-evento>
 }
 
 trecho M01-prazo-e-timeout.txt "M1 Prazo global e timeout por chamada (Watchdog; Realistic Threshold)" \
-    '.event == "chamada.timeout" or .event == "prazo.esgotado" or .event == "chamada.nao_iniciada"'
-trecho M02-classificacao-da-falha.txt "M2 Ponto único de chamada e classificação da falha (Error Containment Barrier)" \
-    '.event == "chamada.falhou"'
+    '(.event == "chamada.timeout" and .op == "GET /flight") or .event == "prazo.esgotado" or .event == "chamada.nao_iniciada"'
+# M2: um exemplo de cada tipo de falha e o que a compra fez com ele (a classificação decide).
+{
+    echo "# M2 Ponto único de chamada e classificação da falha (Error Containment Barrier)"
+    echo "# Execução: $(jq -r '"\(.versao) \(.commit[0:7]) · usuário \(.usuario)"' "$D/meta.json")"
+    echo "# Falhas classificadas na execução, por tipo (eventos com o campo tipo no IMDTravel):"
+    jq -r 'select(.svc == "imdtravel" and .tipo != null) | "\(.event) \(.tipo)"' "$LOGS" | tr -d '\r' | sort | uniq -c | sed 's/^/#   /'
+    echo
+    for t in NAO_ENVIADA ENVIADA_SEM_RESPOSTA RESPOSTA_COM_ERRO; do
+        c="$(primeiro_cid ".svc == \"imdtravel\" and .tipo == \"$t\" and (.event == \"compra.falhou\" or .event == \"bonus.pendente_registrado\" or .event == \"chamada.falhou\")")"
+        echo "# $t: a primeira compra com essa classificação ($c) e a resposta que ela deu:"
+        if [ -n "$c" ]; then
+            jq -c --arg c "$c" --arg t "$t" 'select(.cid == $c and (.tipo == $t or .event == "venda.nao_confirmada" or .event == "compra.concluida" or (.event == "resposta.enviada" and .svc == "imdtravel")))' "$LOGS"
+        else
+            echo "(nenhuma nesta execução)"
+        fi
+        echo
+    done
+} > "$OUT/M02-classificacao-da-falha.txt"
 trecho M03-validacao-da-taxa.txt "M3 Validação da taxa (Complete Parameter Checking)" \
     '.event == "taxa.rejeitada" and .origem == "compra"'
 trecho M05-ultimo-valor-bom.txt "M5 Último valor bom da taxa (Checkpoint)" \
@@ -71,7 +90,7 @@ trecho M12-reconciliacao.txt "M12 Reconciliação pelo cid no /points (Routine A
 
 # M4: rejeitada na 1ª tentativa e concluída sem rate-cached (a 2ª tentativa salvou a compra).
 cid="$(jq -r --arg p "$PRE-" 'select((.cid // "") | startswith($p)) | select(.event == "taxa.rejeitada" and .tentativa == 1) | .cid' "$LOGS" \
-    | while read -r c; do
+    | tr -d '\r' | while read -r c; do
         if jq -e --arg c "$c" 'select(.cid == $c and .event == "compra.concluida" and (((.degradations // []) | index("rate-cached")) | not))' "$LOGS" | grep -q .; then
             echo "$c"; break
         fi
@@ -92,7 +111,9 @@ fi
 } > "$OUT/M04-nova-tentativa.txt"
 
 # M13: a vida de um disjuntor (o primeiro que abriu): abre → recusa → meio-aberto → fecha.
-nome="$(jq -r 'select(.event == "disjuntor.aberto") | .disjuntor' "$LOGS" | head -1)"
+# Prefere o disjuntor do /sell (o que mais pesa na avaliação); senão, o primeiro que abriu.
+nome="$(jq -r 'select(.event == "disjuntor.aberto") | .disjuntor' "$LOGS" | tr -d '\r' | sort -u | grep -x airlineshub-sell)"
+[ -n "$nome" ] || nome="$(jq -r 'select(.event == "disjuntor.aberto") | .disjuntor' "$LOGS" | tr -d '\r' | head -1)"
 {
     echo "# M13 Disjuntor por dependência, Resilience4j (Quarantine; Leaky Bucket Counter)"
     echo "# Execução: $(jq -r '"\(.versao) \(.commit[0:7]) · usuário \(.usuario)"' "$D/meta.json")"
@@ -100,9 +121,9 @@ nome="$(jq -r 'select(.event == "disjuntor.aberto") | .disjuntor' "$LOGS" | head
     jq -r 'select(.event | startswith("disjuntor.")) | "\(.disjuntor) \(.event)"' "$LOGS" | sort | uniq -c | sed 's/^/#   /'
     echo
     if [ -n "$nome" ]; then
-        echo "# Ciclo do disjuntor \"$nome\" (até o primeiro fechamento; recusas resumidas às 5 primeiras):"
+        echo "# Ciclo do disjuntor \"$nome\" (até o primeiro fechamento; só as 2 primeiras recusas de cada abertura):"
         jq -c --arg n "$nome" 'select((.event | startswith("disjuntor.")) and .disjuntor == $n)' "$LOGS" \
-            | awk '/disjuntor.chamada_recusada/ { if (++r > 5) next } { print } /disjuntor.fechado/ { exit }'
+            | awk '/disjuntor.aberto/ { r = 0 } /disjuntor.chamada_recusada/ { if (++r > 2) next } { print } /disjuntor.fechado/ { exit }'
     else
         echo "(nenhum disjuntor abriu nesta execução)"
     fi

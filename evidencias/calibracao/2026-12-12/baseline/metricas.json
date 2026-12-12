@@ -16,6 +16,7 @@
   "compras": {
     "tentadas": 150,
     "concluidas201": 104,
+    "concluidas201ComValorValido": 82,
     "porCodigo": {
       "201": 104,
       "500": 46
@@ -145,6 +146,11 @@
   "mecanismos": {
     "eventos": {},
     "bonusEntreguePorOrigem": {},
+    "novaTentativa": {
+      "comprasComTaxaRejeitadaNa1a": 0,
+      "fizeram2aTentativa": 0,
+      "salvasPela2a": 0
+    },
     "statusConsultas": 93,
     "statusHttp": {
       "404": 93

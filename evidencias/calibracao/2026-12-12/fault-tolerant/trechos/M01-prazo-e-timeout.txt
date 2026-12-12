@@ -1,25 +1,36 @@
 # M1 Prazo global e timeout por chamada (Watchdog; Realistic Threshold)
 # Execução: FAULT-TOLERANT 612c98f · usuário p31797099194 · carga desde 2026-12-12T18:13:19.514Z
-# Evento característico: .event == "chamada.timeout" or .event == "prazo.esgotado" or .event == "chamada.nao_iniciada"
-# Ocorrências na execução: 19
+# Evento característico: (.event == "chamada.timeout" and .op == "GET /flight") or .event == "prazo.esgotado" or .event == "chamada.nao_iniciada"
+# Ocorrências na execução: 12
 
-# Todos os eventos do cid p31797099194-8 (4 serviços, em ordem de tempo):
-{"ts":"2026-12-12T18:13:23.197Z","svc":"imdtravel","cid":"p31797099194-8","event":"requisicao.recebida","ms":null,"method":"POST","path":"/buyTicket"}
-{"ts":"2026-12-12T18:13:23.199Z","svc":"imdtravel","cid":"p31797099194-8","event":"chamada.enviada","ms":null,"dep":"airlineshub","method":"GET","path":"/flight?flight=IMD200&day=2026-12-01","timeoutMs":800}
-{"ts":"2026-12-12T18:13:23.201Z","svc":"airlineshub","cid":"p31797099194-8","event":"requisicao.recebida","ms":null,"msg":"GET /flight?flight=IMD200&day=2026-12-01 recebida","method":"GET","path":"/flight?flight=IMD200&day=2026-12-01","cidGerado":false}
-{"ts":"2026-12-12T18:13:23.202Z","svc":"airlineshub","cid":"p31797099194-8","event":"falha.disparada","ms":null,"msg":"falha tempo disparou em /flight","endpoint":"/flight","tipo":"tempo","p":0.05,"ttlSec":6,"fimJanela":"2026-12-12T18:13:29.202Z"}
-{"ts":"2026-12-12T18:13:23.202Z","svc":"airlineshub","cid":"p31797099194-8","event":"falha.aplicada","ms":6000,"msg":"falha tempo aplicada em /flight","endpoint":"/flight","tipo":"tempo","disparou":true,"fimJanela":"2026-12-12T18:13:29.202Z"}
-{"ts":"2026-12-12T18:13:24.002Z","svc":"imdtravel","cid":"p31797099194-8","event":"chamada.falhou","ms":802,"dep":"airlineshub","method":"GET","path":"/flight?flight=IMD200&day=2026-12-01","erro":"HttpTimeoutException: Request timed out"}
-{"ts":"2026-12-12T18:13:24.002Z","svc":"imdtravel","cid":"p31797099194-8","event":"chamada.timeout","ms":null,"dep":"airlineshub","op":"GET /flight","fase":"leitura","timeoutMs":800,"proprioMs":800,"limitadoPeloPrazo":false,"restanteMs":3694}
-{"ts":"2026-12-12T18:13:24.004Z","svc":"imdtravel","cid":"p31797099194-8-preenchimento","event":"chamada.enviada","ms":null,"dep":"airlineshub","method":"GET","path":"/flight?flight=IMD200&day=2026-12-01","timeoutMs":14899}
-{"ts":"2026-12-12T18:13:24.008Z","svc":"airlineshub","cid":"p31797099194-8-preenchimento","event":"requisicao.recebida","ms":null,"msg":"GET /flight?flight=IMD200&day=2026-12-01 recebida","method":"GET","path":"/flight?flight=IMD200&day=2026-12-01","cidGerado":false}
-{"ts":"2026-12-12T18:13:24.008Z","svc":"airlineshub","cid":"p31797099194-8-preenchimento","event":"falha.aplicada","ms":5194,"msg":"falha tempo aplicada em /flight","endpoint":"/flight","tipo":"tempo","disparou":false,"fimJanela":"2026-12-12T18:13:29.202Z"}
-{"ts":"2026-12-12T18:13:24.008Z","svc":"imdtravel","cid":"p31797099194-8","event":"compra.falhou","ms":null,"dep":"airlineshub","op":"GET /flight","tipo":"ENVIADA_SEM_RESPOSTA","erro":"airlineshub GET /flight: sem resposta em 800 ms; sem preço em cache para IMD200 2026-12-01"}
-{"ts":"2026-12-12T18:13:24.011Z","svc":"imdtravel","cid":"p31797099194-8","event":"resposta.enviada","ms":813,"method":"POST","path":"/buyTicket","status":500}
-{"ts":"2026-12-12T18:13:29.205Z","svc":"airlineshub","cid":"p31797099194-8","event":"resposta.enviada","ms":6003,"msg":"GET /flight?flight=IMD200&day=2026-12-01 respondida com 200 em 6003 ms","method":"GET","path":"/flight?flight=IMD200&day=2026-12-01","status":200}
-{"ts":"2026-12-12T18:13:29.205Z","svc":"airlineshub","cid":"p31797099194-8-preenchimento","event":"resposta.enviada","ms":5197,"msg":"GET /flight?flight=IMD200&day=2026-12-01 respondida com 200 em 5197 ms","method":"GET","path":"/flight?flight=IMD200&day=2026-12-01","status":200}
-{"ts":"2026-12-12T18:13:29.206Z","svc":"imdtravel","cid":"p31797099194-8-preenchimento","event":"chamada.respondida","ms":5201,"dep":"airlineshub","method":"GET","path":"/flight?flight=IMD200&day=2026-12-01","status":200}
-{"ts":"2026-12-12T18:13:29.208Z","svc":"imdtravel","cid":"p31797099194-8-preenchimento","event":"voo.preenchido","ms":5204,"flight":"IMD200","day":"2026-12-01","priceUSD":420.50}
+# Todos os eventos do cid p31797099194-138 (4 serviços, em ordem de tempo):
+{"ts":"2026-12-12T18:14:28.255Z","svc":"imdtravel","cid":"p31797099194-138","event":"requisicao.recebida","ms":null,"method":"POST","path":"/buyTicket"}
+{"ts":"2026-12-12T18:14:28.256Z","svc":"imdtravel","cid":"p31797099194-138","event":"chamada.enviada","ms":null,"dep":"airlineshub","method":"GET","path":"/flight?flight=IMD200&day=2026-12-05","timeoutMs":800}
+{"ts":"2026-12-12T18:14:28.258Z","svc":"airlineshub","cid":"p31797099194-138","event":"requisicao.recebida","ms":null,"msg":"GET /flight?flight=IMD200&day=2026-12-05 recebida","method":"GET","path":"/flight?flight=IMD200&day=2026-12-05","cidGerado":false}
+{"ts":"2026-12-12T18:14:28.258Z","svc":"airlineshub","cid":"p31797099194-138","event":"falha.disparada","ms":null,"msg":"falha tempo disparou em /flight","endpoint":"/flight","tipo":"tempo","p":0.05,"ttlSec":6,"fimJanela":"2026-12-12T18:14:34.258Z"}
+{"ts":"2026-12-12T18:14:28.259Z","svc":"airlineshub","cid":"p31797099194-138","event":"falha.aplicada","ms":5999,"msg":"falha tempo aplicada em /flight","endpoint":"/flight","tipo":"tempo","disparou":true,"fimJanela":"2026-12-12T18:14:34.258Z"}
+{"ts":"2026-12-12T18:14:29.057Z","svc":"imdtravel","cid":"p31797099194-138","event":"chamada.falhou","ms":801,"dep":"airlineshub","method":"GET","path":"/flight?flight=IMD200&day=2026-12-05","erro":"HttpTimeoutException: Request timed out"}
+{"ts":"2026-12-12T18:14:29.057Z","svc":"imdtravel","cid":"p31797099194-138","event":"chamada.timeout","ms":null,"dep":"airlineshub","op":"GET /flight","fase":"leitura","timeoutMs":800,"proprioMs":800,"limitadoPeloPrazo":false,"restanteMs":3697}
+{"ts":"2026-12-12T18:14:29.058Z","svc":"imdtravel","cid":"p31797099194-138","event":"voo.cache_usado","ms":null,"flight":"IMD200","day":"2026-12-05","priceUSD":469.50,"idadeSec":21,"idadeMaxSec":3600}
+{"ts":"2026-12-12T18:14:29.058Z","svc":"imdtravel","cid":"p31797099194-138","event":"disjuntor.chamada_recusada","ms":null,"disjuntor":"exchange","estado":"aberto","dep":"exchange","op":"GET /convert","esperaMs":5639}
+{"ts":"2026-12-12T18:14:29.058Z","svc":"imdtravel","cid":"p31797099194-138","event":"taxa.cache_usada","ms":null,"rate":5.4682,"rateAsOf":"2026-12-12T18:14:23.981417609Z","idadeSec":4,"idadeMaxSec":60}
+{"ts":"2026-12-12T18:14:29.058Z","svc":"imdtravel","cid":"p31797099194-138-preenchimento","event":"chamada.enviada","ms":null,"dep":"airlineshub","method":"GET","path":"/flight?flight=IMD200&day=2026-12-05","timeoutMs":14899}
+{"ts":"2026-12-12T18:14:29.058Z","svc":"imdtravel","cid":"p31797099194-138","event":"chamada.enviada","ms":null,"dep":"airlineshub","method":"POST","path":"/sell","timeoutMs":2500}
+{"ts":"2026-12-12T18:14:29.060Z","svc":"airlineshub","cid":"p31797099194-138-preenchimento","event":"requisicao.recebida","ms":null,"msg":"GET /flight?flight=IMD200&day=2026-12-05 recebida","method":"GET","path":"/flight?flight=IMD200&day=2026-12-05","cidGerado":false}
+{"ts":"2026-12-12T18:14:29.060Z","svc":"airlineshub","cid":"p31797099194-138-preenchimento","event":"falha.aplicada","ms":5198,"msg":"falha tempo aplicada em /flight","endpoint":"/flight","tipo":"tempo","disparou":false,"fimJanela":"2026-12-12T18:14:34.258Z"}
+{"ts":"2026-12-12T18:14:29.060Z","svc":"airlineshub","cid":"p31797099194-138","event":"requisicao.recebida","ms":null,"msg":"POST /sell recebida","method":"POST","path":"/sell","cidGerado":false}
+{"ts":"2026-12-12T18:14:29.799Z","svc":"airlineshub","cid":"p31797099194-138","event":"resposta.enviada","ms":738,"msg":"POST /sell respondida com 201 em 738 ms","method":"POST","path":"/sell","status":201}
+{"ts":"2026-12-12T18:14:29.800Z","svc":"imdtravel","cid":"p31797099194-138","event":"chamada.respondida","ms":741,"dep":"airlineshub","method":"POST","path":"/sell","status":201}
+{"ts":"2026-12-12T18:14:29.814Z","svc":"imdtravel","cid":"p31797099194-138","event":"chamada.enviada","ms":null,"dep":"fidelity","method":"POST","path":"/bonus","timeoutMs":500}
+{"ts":"2026-12-12T18:14:29.816Z","svc":"fidelity","cid":"p31797099194-138","event":"requisicao.recebida","ms":null,"msg":"POST /bonus recebida","method":"POST","path":"/bonus","cidGerado":false}
+{"ts":"2026-12-12T18:14:29.818Z","svc":"fidelity","cid":"p31797099194-138","event":"resposta.enviada","ms":1,"msg":"POST /bonus respondida com 201 em 1 ms","method":"POST","path":"/bonus","status":201}
+{"ts":"2026-12-12T18:14:29.818Z","svc":"imdtravel","cid":"p31797099194-138","event":"chamada.respondida","ms":3,"dep":"fidelity","method":"POST","path":"/bonus","status":201}
+{"ts":"2026-12-12T18:14:29.819Z","svc":"imdtravel","cid":"p31797099194-138","event":"compra.concluida","ms":1563,"transactionId":"bee3ac48-f39e-4445-8af0-195de3f0990d","flight":"IMD200","day":"2026-12-05","valueBRL":2567.32,"degradations":["flight-cached","rate-cached"]}
+{"ts":"2026-12-12T18:14:29.820Z","svc":"imdtravel","cid":"p31797099194-138","event":"resposta.enviada","ms":1565,"method":"POST","path":"/buyTicket","status":201}
+{"ts":"2026-12-12T18:14:34.259Z","svc":"airlineshub","cid":"p31797099194-138","event":"resposta.enviada","ms":6001,"msg":"GET /flight?flight=IMD200&day=2026-12-05 respondida com 200 em 6001 ms","method":"GET","path":"/flight?flight=IMD200&day=2026-12-05","status":200}
+{"ts":"2026-12-12T18:14:34.259Z","svc":"airlineshub","cid":"p31797099194-138-preenchimento","event":"resposta.enviada","ms":5199,"msg":"GET /flight?flight=IMD200&day=2026-12-05 respondida com 200 em 5199 ms","method":"GET","path":"/flight?flight=IMD200&day=2026-12-05","status":200}
+{"ts":"2026-12-12T18:14:34.260Z","svc":"imdtravel","cid":"p31797099194-138-preenchimento","event":"chamada.respondida","ms":5202,"dep":"airlineshub","method":"GET","path":"/flight?flight=IMD200&day=2026-12-05","status":200}
+{"ts":"2026-12-12T18:14:34.261Z","svc":"imdtravel","cid":"p31797099194-138-preenchimento","event":"voo.preenchido","ms":5203,"flight":"IMD200","day":"2026-12-05","priceUSD":469.50}
 
 # Resposta recebida pelo cliente:
-{"cid":"p31797099194-8","status":"500","tempoS":0.818114,"corpo":{"error":"dependency-failure","detail":"airlineshub GET /flight: sem resposta em 800 ms; sem preço em cache para IMD200 2026-12-01"}}
+{"cid":"p31797099194-138","status":"201","tempoS":1.570135,"corpo":{"transactionId":"bee3ac48-f39e-4445-8af0-195de3f0990d","flight":"IMD200","day":"2026-12-05","user":"p31797099194","valueUSD":469.50,"valueBRL":2567.32,"rate":5.4682,"rateAsOf":"2026-12-12T18:14:23.981417609Z","bonus":469,"degraded":true,"degradations":["flight-cached","rate-cached"]}}

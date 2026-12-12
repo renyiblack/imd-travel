@@ -16,6 +16,7 @@
   "compras": {
     "tentadas": 150,
     "concluidas201": 79,
+    "concluidas201ComValorValido": 79,
     "porCodigo": {
       "200": 13,
       "201": 79,
@@ -146,6 +147,11 @@
     },
     "bonusEntreguePorOrigem": {
       "reenviado": 53
+    },
+    "novaTentativa": {
+      "comprasComTaxaRejeitadaNa1a": 12,
+      "fizeram2aTentativa": 7,
+      "salvasPela2a": 6
     },
     "statusConsultas": 93,
     "statusHttp": {

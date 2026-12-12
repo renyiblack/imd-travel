@@ -68,6 +68,7 @@ $meta[0] as $m
     compras: {
       tentadas: ($C | length),
       concluidas201: ($C | map(select(.status == "201")) | length),
+      concluidas201ComValorValido: ($C | map(select(.status == "201" and ((.corpo | type) != "object" or (.corpo | invalida | not)))) | length),
       porCodigo: ($C | contar(.status)),
       semResposta: ($C | map(select(.status == "000")) | length),
       concorrenciaMax: $concMax,
@@ -130,6 +131,13 @@ $meta[0] as $m
     mecanismos: {
       eventos: ($eventosImd | with_entries(select(.key | test("^(chamada\\.timeout|prazo\\.|chamada\\.nao_iniciada|taxa\\.|voo\\.|venda\\.|bonus\\.|disjuntor\\.)")))),
       bonusEntreguePorOrigem: ($LI | map(select(.event == "bonus.entregue")) | contar(.origem // "?")),
+      novaTentativa: ($LI | map(select(da_execucao)) | group_by(.cid)
+          | map(select(any(.[]; .event == "taxa.rejeitada" and .tentativa == 1)))
+          | {comprasComTaxaRejeitadaNa1a: length,
+             fizeram2aTentativa: map(select(map(select(.event == "chamada.enviada" and .dep == "exchange")) | length >= 2)) | length,
+             salvasPela2a: map(select((map(select(.event == "chamada.enviada" and .dep == "exchange")) | length >= 2)
+                                      and (any(.[]; .event == "taxa.cache_usada") | not)
+                                      and (any(.[]; .event == "taxa.rejeitada" and .tentativa == 2) | not))) | length}),
       statusConsultas: ($status | length),
       statusHttp: ($status | contar(.http)),
       statusMaxPendentes: ($ST | map(.bonus.pendentes // 0) | max // null),
