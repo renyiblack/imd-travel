@@ -8,11 +8,86 @@ são serviços externos ("caixas-pretas"), usados a partir das imagens publicada
 |---|---|---|
 | Parte 1 | `BASELINE` | O IMDTravel sem nenhum mecanismo de tolerância a falhas (seções abaixo de "Parte 1"). |
 | Parte 2 | `FAULT-TOLERANT` | As dependências passam a falhar, e o IMDTravel tolera essas falhas: **[docs/parte2.md](docs/parte2.md)**. |
+| Parte 3 | (as duas) | As duas tags executadas e comparadas com as quatro falhas ligadas: **[docs/parte3/relatorio.pdf](docs/parte3/relatorio.pdf)** e [`evidencias/`](evidencias/). |
 
 ## Equipe
 
 - Victor Morais ([@renyiblack](https://github.com/renyiblack))
 - Arthur Vinicius ([@arthurvgcs](https://github.com/arthurvgcs))
+
+## Parte 3 — explicar e demonstrar (as duas tags, com as quatro falhas ligadas)
+
+- **Relatório (slides em PDF):** [docs/parte3/relatorio.pdf](docs/parte3/relatorio.pdf). A fonte é
+  `docs/parte3/relatorio.src.html`, e `./docs/parte3/gerar.sh` refaz o HTML e o PDF. Os trechos de código
+  vêm direto da tag FAULT-TOLERANT, e as tabelas e os logs vêm de `evidencias/saidas/`.
+- **Vídeo:** _a publicar_ (roteiro em [docs/parte3/roteiro-video.md](docs/parte3/roteiro-video.md)).
+- **Scripts e saídas:** [`evidencias/`](evidencias/). Nenhum código do IMDTravel mudou: as duas versões
+  são executadas a partir das próprias tags.
+
+### Como rodar contra cada versão
+
+Requer `git`, Docker com `docker compose` v2, `curl`, `jq` e o GNU `date` (Linux, ou Git Bash no
+Windows). A porta 8080 precisa estar livre. Rode a partir da raiz do repositório:
+
+```bash
+./evidencias/executar.sh BASELINE         # uma execução da tag BASELINE
+./evidencias/executar.sh FAULT-TOLERANT   # a mesma execução, contra a tag FAULT-TOLERANT
+./evidencias/rodada.sh 3                  # a rodada oficial: B1 F1 B2 F2 B3 F3 + RESUMO.md + trechos
+```
+
+Trocar de versão é só trocar o argumento. Para cada execução, o `executar.sh`:
+
+1. extrai o código da tag com `git archive`, sem mexer na árvore de trabalho nem nas tags;
+2. roda `docker compose down -v`, para recriar as dependências e esvaziar o registro de vendas;
+3. sobe a versão com o `docker-compose.yml` **da própria tag** mais
+   [`evidencias/compose.falhas.yml`](evidencias/compose.falhas.yml). Esse override fixa nas duas versões as
+   mesmas imagens de dependência (tag `parte2`) e as mesmas `FAULT_*`, e não toca o serviço `imdtravel`;
+4. dispara 150 compras, uma a cada 500 ms, sem esperar a anterior, em rodízio pelos 21 pares
+   (voo, dia), com um usuário novo;
+5. consulta o `GET /status` a cada 2 s e espera um **assentamento de 120 s** com as falhas ainda
+   ligadas;
+6. coleta `/sales`, `/points`, o estoque e os logs JSON dos quatro serviços, roda `down -v` e calcula
+   as métricas com o [`medir.sh`](evidencias/medir.sh). As regras das métricas ficam em
+   [`metricas.jq`](evidencias/metricas.jq) e são as mesmas para as duas versões.
+
+A saída fica em `evidencias/saidas/<data>/<versao>-<n>/`. O `extrair-trechos.sh <pasta>` separa um trecho
+de log por mecanismo (`trechos/Mxx-*.txt`), e o `resumo.sh <pasta>` monta a tabela comparativa.
+
+### Parâmetros usados ([`evidencias/falhas.env`](evidencias/falhas.env), os mesmos nas duas versões)
+
+| Falha | Endpoint | `p` | `ttlSec` |
+|---|---|---:|---:|
+| Tempo | `GET /flight` (AirlinesHub) | 0,05 | 6 |
+| Omissão | `POST /sell` (AirlinesHub) | 0,05 | 4 |
+| Resposta | `GET /convert` (Exchange) | 0,25 | 0 |
+| Crash | `POST /bonus` (Fidelity) | 0,05 | 5 |
+
+A carga é de 150 compras, uma a cada 500 ms, com `curl --max-time 60` e assentamento de 120 s. Os valores
+de `p` e `ttlSec` saíram de uma calibração, guardada em
+[`evidencias/calibracao/`](evidencias/calibracao/). Nela, com `p`=0,03 a Omissão e o Crash abriram só duas
+janelas cada, e por isso esses dois passaram a 0,05. Os parâmetros do IMDTravel são os da própria tag
+(ver a Parte 2).
+
+### Resultado (mediana de 3 execuções de cada versão)
+
+Tabela completa, com cada execução, em
+[`evidencias/saidas/2026-12-12/RESUMO.md`](evidencias/saidas/2026-12-12/RESUMO.md). Calibração e execuções
+na mesma máquina: Windows 11 com Docker Desktop (WSL2), com 8 CPUs e 12 GB para o Docker.
+
+| Métrica (150 compras por execução) | BASELINE | FAULT-TOLERANT |
+|---|---:|---:|
+| Concluídas (201) / 201 com valor válido | 73 / 53 | 64 / 64 |
+| 200 `sale-unconfirmed` / 500 / sem resposta | 0 / 77 / 0 | 21 / 65 / 0 |
+| Tempo médio / p95 / máximo (s) | 2,80 / 6,85 / 10,08 | 0,65 / 2,52 / 2,54 |
+| Compras acima do prazo total (5 s) | **29** | **0** |
+| Vendas com valor inválido em `/sales` | **18** | **0** |
+| Assentos consumidos / sem venda registrada | 142 / **67** | 85 / **0** |
+| Bônus devidos × creditados (duplicados) | 113 × 73 (0) | 64 × 64 (0) |
+
+A FAULT-TOLERANT não viola nenhuma propriedade nas três execuções. O que não melhorou, e por quê, está
+no relatório. O principal ponto: com o disjuntor `airlineshub-sell` aberto por 10 s depois de cada janela
+de Omissão, a FT devolve 500 rápidos, **sem vender**, e por isso conclui menos 201 que a BASELINE em duas
+das três execuções.
 
 ## Parte 2 — tolerância a falhas (tag FAULT-TOLERANT)
 
