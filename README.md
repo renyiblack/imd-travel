@@ -50,7 +50,7 @@ Trocar de versão é só trocar o argumento. Para cada execução, o `executar.s
    as métricas com o [`medir.sh`](evidencias/medir.sh). As regras das métricas ficam em
    [`metricas.jq`](evidencias/metricas.jq) e são as mesmas para as duas versões.
 
-A saída fica em `evidencias/saidas/<data>/<versao>-<n>/`. O `extrair-trechos.sh <pasta>` separa um trecho
+A saída fica em `evidencias/saidas/<data>/<versao>-<n>/`, ou na pasta dada como segundo argumento. O `extrair-trechos.sh <pasta>` separa um trecho
 de log por mecanismo (`trechos/Mxx-*.txt`), e o `resumo.sh <pasta>` monta a tabela comparativa.
 
 ### Parâmetros usados ([`evidencias/falhas.env`](evidencias/falhas.env), os mesmos nas duas versões)

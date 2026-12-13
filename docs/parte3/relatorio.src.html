@@ -34,7 +34,7 @@
   .cod { margin: 6px 0; border: 1px solid #d5dbe4; border-radius: 6px; overflow: hidden; }
   .cod .arq { background: #eef2f7; font: 600 12px Consolas, "Cascadia Mono", monospace; padding: 3px 8px; color: #24364f; }
   .cod .arq span { font-weight: 400; color: #7a8597; }
-  pre { margin: 0; padding: 6px 8px; font: 11.6px/1.32 Consolas, "Cascadia Mono", Menlo, monospace; white-space: pre; overflow: hidden; background: #fbfcfe; }
+  pre { margin: 0; padding: 6px 8px; font: 10.8px/1.36 Consolas, "Cascadia Mono", Menlo, monospace; white-space: pre; overflow: hidden; background: #fbfcfe; }
   pre i { font-style: normal; color: #a0a8b6; }
   pre.log { font-size: 10.6px; white-space: pre-wrap; word-break: break-all; border: 1px solid #d5dbe4; border-radius: 6px; background: #fcfcf7; }
   .caixa { border: 1px solid #d5dbe4; border-radius: 8px; padding: 8px 12px; background: #f8fafc; }
@@ -336,9 +336,9 @@
       <p class="pequeno">O IMDTravel não tem como saber se um <code>/sell</code> omitido vendeu: o assento pode ficar vendido sem bônus (decisão de projeto: sem confirmação, sem bônus). O cliente precisa entender o 200.</p>
     </div>
     <div>
-      <!--CODIGO compra/CompraService.java 107-116-->
+      <!--CODIGO compra/CompraService.java 110-116-->
       <!--CODIGO compra/CompraService.java 159-166-->
-      <!--CODIGO compra/Degradacao.java 9-21-->
+      <!--CODIGO compra/Degradacao.java 11-21-->
     </div>
   </div>
 </section>
@@ -501,21 +501,23 @@
 <section class="slide" data-n="E1">
   <h1>4 · O mecanismo em ação (1/4) <small>logs da execução fault-tolerant-1, pelo X-Correlation-Id</small></h1>
   <h2>M1 · timeout de 800 ms no <code>/flight</code> em janela de Tempo, e a compra segue (201)</h2>
-  <!--TRECHO {{EXEC}}/fault-tolerant-1/trechos/M01-prazo-e-timeout.txt 11 .event != "chamada.enviada" and .event != "chamada.respondida" and .event != "requisicao.recebida" and (.event != "resposta.enviada" or .svc == "imdtravel")-->
+  <!--TRECHO {{EXEC}}/fault-tolerant-1/trechos/M01-prazo-e-timeout.txt 5 .event == "falha.disparada" or .event == "chamada.timeout" or .event == "voo.cache_usado" or .event == "compra.concluida" or (.event == "resposta.enviada" and .svc == "imdtravel")-->
   <h2>M2 · classificação: a mesma falha do <code>/bonus</code>, dois tipos, duas ações (<code>NAO_ENVIADA</code> → reenvio direto; <code>ENVIADA_SEM_RESPOSTA</code> → assentamento)</h2>
   <!--TRECHO {{EXEC}}/fault-tolerant-1/trechos/M02-classificacao-da-falha.txt 6 .event != "chamada.enviada" and .event != "chamada.respondida" and .event != "requisicao.recebida" and (.event != "resposta.enviada" or .svc == "imdtravel")-->
-  <h2>M3 · taxa rejeitada (Exchange corrompeu) → M5 último valor bom</h2>
-  <!--TRECHO {{EXEC}}/fault-tolerant-1/trechos/M03-validacao-da-taxa.txt 8 .event != "chamada.enviada" and .event != "chamada.respondida" and .event != "requisicao.recebida" and (.event != "resposta.enviada" or .svc == "imdtravel")-->
+  <h2>M3 · taxa corrompida pelo Exchange é rejeitada antes do cálculo</h2>
+  <!--TRECHO {{EXEC}}/fault-tolerant-1/trechos/M03-validacao-da-taxa.txt 2 .event == "falha.corrupcao" or .event == "taxa.rejeitada"-->
+  <h2>M5 · sem taxa válida (disjuntor <code>exchange</code> aberto): último valor bom, <code>rate-cached</code></h2>
+  <!--TRECHO {{EXEC}}/fault-tolerant-1/trechos/M05-ultimo-valor-bom.txt 6 .event == "falha.corrupcao" or .event == "taxa.rejeitada" or .event == "taxa.cache_usada" or .event == "compra.concluida" or (.event | tostring | startswith("disjuntor."))-->
 </section>
 
 <section class="slide" data-n="E2">
   <h1>4 · O mecanismo em ação (2/4)</h1>
   <h2>M4 · nova tentativa do <code>/convert</code></h2>
   <!--TRECHO {{EXEC}}/fault-tolerant-1/trechos/M04-nova-tentativa.txt 8 .event != "chamada.respondida" and .event != "requisicao.recebida" and (.event != "resposta.enviada" or .svc == "imdtravel") and (.event != "chamada.enviada" or .dep == "exchange")-->
-  <h2>M6 · <code>/flight</code> em quarentena: preço do cache (<code>flight-cached</code>) e a compra conclui</h2>
+  <h2>M6 · <code>/flight</code> sem resposta em 800 ms: preço do cache (<code>flight-cached</code>) e a compra conclui</h2>
   <!--TRECHO {{EXEC}}/fault-tolerant-1/trechos/M06-cache-do-voo.txt 7 .event != "chamada.enviada" and .event != "chamada.respondida" and .event != "requisicao.recebida" and (.event != "resposta.enviada" or .svc == "imdtravel")-->
   <h2>M7 · preenchimento pela resposta atrasada (cid <code>…-preenchimento</code>)</h2>
-  <!--TRECHO {{EXEC}}/fault-tolerant-1/trechos/M07-preenchimento.txt 8 .event == "chamada.timeout" or .event == "falha.aplicada" or (.event | tostring | startswith("voo.")) or .status != null-->
+  <!--TRECHO {{EXEC}}/fault-tolerant-1/trechos/M07-preenchimento.txt 8 .event == "chamada.timeout" or (.event == "falha.aplicada" and .endpoint == "/flight") or (.event | tostring | startswith("voo."))-->
 </section>
 
 <section class="slide" data-n="E3">
@@ -539,7 +541,7 @@
     </div>
     <div class="c40">
       <h2>M14 · <code>GET /status</code> durante a carga</h2>
-      <!--PRE {{EXEC}}/fault-tolerant-1/trechos/M14-status.txt 40-->
+      <!--PRE {{EXEC}}/fault-tolerant-1/trechos/M14-status.txt 36-->
     </div>
   </div>
 </section>
@@ -581,7 +583,7 @@
       <div class="caixa ruim">
         <h2 style="margin-top:2px">O que não melhorou como esperado, e por quê</h2>
         <ul class="pequeno">
-          <li><b>Menos 201 que a BASELINE em 2 de 3 execuções</b> (64 × 73, 88 × 56, 39 × 91). Quase todos os 500 da FT (50, 42 e 81) são o <b>disjuntor <code>airlineshub-sell</code> aberto</b>: 3 omissões abrem o disjuntor, que fica <b>10 s</b> recusando, embora a janela de Omissão dure 4 s. Com uma compra a cada 0,5 s, cada janela custa ~20 compras recusadas. <code>CB_OPEN_MS</code>=10000 foi medido na Parte 2 com o <code>cenario.sh</code> (1 compra/s, 5 compras) e se mostrou longo para esta carga. Foi a troca escolhida (500 honesto, sem vender, no lugar de vender às cegas), mas uma quarentena menor ou crescente para o <code>/sell</code> recuperaria parte dessas compras.</li>
+          <li><b>Menos 201 que a BASELINE em 2 de 3 execuções</b> (64 × 73, 88 × 56, 39 × 91). Quase todos os 500 da FT (50, 42 e 81) são o <b>disjuntor <code>airlineshub-sell</code> aberto</b>: 2 omissões em 4 chamadas abrem o disjuntor, que fica <b>10 s</b> recusando, embora a janela de Omissão dure 4 s. Com uma compra a cada 0,5 s, cada janela custa ~20 compras recusadas. <code>CB_OPEN_MS</code>=10000 foi medido na Parte 2 com o <code>cenario.sh</code> (1 compra/s, 5 compras) e se mostrou longo para esta carga. Foi a troca escolhida (500 honesto, sem vender, no lugar de vender às cegas), mas uma quarentena menor ou crescente para o <code>/sell</code> recuperaria parte dessas compras.</li>
           <li><b>Cache frio sob Tempo</b> (fault-tolerant-1: 13 × 500). O estado limpo zera o cache: as primeiras compras de um par sob Tempo não têm preço, e com o disjuntor do <code>/flight</code> aberto nem o preenchimento roda.</li>
           <li><b>19–30 compras com 200 <code>sale-unconfirmed</code></b>: o assento pode ter sido vendido e o cliente não sabe. A venda fica registrada, mas sem bônus, por decisão de projeto (sem confirmação, sem bônus).</li>
           <li><b>A nova tentativa (M4) ajuda pouco</b>: das 8–16 compras com taxa rejeitada, só 3–10 foram salvas por ela, porque a rejeição conta no disjuntor <code>exchange</code>, que abre com 2 rejeições em 4. O M5 cobriu o resto.</li>
