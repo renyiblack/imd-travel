@@ -14,7 +14,7 @@ YMAX=12  # segundos no eixo (acima disso, o ponto fica no topo, com um triângul
 echo "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"$W\" height=\"$H\" font-family=\"Segoe UI, Arial, sans-serif\" font-size=\"12\">"
 y0=0
 for d in "$@"; do
-    nome="$(jq -r '"\(.versao) · \(.commit[0:7])"' "$d/meta.json")"
+    nome="$(jq -r '"\(.versao)"' "$d/meta.json")"
     rot="$(basename "$d")"
     jq -r --slurpfile m "$d/meta.json" '
         ($m[0].compras) as $n | . as $c

@@ -77,7 +77,7 @@ São pontos de apoio, não texto para ler.
 - Mostrar `evidencias/falhas.env`: os mesmos `p` e `ttlSec` nas duas versões.
 - 150 compras, uma a cada 500 ms, **sem esperar a anterior**: as compras se sobrepõem.
 - O script tira o código da tag com `git archive`: trocar de versão é trocar o argumento.
-- Disparar a aba 1 e mostrar as linhas com o commit da tag e as falhas ligadas.
+- Disparar a aba 1 e mostrar as linhas com a tag e as falhas ligadas.
 
 ### 5. M1 e M2 (A)
 - M1, em `Prazo.timeoutPara`: cada chamada recebe o menor valor entre o próprio timeout e o que resta dos

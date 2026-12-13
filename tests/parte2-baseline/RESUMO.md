@@ -4,8 +4,8 @@ Medição feita em 2026-12-01, entre 20:52 e 21:05 UTC, numa só máquina (Windo
 28.5.1, compose v2.40.3, Git Bash, jq 1.8.2).
 
 **O que foi medido**
-- **Commit:** `b7afa15`. Só o compose (`parte2` + `FAULT_*`) e o `cenario.sh` mudaram. O código do
-  IMDTravel é byte a byte o da tag `BASELINE` (`624e47d`): `git diff BASELINE b7afa15 -- src pom.xml Dockerfile` vazio.
+- **Versão:** a da tag `BASELINE`. Só o compose (`parte2` + `FAULT_*`) e o `cenario.sh` mudaram. O código do
+  IMDTravel (`src`, `pom.xml`, `Dockerfile`) é byte a byte o da tag.
 - **IMDTravel:** `imdtravel-imdtravel:baseline`, construído localmente desse código (`sha256:f635bf63ce36…`).
 - **Dependências:** as imagens `parte2` do Docker Hub:
   - `gibeonufrn/imdtravel-airlineshub@sha256:93bdd9e56bb4…`
@@ -24,20 +24,20 @@ Legenda: **Cons.** = assentos consumidos no AirlinesHub · **Vendas** = linhas d
 **Bônus** = `entries` no `/points` · **Taxa fora** = vendas com taxa fora de [5,0 ; 6,0], devolvidas na
 resposta 201 / gravadas em `/sales` · **Tempo máx.** = maior `time_total` do curl.
 
-| Cenário (arquivo) | Commit · imagens | FAULT_* ligadas | Compras | 201 | 500 | Outros | Tempo máx. (s) | Cons. | Vendas | Bônus | Taxa fora (dev./grav.) | Propriedades violadas |
+| Cenário (arquivo) | Código · imagens | FAULT_* ligadas | Compras | 201 | 500 | Outros | Tempo máx. (s) | Cons. | Vendas | Bônus | Taxa fora (dev./grav.) | Propriedades violadas |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| normal (`normal.txt`) | b7afa15 · parte2 | nenhuma | 5 | 5 | 0 | 0 | 1,110 | 5 | 5 | 5 | 0 / 0 | nenhuma |
-| tempo, padrão (`tempo.txt`) | b7afa15 · parte2 | `FLIGHT_P=1 FLIGHT_TTL_SEC=3` | 5 | 5 | 0 | 0 | 4,187 | 5 | 5 | 5 | 0 / 0 | P7 |
-| tempo 1 8 (`tempo-1-8.txt`) | b7afa15 · parte2 | `FLIGHT_P=1 FLIGHT_TTL_SEC=8` | 5 | 5 | 0 | 0 | **9,045** | 5 | 5 | 5 | 0 / 0 | **P1**, P7 |
-| omissão (`omissao.txt`) | b7afa15 · parte2 | `SELL_P=1 SELL_TTL_SEC=5` | 5 | 0 | 5 | 0 | **5,227** | 5 | **0** | **0** | 0 / 0 | **P1**, **P4**, P7 |
-| resposta #1 (`resposta-1.txt`) | b7afa15 · parte2 | `CONVERT_P=1` (TTL 0) | 5 | 4 | 1 | 0 | 1,116 | 4 | 4 | 4 | **4 / 4** | **P2**, P6, P7 |
-| resposta #2 (`resposta-2.txt`) | b7afa15 · parte2 | `CONVERT_P=1` (TTL 0) | 5 | 4 | 1 | 0 | 1,016 | 4 | 4 | 4 | **4 / 4** | **P2**, P6, P7 |
-| resposta #3 (`resposta-3.txt`) | b7afa15 · parte2 | `CONVERT_P=1` (TTL 0) | 5 | 4 | 1 | 0 | 1,102 | 4 | 4 | 4 | **4 / 4** | **P2**, P6, P7 |
-| resposta, 20 compras (`resposta-20x-1.txt`) ¹ | b7afa15 · parte2 | `CONVERT_P=1` (TTL 0) | 20 | 17 | 3 | 0 | 1,109 | **18** | 17 | 17 | **17 / 17** | **P2**, **P4**, P6, P7 |
-| crash (`crash.txt`) | b7afa15 · parte2 | `BONUS_P=1 BONUS_TTL_SEC=10` | 5 | 0 | 5 | 0 | 0,909 | 5 | **0** | **0** | 0 / 0 | **P4**, **P5**, P7 |
-| AirlinesHub pausado (`pausa-airlineshub.txt`) ² | b7afa15 · parte2 | nenhuma | 3 | 0 | 0 | 3 (`000`) | **60,016** (corte do curl) | 3 | 3 | 3 | 0 / 0 | **P1**, P4, P7 |
-| Exchange pausado (`pausa-exchange.txt`) ² | b7afa15 · parte2 | nenhuma | 3 | 0 | 0 | 3 (`000`) | **60,009** (corte do curl) | 3 | 3 | 3 | 0 / 0 | **P1**, P4, P7 |
-| Fidelity pausado (`pausa-fidelity.txt`) ² | b7afa15 · parte2 | nenhuma | 3 | 0 | 0 | 3 (`000`) | **60,009** (corte do curl) | 3 | 3 | 3 | 0 / 0 | **P1**, P4, **P5**, P7 |
+| normal (`normal.txt`) | BASELINE · parte2 | nenhuma | 5 | 5 | 0 | 0 | 1,110 | 5 | 5 | 5 | 0 / 0 | nenhuma |
+| tempo, padrão (`tempo.txt`) | BASELINE · parte2 | `FLIGHT_P=1 FLIGHT_TTL_SEC=3` | 5 | 5 | 0 | 0 | 4,187 | 5 | 5 | 5 | 0 / 0 | P7 |
+| tempo 1 8 (`tempo-1-8.txt`) | BASELINE · parte2 | `FLIGHT_P=1 FLIGHT_TTL_SEC=8` | 5 | 5 | 0 | 0 | **9,045** | 5 | 5 | 5 | 0 / 0 | **P1**, P7 |
+| omissão (`omissao.txt`) | BASELINE · parte2 | `SELL_P=1 SELL_TTL_SEC=5` | 5 | 0 | 5 | 0 | **5,227** | 5 | **0** | **0** | 0 / 0 | **P1**, **P4**, P7 |
+| resposta #1 (`resposta-1.txt`) | BASELINE · parte2 | `CONVERT_P=1` (TTL 0) | 5 | 4 | 1 | 0 | 1,116 | 4 | 4 | 4 | **4 / 4** | **P2**, P6, P7 |
+| resposta #2 (`resposta-2.txt`) | BASELINE · parte2 | `CONVERT_P=1` (TTL 0) | 5 | 4 | 1 | 0 | 1,016 | 4 | 4 | 4 | **4 / 4** | **P2**, P6, P7 |
+| resposta #3 (`resposta-3.txt`) | BASELINE · parte2 | `CONVERT_P=1` (TTL 0) | 5 | 4 | 1 | 0 | 1,102 | 4 | 4 | 4 | **4 / 4** | **P2**, P6, P7 |
+| resposta, 20 compras (`resposta-20x-1.txt`) ¹ | BASELINE · parte2 | `CONVERT_P=1` (TTL 0) | 20 | 17 | 3 | 0 | 1,109 | **18** | 17 | 17 | **17 / 17** | **P2**, **P4**, P6, P7 |
+| crash (`crash.txt`) | BASELINE · parte2 | `BONUS_P=1 BONUS_TTL_SEC=10` | 5 | 0 | 5 | 0 | 0,909 | 5 | **0** | **0** | 0 / 0 | **P4**, **P5**, P7 |
+| AirlinesHub pausado (`pausa-airlineshub.txt`) ² | BASELINE · parte2 | nenhuma | 3 | 0 | 0 | 3 (`000`) | **60,016** (corte do curl) | 3 | 3 | 3 | 0 / 0 | **P1**, P4, P7 |
+| Exchange pausado (`pausa-exchange.txt`) ² | BASELINE · parte2 | nenhuma | 3 | 0 | 0 | 3 (`000`) | **60,009** (corte do curl) | 3 | 3 | 3 | 0 / 0 | **P1**, P4, P7 |
+| Fidelity pausado (`pausa-fidelity.txt`) ² | BASELINE · parte2 | nenhuma | 3 | 0 | 0 | 3 (`000`) | **60,009** (corte do curl) | 3 | 3 | 3 | 0 / 0 | **P1**, P4, **P5**, P7 |
 
 ¹ Execução extra, além das 3 pedidas. Nas 15 compras das três primeiras, a variante `rate=""` não foi
 sorteada. Esta rodada foi feita para verificar a hipótese da seção abaixo.
@@ -114,6 +114,6 @@ cerca de 20 ms, sem consumir assento. A variante `"5,50"` não foi sorteada em n
 - `./cenario.sh` foi rodado com `MANTER=1`, para que os logs do container com a falha pudessem ser
   coletados antes de ele ser recriado. Logo depois, o runner fez o mesmo que o `desligar_falha` do
   script: `docker compose up -d --wait <svc>`, `restart imdtravel` e `up --no-deps --wait imdtravel`.
-- As saídas foram gravadas sem os códigos de cor ANSI. Cada uma tem um cabeçalho com o comando, o commit, as
+- As saídas foram gravadas sem os códigos de cor ANSI. Cada uma tem um cabeçalho com o comando, a versão, as
   imagens e as `FAULT_*` em vigor.
 - `sales-final.json`: retrato do `GET /sales` no fim das medições, inclusive as vendas do `testes.sh` da E1.

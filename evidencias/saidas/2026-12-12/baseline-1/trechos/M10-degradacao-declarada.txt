@@ -1,5 +1,5 @@
 # M10 Degradação declarada (Marked Data)
-# Execução: BASELINE 624e47d · usuário p31797099727 · carga desde 2026-12-12T18:22:13.708Z
+# Execução: BASELINE · usuário p31797099727 · carga desde 2026-12-12T18:22:13.708Z
 # Evento característico: .event == "compra.concluida" and ((.degradations // []) | length) >= 2
 # Ocorrências na execução: 0
 

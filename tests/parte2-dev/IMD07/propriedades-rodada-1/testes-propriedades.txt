@@ -1,5 +1,5 @@
 # testes-propriedades.sh P1 P2 P3 P4 P5 P6 P7 C  (execução pp1796177614, saídas em tests/parte2-fault-tolerant/propriedades)
-# Commit: e23adc3  Início (UTC): 2026-12-02T02:13:34.222Z
+# Início (UTC): 2026-12-02T02:13:34.222Z
 # IMDTravel: imdtravel-imdtravel:parte2 sha256:413a98ea86436d6bca6ccc1ca0
 # IMDTravel env: CB_ENABLED=true 
 # airlineshub: FAULT_SELL_P=0 FAULT_FLIGHT_P=0 

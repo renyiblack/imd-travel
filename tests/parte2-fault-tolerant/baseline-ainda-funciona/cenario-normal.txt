@@ -1,4 +1,4 @@
-# ./cenario.sh normal no worktree da BASELINE (COMPOSE_PROJECT_NAME=imdbaseline; cenario.sh copiado de e23adc3 só para esta execução)
+# ./cenario.sh normal no worktree da BASELINE (COMPOSE_PROJECT_NAME=imdbaseline; cenario.sh copiado da Parte 2 só para esta execução)
 
 == Cenário: normal
    5 compras de IMD200 em 2026-12-05 para o usuário cen1796181498, uma a cada 1 s

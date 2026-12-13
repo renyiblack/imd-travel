@@ -37,7 +37,7 @@ case "$VERSAO" in
     -h|--help) uso 0 ;;
     *) echo "versão desconhecida: '$VERSAO' (use BASELINE ou FAULT-TOLERANT)" >&2; uso 2 ;;
 esac
-COMMIT="$(git -C "$RAIZ" rev-parse --verify --quiet "refs/tags/$VERSAO^{commit}")" \
+git -C "$RAIZ" rev-parse --verify --quiet "refs/tags/$VERSAO^{commit}" >/dev/null \
     || { echo "a tag $VERSAO não existe neste clone (git fetch --tags)" >&2; exit 2; }
 ROTULO="$(echo "$VERSAO" | tr 'A-Z' 'a-z')"
 
@@ -97,7 +97,7 @@ limpar() {
 trap 'echo; echo "interrompido"; limpar; exit 130' INT TERM
 
 titulo "Parte 3 — execução da $VERSAO com as quatro falhas ligadas"
-linha "tag $VERSAO → commit $COMMIT"
+linha "tag $VERSAO"
 linha "saída em $SAIDA"
 linha "falhas: flight p=$FAULT_FLIGHT_P ttl=$FAULT_FLIGHT_TTL_SEC · sell p=$FAULT_SELL_P ttl=$FAULT_SELL_TTL_SEC · convert p=$FAULT_CONVERT_P ttl=$FAULT_CONVERT_TTL_SEC · bonus p=$FAULT_BONUS_P ttl=$FAULT_BONUS_TTL_SEC"
 linha "carga: $COMPRAS compras, uma a cada $INTERVALO_MS ms; assentamento $ASSENTAMENTO_S s; curl --max-time $MAX_TIME_S"
@@ -236,14 +236,14 @@ for s in airlineshub exchange fidelity imdtravel; do
 done
 linha "logs: $(cat "$SAIDA"/logs/*.jsonl | wc -l | tr -d ' ') linhas JSON"
 
-jq -n --arg versao "$VERSAO" --arg commit "$COMMIT" --arg usuario "$USUARIO" --arg prefixo "$PREFIXO" \
+jq -n --arg versao "$VERSAO" --arg usuario "$USUARIO" --arg prefixo "$PREFIXO" \
     --arg inicioCarga "$INICIO_CARGA" --arg fimDisparos "$FIM_DISPAROS" --arg fimCarga "$FIM_CARGA" \
     --arg fimAssentamento "$FIM_ASSENTAMENTO" --argjson compras "$COMPRAS" --argjson intervaloMs "$INTERVALO_MS" \
     --argjson assentamentoS "$ASSENTAMENTO_S" --argjson maxTimeS "$MAX_TIME_S" --argjson assentos "$ASSENTOS" \
     --argjson pares "$NPARES" \
     --arg falhas "$(grep '^FAULT_' "$FALHAS_ENV" | tr -d '\r' | sed 's/[[:space:]]*#.*//')" \
     --arg maquina "$(sed -n 's/^máquina: //p' "$SAIDA/ambiente.txt")" \
-    '{versao:$versao, commit:$commit, usuario:$usuario, prefixo:$prefixo, inicioCarga:$inicioCarga,
+    '{versao:$versao, usuario:$usuario, prefixo:$prefixo, inicioCarga:$inicioCarga,
       fimDisparos:$fimDisparos, fimCarga:$fimCarga, fimAssentamento:$fimAssentamento, compras:$compras,
       intervaloMs:$intervaloMs, assentamentoS:$assentamentoS, maxTimeS:$maxTimeS, assentosPorPar:$assentos,
       pares:$pares, prazoS:5, rateMin:5.0, rateMax:6.0,

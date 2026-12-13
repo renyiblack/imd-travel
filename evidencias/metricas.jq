@@ -63,7 +63,7 @@ $meta[0] as $m
 | ($status | map(select(.http == "200") | .corpo)) as $ST
 
 | {
-    versao: $m.versao, commit: $m.commit, usuario: $m.usuario, inicioCarga: $m.inicioCarga,
+    versao: $m.versao, usuario: $m.usuario, inicioCarga: $m.inicioCarga,
     falhas: $m.falhas,
     compras: {
       tentadas: ($C | length),

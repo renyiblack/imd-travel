@@ -1,5 +1,5 @@
 # M13 Disjuntor por dependência, Resilience4j (Quarantine; Leaky Bucket Counter)
-# Execução: FAULT-TOLERANT 612c98f · usuário p31797100976
+# Execução: FAULT-TOLERANT · usuário p31797100976
 # Eventos disjuntor.* em toda a execução, por disjuntor e tipo:
 #         3 airlineshub-flight disjuntor.aberto
 #        48 airlineshub-flight disjuntor.chamada_recusada

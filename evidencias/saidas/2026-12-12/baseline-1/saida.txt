@@ -1,6 +1,6 @@
 
 == Parte 3 — execução da BASELINE com as quatro falhas ligadas
-   tag BASELINE → commit 624e47dbceaf7c50a23451f7688aef81444c0e96
+   tag BASELINE
    saída em /c/Users/Arthu/imd-travel/evidencias/saidas/2026-12-12/baseline-1
    falhas: flight p=0.05 ttl=6 · sell p=0.05 ttl=4 · convert p=0.25 ttl=0 · bonus p=0.05 ttl=5
    carga: 150 compras, uma a cada 500 ms; assentamento 120 s; curl --max-time 60
@@ -46,7 +46,7 @@
 == Encerrando (down -v)
 
 == Métricas (/c/Users/Arthu/imd-travel/evidencias/saidas/2026-12-12/baseline-1/metricas.json)
-   versão                          BASELINE (624e47d)
+   versão                          BASELINE
    compras tentadas / 201          150 / 73
    respostas por código            201=73  500=77
    concorrência máxima             16

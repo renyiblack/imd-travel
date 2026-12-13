@@ -1,5 +1,5 @@
 # M14 GET /status (estado dos mecanismos)
-# Execução: FAULT-TOLERANT 612c98f · usuário p31797100976
+# Execução: FAULT-TOLERANT · usuário p31797100976
 # Consultas: 94 (uma a cada STATUS_A_CADA_S); respostas por código HTTP:
 #        94 200
 

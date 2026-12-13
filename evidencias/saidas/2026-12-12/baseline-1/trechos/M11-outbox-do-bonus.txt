@@ -1,5 +1,5 @@
 # M11 Outbox do bônus e reenvio pelo worker (Deferrable Work; Roll-Forward)
-# Execução: BASELINE 624e47d · usuário p31797099727 · carga desde 2026-12-12T18:22:13.708Z
+# Execução: BASELINE · usuário p31797099727 · carga desde 2026-12-12T18:22:13.708Z
 # Evento característico: .event == "bonus.entregue" and .origem == "reenviado"
 # Ocorrências na execução: 0
 

@@ -1,5 +1,5 @@
 # M13 Disjuntor por dependência, Resilience4j (Quarantine; Leaky Bucket Counter)
-# Execução: BASELINE 624e47d · usuário p31797099727
+# Execução: BASELINE · usuário p31797099727
 # Eventos disjuntor.* em toda a execução, por disjuntor e tipo:
 
 (nenhum disjuntor abriu nesta execução)

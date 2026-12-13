@@ -1,5 +1,5 @@
 # M1 Prazo global e timeout por chamada (Watchdog; Realistic Threshold)
-# Execução: BASELINE 624e47d · usuário p31797100727 · carga desde 2026-12-12T18:38:52.405Z
+# Execução: BASELINE · usuário p31797100727 · carga desde 2026-12-12T18:38:52.405Z
 # Evento característico: (.event == "chamada.timeout" and .op == "GET /flight") or .event == "prazo.esgotado" or .event == "chamada.nao_iniciada"
 # Ocorrências na execução: 0
 

@@ -23,7 +23,7 @@ rm -f "$TMP"
 
 printf '\n== Métricas (%s)\n' "$D/metricas.json"
 jq -r '
-  "   versão                          \(.versao) (\(.commit[0:7]))",
+  "   versão                          \(.versao)",
   "   compras tentadas / 201          \(.compras.tentadas) / \(.compras.concluidas201)",
   "   respostas por código            \(.compras.porCodigo | to_entries | map("\(.key)=\(.value)") | join("  "))",
   "   concorrência máxima             \(.compras.concorrenciaMax)",

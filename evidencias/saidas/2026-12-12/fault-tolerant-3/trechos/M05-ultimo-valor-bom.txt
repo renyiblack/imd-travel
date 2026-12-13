@@ -1,5 +1,5 @@
 # M5 Último valor bom da taxa (Checkpoint)
-# Execução: FAULT-TOLERANT 612c98f · usuário p31797100976 · carga desde 2026-12-12T18:43:01.456Z
+# Execução: FAULT-TOLERANT · usuário p31797100976 · carga desde 2026-12-12T18:43:01.456Z
 # Evento característico: .event == "taxa.cache_usada"
 # Ocorrências na execução: 123
 

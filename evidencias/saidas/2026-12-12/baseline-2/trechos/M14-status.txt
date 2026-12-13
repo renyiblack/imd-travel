@@ -1,5 +1,5 @@
 # M14 GET /status (estado dos mecanismos)
-# Execução: BASELINE 624e47d · usuário p31797100224
+# Execução: BASELINE · usuário p31797100224
 # Consultas: 94 (uma a cada STATUS_A_CADA_S); respostas por código HTTP:
 #        94 404
 

@@ -1,5 +1,5 @@
 # M9 /sell nunca repetido e 200 sale-unconfirmed (Limit Retries; Marked Data)
-# Execução: BASELINE 624e47d · usuário p31797100224 · carga desde 2026-12-12T18:30:29.149Z
+# Execução: BASELINE · usuário p31797100224 · carga desde 2026-12-12T18:30:29.149Z
 # Evento característico: .event == "venda.nao_confirmada"
 # Ocorrências na execução: 0
 

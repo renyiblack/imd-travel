@@ -41,7 +41,7 @@ trecho() {  # trecho <arquivo> <título> <filtro-do-evento>
     cid="$(primeiro_cid "$filtro")"
     {
         echo "# $tit"
-        echo "# Execução: $(jq -r '"\(.versao) \(.commit[0:7]) · usuário \(.usuario) · carga desde \(.inicioCarga)"' "$D/meta.json")"
+        echo "# Execução: $(jq -r '"\(.versao) · usuário \(.usuario) · carga desde \(.inicioCarga)"' "$D/meta.json")"
         echo "# Evento característico: $filtro"
         echo "# Ocorrências na execução: $(jq -c "select($filtro)" "$LOGS" | wc -l | tr -d ' ')"
         echo
@@ -54,7 +54,7 @@ trecho M01-prazo-e-timeout.txt "M1 Prazo global e timeout por chamada (Watchdog;
 # M2: um exemplo de cada tipo de falha e o que a compra fez com ele (a classificação decide).
 {
     echo "# M2 Ponto único de chamada e classificação da falha (Error Containment Barrier)"
-    echo "# Execução: $(jq -r '"\(.versao) \(.commit[0:7]) · usuário \(.usuario)"' "$D/meta.json")"
+    echo "# Execução: $(jq -r '"\(.versao) · usuário \(.usuario)"' "$D/meta.json")"
     echo "# Falhas classificadas na execução, por tipo (eventos com o campo tipo no IMDTravel):"
     jq -r 'select(.svc == "imdtravel" and .tipo != null) | "\(.event) \(.tipo)"' "$LOGS" | tr -d '\r' | sort | uniq -c | sed 's/^/#   /'
     echo
@@ -103,7 +103,7 @@ if [ -z "$cid" ]; then
 fi
 {
     echo "# M4 Nova tentativa do /convert (Riding Over Transients)"
-    echo "# Execução: $(jq -r '"\(.versao) \(.commit[0:7]) · usuário \(.usuario)"' "$D/meta.json")"
+    echo "# Execução: $(jq -r '"\(.versao) · usuário \(.usuario)"' "$D/meta.json")"
     echo "# Ocorrências: 2ª tentativa $(jq -c 'select(.event == "taxa.rejeitada" and .tentativa == 2)' "$LOGS" | wc -l | tr -d ' ') vez(es) rejeitada; 1ª tentativa rejeitada em compra $(jq -c 'select(.event == "taxa.rejeitada" and .tentativa == 1 and .origem == "compra")' "$LOGS" | wc -l | tr -d ' ') vez(es)"
     echo "# Critério: $criterio"
     echo
@@ -116,7 +116,7 @@ nome="$(jq -r 'select(.event == "disjuntor.aberto") | .disjuntor' "$LOGS" | tr -
 [ -n "$nome" ] || nome="$(jq -r 'select(.event == "disjuntor.aberto") | .disjuntor' "$LOGS" | tr -d '\r' | head -1)"
 {
     echo "# M13 Disjuntor por dependência, Resilience4j (Quarantine; Leaky Bucket Counter)"
-    echo "# Execução: $(jq -r '"\(.versao) \(.commit[0:7]) · usuário \(.usuario)"' "$D/meta.json")"
+    echo "# Execução: $(jq -r '"\(.versao) · usuário \(.usuario)"' "$D/meta.json")"
     echo "# Eventos disjuntor.* em toda a execução, por disjuntor e tipo:"
     jq -r 'select(.event | startswith("disjuntor.")) | "\(.disjuntor) \(.event)"' "$LOGS" | sort | uniq -c | sed 's/^/#   /'
     echo
@@ -132,7 +132,7 @@ nome="$(jq -r 'select(.event == "disjuntor.aberto") | .disjuntor' "$LOGS" | tr -
 # M14: /status com o maior número de disjuntores abertos (e, no empate, mais bônus pendentes).
 {
     echo "# M14 GET /status (estado dos mecanismos)"
-    echo "# Execução: $(jq -r '"\(.versao) \(.commit[0:7]) · usuário \(.usuario)"' "$D/meta.json")"
+    echo "# Execução: $(jq -r '"\(.versao) · usuário \(.usuario)"' "$D/meta.json")"
     echo "# Consultas: $(wc -l < "$D/status.jsonl" | tr -d ' ') (uma a cada STATUS_A_CADA_S); respostas por código HTTP:"
     jq -r .http "$D/status.jsonl" | sort | uniq -c | sed 's/^/#   /'
     echo

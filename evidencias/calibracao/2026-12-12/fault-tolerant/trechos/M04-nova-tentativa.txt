@@ -1,5 +1,5 @@
 # M4 Nova tentativa do /convert (Riding Over Transients)
-# Execução: FAULT-TOLERANT 612c98f · usuário p31797099194
+# Execução: FAULT-TOLERANT · usuário p31797099194
 # Ocorrências: 2ª tentativa 1 vez(es) rejeitada; 1ª tentativa rejeitada em compra 12 vez(es)
 # Critério: taxa rejeitada na tentativa 1 e compra concluída SEM rate-cached (a 2ª tentativa salvou)
 

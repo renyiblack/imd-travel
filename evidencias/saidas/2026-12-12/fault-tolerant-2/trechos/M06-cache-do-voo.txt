@@ -1,5 +1,5 @@
 # M6 Cache do preço do voo (Checkpoint)
-# Execução: FAULT-TOLERANT 612c98f · usuário p31797100483 · carga desde 2026-12-12T18:34:49.064Z
+# Execução: FAULT-TOLERANT · usuário p31797100483 · carga desde 2026-12-12T18:34:49.064Z
 # Evento característico: .event == "voo.cache_usado"
 # Ocorrências na execução: 91
 

@@ -1,5 +1,5 @@
 # M3 Validação da taxa (Complete Parameter Checking)
-# Execução: FAULT-TOLERANT 612c98f · usuário p31797099980 · carga desde 2026-12-12T18:26:26.158Z
+# Execução: FAULT-TOLERANT · usuário p31797099980 · carga desde 2026-12-12T18:26:26.158Z
 # Evento característico: .event == "taxa.rejeitada" and .origem == "compra"
 # Ocorrências na execução: 10
 

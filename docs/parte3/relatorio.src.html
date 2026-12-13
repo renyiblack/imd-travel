@@ -62,7 +62,7 @@
   <h1>IMDTravel: explicar e demonstrar a tolerância a falhas</h1>
   <div class="linha"></div>
   <p>Equipe: Arthur Vinicius e Victor Morais</p>
-  <p>Versões comparadas: tag <b>BASELINE</b> (<code>624e47d</code>) × tag <b>FAULT-TOLERANT</b> (<code>612c98f</code>)</p>
+  <p>Versões comparadas: tag <b>BASELINE</b> × tag <b>FAULT-TOLERANT</b></p>
   <p>Execuções: <code>evidencias/executar.sh</code> · as quatro falhas ligadas ao mesmo tempo · 150 compras por execução</p>
   <p style="margin-top:22px;font-size:16px;color:#bcd3f2">Vídeo: <!--INCLUI docs/parte3/link-video.txt--></p>
 </section>
@@ -605,7 +605,7 @@
     <tr><td>Saídas das execuções</td><td><code>{{EXEC}}/&lt;versao&gt;-&lt;n&gt;/</code>: <code>saida.txt</code>, <code>compras.jsonl</code>, <code>sales.json</code>, <code>points.json</code>, <code>estoque.jsonl</code>, <code>status.jsonl</code>, <code>logs/*.jsonl</code>, <code>metricas.json</code></td></tr>
     <tr><td>Evidência de cada mecanismo (log com <code>X-Correlation-Id</code>, <code>/status</code>)</td><td><code>{{EXEC}}/fault-tolerant-&lt;n&gt;/trechos/M01…M14</code> (gerados por <code>evidencias/extrair-trechos.sh</code>)</td></tr>
     <tr><td>Calibração dos parâmetros de falha</td><td><code>evidencias/calibracao/2026-12-12/</code></td></tr>
-    <tr><td>Tags</td><td><code>BASELINE</code> → <code>624e47d</code> e <code>FAULT-TOLERANT</code> → <code>612c98f</code>, intactas; o runner as usa com <code>git archive</code></td></tr>
+    <tr><td>Tags</td><td><code>BASELINE</code> e <code>FAULT-TOLERANT</code>, intactas; o runner as usa com <code>git archive</code></td></tr>
   </table>
 </section>
 

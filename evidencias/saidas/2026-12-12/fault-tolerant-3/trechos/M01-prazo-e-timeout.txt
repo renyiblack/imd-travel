@@ -1,5 +1,5 @@
 # M1 Prazo global e timeout por chamada (Watchdog; Realistic Threshold)
-# Execução: FAULT-TOLERANT 612c98f · usuário p31797100976 · carga desde 2026-12-12T18:43:01.456Z
+# Execução: FAULT-TOLERANT · usuário p31797100976 · carga desde 2026-12-12T18:43:01.456Z
 # Evento característico: (.event == "chamada.timeout" and .op == "GET /flight") or .event == "prazo.esgotado" or .event == "chamada.nao_iniciada"
 # Ocorrências na execução: 9
 

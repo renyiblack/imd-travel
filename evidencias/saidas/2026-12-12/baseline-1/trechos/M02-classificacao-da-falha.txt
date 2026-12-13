@@ -1,5 +1,5 @@
 # M2 Ponto único de chamada e classificação da falha (Error Containment Barrier)
-# Execução: BASELINE 624e47d · usuário p31797099727
+# Execução: BASELINE · usuário p31797099727
 # Falhas classificadas na execução, por tipo (eventos com o campo tipo no IMDTravel):
 
 # NAO_ENVIADA: a primeira compra com essa classificação () e a resposta que ela deu:

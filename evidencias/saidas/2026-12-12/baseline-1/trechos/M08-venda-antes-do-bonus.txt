@@ -1,5 +1,5 @@
 # M8 Venda gravada antes do /bonus
-# Execução: BASELINE 624e47d · usuário p31797099727 · carga desde 2026-12-12T18:22:13.708Z
+# Execução: BASELINE · usuário p31797099727 · carga desde 2026-12-12T18:22:13.708Z
 # Evento característico: .event == "compra.concluida" and ((.degradations // []) | index("bonus-pending"))
 # Ocorrências na execução: 0
 

@@ -1,5 +1,5 @@
 # M7 Preenchimento do cache pela resposta atrasada
-# Execução: FAULT-TOLERANT 612c98f · usuário p31797099194 · carga desde 2026-12-12T18:13:19.514Z
+# Execução: FAULT-TOLERANT · usuário p31797099194 · carga desde 2026-12-12T18:13:19.514Z
 # Evento característico: .event == "voo.preenchido"
 # Ocorrências na execução: 4
 

@@ -1,5 +1,5 @@
 # M2 Ponto único de chamada e classificação da falha (Error Containment Barrier)
-# Execução: FAULT-TOLERANT 612c98f · usuário p31797099980
+# Execução: FAULT-TOLERANT · usuário p31797099980
 # Falhas classificadas na execução, por tipo (eventos com o campo tipo no IMDTravel):
 #         1 bonus.pendente_registrado ENVIADA_SEM_RESPOSTA
 #        36 bonus.pendente_registrado NAO_ENVIADA

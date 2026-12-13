@@ -1,5 +1,5 @@
 # M9 /sell nunca repetido e 200 sale-unconfirmed (Limit Retries; Marked Data)
-# Execução: FAULT-TOLERANT 612c98f · usuário p31797099194 · carga desde 2026-12-12T18:13:19.514Z
+# Execução: FAULT-TOLERANT · usuário p31797099194 · carga desde 2026-12-12T18:13:19.514Z
 # Evento característico: .event == "venda.nao_confirmada"
 # Ocorrências na execução: 13
 

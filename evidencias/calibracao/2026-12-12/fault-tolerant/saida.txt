@@ -1,6 +1,6 @@
 
 == Parte 3 — execução da FAULT-TOLERANT com as quatro falhas ligadas
-   tag FAULT-TOLERANT → commit 612c98f35201aea4b8fadcaa5aba42fc0008e950
+   tag FAULT-TOLERANT
    saída em /c/Users/Arthu/AppData/Local/Temp/claude/s/527466726157/scratchpad/cal-ft
    falhas: flight p=0.05 ttl=6 · sell p=0.03 ttl=4 · convert p=0.25 ttl=0 · bonus p=0.03 ttl=5
    carga: 150 compras, uma a cada 500 ms; assentamento 120 s; curl --max-time 60
@@ -47,7 +47,7 @@
 == Encerrando (down -v)
 
 == Métricas (/c/Users/Arthu/AppData/Local/Temp/claude/s/527466726157/scratchpad/cal-ft/metricas.json)
-   versão                          FAULT-TOLERANT (612c98f)
+   versão                          FAULT-TOLERANT
    compras tentadas / 201          150 / 79
    respostas por código            200=13  201=79  500=58
    concorrência máxima             6

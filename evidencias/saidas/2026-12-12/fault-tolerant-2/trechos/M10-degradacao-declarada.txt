@@ -1,5 +1,5 @@
 # M10 Degradação declarada (Marked Data)
-# Execução: FAULT-TOLERANT 612c98f · usuário p31797100483 · carga desde 2026-12-12T18:34:49.064Z
+# Execução: FAULT-TOLERANT · usuário p31797100483 · carga desde 2026-12-12T18:34:49.064Z
 # Evento característico: .event == "compra.concluida" and ((.degradations // []) | length) >= 2
 # Ocorrências na execução: 65
 
