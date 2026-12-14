@@ -20,7 +20,7 @@ são serviços externos ("caixas-pretas"), usados a partir das imagens publicada
 - **Relatório (slides em PDF):** [docs/parte3/relatorio.pdf](docs/parte3/relatorio.pdf). A fonte é
   `docs/parte3/relatorio.src.html`, e `./docs/parte3/gerar.sh` refaz o HTML e o PDF. Os trechos de código
   vêm direto da tag FAULT-TOLERANT, e as tabelas e os logs vêm de `evidencias/saidas/`.
-- **Vídeo:** _a publicar_ (roteiro em [docs/parte3/roteiro-video.md](docs/parte3/roteiro-video.md)).
+- **Vídeo:** [pasta no Google Drive](https://drive.google.com/drive/folders/15Z5MACSqiEIqoDTd6tH9g3i6ZODoRWgq?usp=sharing) (roteiro em [docs/parte3/roteiro-video.md](docs/parte3/roteiro-video.md)).
 - **Scripts e saídas:** [`evidencias/`](evidencias/). Nenhum código do IMDTravel mudou: as duas versões
   são executadas a partir das próprias tags.
 
