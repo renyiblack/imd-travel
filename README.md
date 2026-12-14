@@ -8,7 +8,7 @@ são serviços externos ("caixas-pretas"), usados a partir das imagens publicada
 |---|---|---|
 | Parte 1 | `BASELINE` | O IMDTravel sem nenhum mecanismo de tolerância a falhas (seções abaixo de "Parte 1"). |
 | Parte 2 | `FAULT-TOLERANT` | As dependências passam a falhar, e o IMDTravel tolera essas falhas: **[docs/parte2.md](docs/parte2.md)**. |
-| Parte 3 | (as duas) | As duas tags executadas e comparadas com as quatro falhas ligadas: **[docs/parte3/relatorio.pdf](docs/parte3/relatorio.pdf)** e [`evidencias/`](evidencias/). |
+| Parte 3 | (as duas) | As duas tags executadas e comparadas com as quatro falhas ligadas: **[docs/parte3/relatorio.pdf](docs/parte3/relatorio.pdf)** e [`evidencias/saidas/2026-12-12/`](evidencias/saidas/2026-12-12/). |
 
 ## Equipe
 
@@ -17,12 +17,14 @@ são serviços externos ("caixas-pretas"), usados a partir das imagens publicada
 
 ## Parte 3 — explicar e demonstrar (as duas tags, com as quatro falhas ligadas)
 
-- **Relatório (slides em PDF):** [docs/parte3/relatorio.pdf](docs/parte3/relatorio.pdf). A fonte é
-  `docs/parte3/relatorio.src.html`, e `./docs/parte3/gerar.sh` refaz o HTML e o PDF. Os trechos de código
-  vêm direto da tag FAULT-TOLERANT, e as tabelas e os logs vêm de `evidencias/saidas/`.
-- **Vídeo:** [pasta no Google Drive](https://drive.google.com/drive/folders/15Z5MACSqiEIqoDTd6tH9g3i6ZODoRWgq?usp=sharing) (roteiro em [docs/parte3/roteiro-video.md](docs/parte3/roteiro-video.md)).
-- **Scripts e saídas:** [`evidencias/`](evidencias/). Nenhum código do IMDTravel mudou: as duas versões
-  são executadas a partir das próprias tags.
+- **Relatório (slides em PDF):** [docs/parte3/relatorio.pdf](docs/parte3/relatorio.pdf). Os trechos de código vêm direto
+  da tag FAULT-TOLERANT, e as tabelas e os logs, de
+  [`evidencias/saidas/2026-12-12/`](evidencias/saidas/2026-12-12/).
+- **Vídeo:** [pasta no Google Drive](https://drive.google.com/drive/folders/15Z5MACSqiEIqoDTd6tH9g3i6ZODoRWgq?usp=sharing).
+- **Scripts:** [`evidencias/`](evidencias/). Nenhum código do IMDTravel mudou: as duas versões são
+  executadas a partir das próprias tags.
+- **Saídas das execuções:** [`evidencias/saidas/2026-12-12/`](evidencias/saidas/2026-12-12/), com três execuções
+  de cada versão. Cada pasta tem a saída do script, os logs e os trechos usados como evidência.
 
 ### Como rodar contra cada versão
 
@@ -67,15 +69,13 @@ de log por mecanismo (`trechos/Mxx-*.txt`), e o `resumo.sh <pasta>` monta a tabe
 | Crash | `POST /bonus` (Fidelity) | 0,05 | 5 |
 
 A carga é de 150 compras, uma a cada 500 ms, com `curl --max-time 60` e assentamento de 120 s. Os valores
-de `p` e `ttlSec` saíram de uma calibração, guardada em
-[`evidencias/calibracao/`](evidencias/calibracao/). Nela, com `p`=0,03 a Omissão e o Crash abriram só duas
-janelas cada, e por isso esses dois passaram a 0,05. Os parâmetros do IMDTravel são os da própria tag
-(ver a Parte 2).
+de `p` e `ttlSec` foram escolhidos para que cada falha aconteça várias vezes em cada execução. Os parâmetros
+do IMDTravel são os da própria tag (ver a Parte 2).
 
 ### Resultado (mediana de 3 execuções de cada versão)
 
 Tabela completa, com cada execução, em
-[`evidencias/saidas/2026-12-12/RESUMO.md`](evidencias/saidas/2026-12-12/RESUMO.md). Calibração e execuções
+[`evidencias/saidas/2026-12-12/RESUMO.md`](evidencias/saidas/2026-12-12/RESUMO.md). Todas as execuções
 na mesma máquina: Windows 11 com Docker Desktop (WSL2), com 8 CPUs e 12 GB para o Docker.
 
 | Métrica (150 compras por execução) | BASELINE | FAULT-TOLERANT |
