@@ -1,0 +1,168 @@
+{
+  "versao": "FAULT-TOLERANT",
+  "usuario": "p31797100483",
+  "inicioCarga": "2026-12-12T18:34:49.064Z",
+  "falhas": {
+    "FAULT_FLIGHT_P": 0.05,
+    "FAULT_FLIGHT_TTL_SEC": 6,
+    "FAULT_SELL_P": 0.05,
+    "FAULT_SELL_TTL_SEC": 4,
+    "FAULT_CONVERT_P": 0.25,
+    "FAULT_CONVERT_TTL_SEC": 0,
+    "FAULT_BONUS_P": 0.05,
+    "FAULT_BONUS_TTL_SEC": 5
+  },
+  "compras": {
+    "tentadas": 150,
+    "concluidas201": 88,
+    "concluidas201ComValorValido": 88,
+    "porCodigo": {
+      "200": 19,
+      "201": 88,
+      "500": 43
+    },
+    "semResposta": 0,
+    "concorrenciaMax": 6,
+    "erros": {
+      "dependency-failure": 43
+    },
+    "degradacoes": {
+      "flight-cached": 11,
+      "flight-cached+bonus-pending": 12,
+      "flight-cached+rate-cached": 29,
+      "flight-cached+rate-cached+bonus-pending": 10,
+      "flight-cached+rate-cached+sale-unconfirmed": 7,
+      "flight-cached+sale-unconfirmed": 1,
+      "nenhuma": 7,
+      "rate-cached": 5,
+      "rate-cached+bonus-pending": 14,
+      "rate-cached+sale-unconfirmed": 9,
+      "sale-unconfirmed": 2
+    }
+  },
+  "tempoS": {
+    "media": 0.726,
+    "p95": 2.517,
+    "max": 2.538,
+    "media201": 0.719,
+    "p95_201": 1.346,
+    "acimaDoPrazo": 0
+  },
+  "vendas": {
+    "registradas": 107,
+    "porStatus": {
+      "confirmed": 88,
+      "unconfirmed": 19
+    },
+    "invalidasEmSales": 0,
+    "exemplosInvalidas": [],
+    "invalidasDevolvidas": 0
+  },
+  "assentos": {
+    "consumidosEstoque": 107,
+    "paresLidos": 21,
+    "vendidosPeloLog": 107,
+    "confirmados201": 88,
+    "omitidos": 19,
+    "semVendaRegistrada": 0,
+    "semVendaPorEstoque": 0,
+    "sellMaxPorCid": 1
+  },
+  "bonus": {
+    "devidos": 88,
+    "creditados": 88,
+    "entradas": 88,
+    "duplicados": 0,
+    "devidosSemCredito": 0,
+    "creditadosSemConfirmacao": 0,
+    "pendentesNoFim": 0
+  },
+  "propriedades": {
+    "P1_acimaDoPrazo": 0,
+    "P2_comprasComValorInvalido": 0,
+    "P3_cidsComMaisDeUmSell": 0,
+    "P4_erroComAssentoVendido": 0,
+    "P4_201SemVendaConfirmada": 0,
+    "P5_bonusFaltando": 0,
+    "P5_bonusDuplicados": 0,
+    "P6_cacheAcimaDaIdade": 0
+  },
+  "falhasInjetadas": {
+    "janelasAbertas": {
+      "airlineshub /flight": 4,
+      "airlineshub /sell": 3,
+      "exchange /convert": 24,
+      "fidelity /bonus": 1
+    },
+    "corrupcoesDaTaxa": {
+      "absurdo": 5,
+      "nao_numerico": 8,
+      "negativo": 2,
+      "zero": 9
+    },
+    "crashesDoFidelity": 1,
+    "requisicoesAfetadas": {
+      "airlineshub /flight": 16,
+      "airlineshub /sell": 19,
+      "exchange /convert": 24,
+      "fidelity /bonus": 1
+    }
+  },
+  "chamadasRecebidas": {
+    "total": {
+      "airlineshub /flight": 74,
+      "airlineshub /sell": 107,
+      "exchange /convert": 87,
+      "fidelity /bonus": 89,
+      "fidelity /points": 2
+    },
+    "dasCompras": {
+      "airlineshub /flight": 74,
+      "airlineshub /sell": 107,
+      "exchange /convert": 60,
+      "fidelity /bonus": 89,
+      "fidelity /points": 2
+    },
+    "segundoPlano": {
+      "exchange /convert": 27
+    }
+  },
+  "mecanismos": {
+    "eventos": {
+      "bonus.aguardando_assentamento": 1,
+      "bonus.consulta_falhou": 1,
+      "bonus.entregue": 36,
+      "bonus.pendente": 36,
+      "bonus.pendente_registrado": 36,
+      "chamada.timeout": 22,
+      "disjuntor.aberto": 18,
+      "disjuntor.chamada_recusada": 263,
+      "disjuntor.fechado": 13,
+      "disjuntor.meio_aberto": 16,
+      "taxa.cache_usada": 107,
+      "taxa.rejeitada": 24,
+      "venda.nao_confirmada": 19,
+      "voo.cache_usado": 91,
+      "voo.preenchido": 4
+    },
+    "bonusEntreguePorOrigem": {
+      "reenviado": 36
+    },
+    "novaTentativa": {
+      "comprasComTaxaRejeitadaNa1a": 16,
+      "fizeram2aTentativa": 12,
+      "salvasPela2a": 10
+    },
+    "statusConsultas": 94,
+    "statusHttp": {
+      "200": 94
+    },
+    "statusMaxPendentes": 36,
+    "statusDisjuntoresAbertos": {
+      "airlineshub-flight": 20,
+      "airlineshub-sell": 69,
+      "exchange": 46,
+      "fidelity": 14
+    }
+  }
+}

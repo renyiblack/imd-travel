@@ -1,0 +1,36 @@
+# M4 Nova tentativa do /convert (Riding Over Transients)
+# Execução: FAULT-TOLERANT · usuário p31797099980
+# Ocorrências: 2ª tentativa 0 vez(es) rejeitada; 1ª tentativa rejeitada em compra 10 vez(es)
+# Critério: taxa rejeitada na tentativa 1 e compra concluída SEM rate-cached (a 2ª tentativa salvou)
+
+# Todos os eventos do cid p31797099980-3 (4 serviços, em ordem de tempo):
+{"ts":"2026-12-12T18:26:27.331Z","svc":"imdtravel","cid":"p31797099980-3","event":"requisicao.recebida","ms":null,"method":"POST","path":"/buyTicket"}
+{"ts":"2026-12-12T18:26:27.333Z","svc":"imdtravel","cid":"p31797099980-3","event":"chamada.enviada","ms":null,"dep":"airlineshub","method":"GET","path":"/flight?flight=IMD100&day=2026-12-03","timeoutMs":800}
+{"ts":"2026-12-12T18:26:27.335Z","svc":"airlineshub","cid":"p31797099980-3","event":"requisicao.recebida","ms":null,"msg":"GET /flight?flight=IMD100&day=2026-12-03 recebida","method":"GET","path":"/flight?flight=IMD100&day=2026-12-03","cidGerado":false}
+{"ts":"2026-12-12T18:26:27.338Z","svc":"airlineshub","cid":"p31797099980-3","event":"resposta.enviada","ms":3,"msg":"GET /flight?flight=IMD100&day=2026-12-03 respondida com 200 em 3 ms","method":"GET","path":"/flight?flight=IMD100&day=2026-12-03","status":200}
+{"ts":"2026-12-12T18:26:27.339Z","svc":"imdtravel","cid":"p31797099980-3","event":"chamada.respondida","ms":5,"dep":"airlineshub","method":"GET","path":"/flight?flight=IMD100&day=2026-12-03","status":200}
+{"ts":"2026-12-12T18:26:27.341Z","svc":"imdtravel","cid":"p31797099980-3","event":"chamada.enviada","ms":null,"dep":"exchange","method":"GET","path":"/convert","timeoutMs":500}
+{"ts":"2026-12-12T18:26:27.344Z","svc":"exchange","cid":"p31797099980-3","event":"requisicao.recebida","ms":null,"msg":"GET /convert recebida","method":"GET","path":"/convert","cidGerado":false}
+{"ts":"2026-12-12T18:26:27.345Z","svc":"exchange","cid":"p31797099980-3","event":"falha.disparada","ms":null,"msg":"falha resposta disparou em /convert","endpoint":"/convert","tipo":"resposta","p":0.25,"ttlSec":0,"fimJanela":"2026-12-12T18:26:27.345Z"}
+{"ts":"2026-12-12T18:26:27.367Z","svc":"exchange","cid":"p31797099980-3","event":"falha.corrupcao","ms":null,"msg":"rate 5.4938 trocado por 0 (zero)","variante":"zero","rateReal":5.4938,"rateEnviado":"0"}
+{"ts":"2026-12-12T18:26:27.371Z","svc":"exchange","cid":"p31797099980-3","event":"falha.aplicada","ms":0,"msg":"falha resposta aplicada em /convert","endpoint":"/convert","tipo":"resposta","disparou":true,"fimJanela":"2026-12-12T18:26:27.345Z"}
+{"ts":"2026-12-12T18:26:27.371Z","svc":"exchange","cid":"p31797099980-3","event":"resposta.enviada","ms":26,"msg":"GET /convert respondida com 200 em 26 ms","method":"GET","path":"/convert","status":200}
+{"ts":"2026-12-12T18:26:27.374Z","svc":"imdtravel","cid":"p31797099980-3","event":"chamada.respondida","ms":32,"dep":"exchange","method":"GET","path":"/convert","status":200}
+{"ts":"2026-12-12T18:26:27.380Z","svc":"imdtravel","cid":"p31797099980-3","event":"taxa.rejeitada","ms":null,"origem":"compra","tentativa":1,"motivo":"rate fora de [5.0, 6.0]","recebido":"0"}
+{"ts":"2026-12-12T18:26:27.381Z","svc":"imdtravel","cid":"p31797099980-3","event":"chamada.enviada","ms":null,"dep":"exchange","method":"GET","path":"/convert","timeoutMs":500}
+{"ts":"2026-12-12T18:26:27.383Z","svc":"exchange","cid":"p31797099980-3","event":"requisicao.recebida","ms":null,"msg":"GET /convert recebida","method":"GET","path":"/convert","cidGerado":false}
+{"ts":"2026-12-12T18:26:27.385Z","svc":"exchange","cid":"p31797099980-3","event":"resposta.enviada","ms":2,"msg":"GET /convert respondida com 200 em 2 ms","method":"GET","path":"/convert","status":200}
+{"ts":"2026-12-12T18:26:27.387Z","svc":"imdtravel","cid":"p31797099980-3","event":"chamada.respondida","ms":5,"dep":"exchange","method":"GET","path":"/convert","status":200}
+{"ts":"2026-12-12T18:26:27.390Z","svc":"imdtravel","cid":"p31797099980-3","event":"chamada.enviada","ms":null,"dep":"airlineshub","method":"POST","path":"/sell","timeoutMs":2500}
+{"ts":"2026-12-12T18:26:27.395Z","svc":"airlineshub","cid":"p31797099980-3","event":"requisicao.recebida","ms":null,"msg":"POST /sell recebida","method":"POST","path":"/sell","cidGerado":false}
+{"ts":"2026-12-12T18:26:27.936Z","svc":"airlineshub","cid":"p31797099980-3","event":"resposta.enviada","ms":540,"msg":"POST /sell respondida com 201 em 540 ms","method":"POST","path":"/sell","status":201}
+{"ts":"2026-12-12T18:26:27.937Z","svc":"imdtravel","cid":"p31797099980-3","event":"chamada.respondida","ms":546,"dep":"airlineshub","method":"POST","path":"/sell","status":201}
+{"ts":"2026-12-12T18:26:27.952Z","svc":"imdtravel","cid":"p31797099980-3","event":"chamada.enviada","ms":null,"dep":"fidelity","method":"POST","path":"/bonus","timeoutMs":500}
+{"ts":"2026-12-12T18:26:27.955Z","svc":"fidelity","cid":"p31797099980-3","event":"requisicao.recebida","ms":null,"msg":"POST /bonus recebida","method":"POST","path":"/bonus","cidGerado":false}
+{"ts":"2026-12-12T18:26:27.957Z","svc":"fidelity","cid":"p31797099980-3","event":"resposta.enviada","ms":2,"msg":"POST /bonus respondida com 201 em 2 ms","method":"POST","path":"/bonus","status":201}
+{"ts":"2026-12-12T18:26:27.958Z","svc":"imdtravel","cid":"p31797099980-3","event":"chamada.respondida","ms":5,"dep":"fidelity","method":"POST","path":"/bonus","status":201}
+{"ts":"2026-12-12T18:26:27.959Z","svc":"imdtravel","cid":"p31797099980-3","event":"compra.concluida","ms":625,"transactionId":"047ce5c6-c0ff-4287-91ec-fdc14d7099b2","flight":"IMD100","day":"2026-12-03","valueBRL":2060.18,"degradations":[]}
+{"ts":"2026-12-12T18:26:27.960Z","svc":"imdtravel","cid":"p31797099980-3","event":"resposta.enviada","ms":628,"method":"POST","path":"/buyTicket","status":201}
+
+# Resposta recebida pelo cliente:
+{"cid":"p31797099980-3","status":"201","tempoS":0.637038,"corpo":{"transactionId":"047ce5c6-c0ff-4287-91ec-fdc14d7099b2","flight":"IMD100","day":"2026-12-03","user":"p31797099980","valueUSD":375.00,"valueBRL":2060.18,"rate":5.4938,"rateAsOf":"2026-12-12T18:26:20.745829231Z","bonus":375,"degraded":false,"degradations":[]}}

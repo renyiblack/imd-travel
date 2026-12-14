@@ -1,0 +1,22 @@
+# M2 Ponto único de chamada e classificação da falha (Error Containment Barrier)
+# Execução: FAULT-TOLERANT · usuário p31797099194
+# Falhas classificadas na execução, por tipo (eventos com o campo tipo no IMDTravel):
+#         1 bonus.pendente_registrado ENVIADA_SEM_RESPOSTA
+#        52 bonus.pendente_registrado NAO_ENVIADA
+#         1 bonus.reenvio_falhou ENVIADA_SEM_RESPOSTA
+#         4 compra.falhou ENVIADA_SEM_RESPOSTA
+#        54 compra.falhou NAO_ENVIADA
+
+# NAO_ENVIADA: a primeira compra com essa classificação (p31797099194-4) e a resposta que ela deu:
+{"ts":"2026-12-12T18:13:21.557Z","svc":"imdtravel","cid":"p31797099194-4","event":"bonus.pendente_registrado","ms":null,"user":"p31797099194","bonus":387,"tipo":"NAO_ENVIADA","pendencias":2}
+{"ts":"2026-12-12T18:13:21.557Z","svc":"imdtravel","cid":"p31797099194-4","event":"compra.concluida","ms":368,"transactionId":"0c7cc066-beea-4123-a2a7-9594c81d6ceb","flight":"IMD100","day":"2026-12-04","valueBRL":2127.59,"degradations":["rate-cached","bonus-pending"]}
+{"ts":"2026-12-12T18:13:21.558Z","svc":"imdtravel","cid":"p31797099194-4","event":"resposta.enviada","ms":371,"method":"POST","path":"/buyTicket","status":201}
+
+# ENVIADA_SEM_RESPOSTA: a primeira compra com essa classificação (p31797099194-3) e a resposta que ela deu:
+{"ts":"2026-12-12T18:13:21.033Z","svc":"imdtravel","cid":"p31797099194-3","event":"bonus.pendente_registrado","ms":null,"user":"p31797099194","bonus":375,"tipo":"ENVIADA_SEM_RESPOSTA","pendencias":1}
+{"ts":"2026-12-12T18:13:21.034Z","svc":"imdtravel","cid":"p31797099194-3","event":"compra.concluida","ms":352,"transactionId":"f6cf7a5a-b7bd-47fd-b149-4d1091f855c4","flight":"IMD100","day":"2026-12-03","valueBRL":2060.29,"degradations":["rate-cached","bonus-pending"]}
+{"ts":"2026-12-12T18:13:21.036Z","svc":"imdtravel","cid":"p31797099194-3","event":"resposta.enviada","ms":355,"method":"POST","path":"/buyTicket","status":201}
+
+# RESPOSTA_COM_ERRO: a primeira compra com essa classificação () e a resposta que ela deu:
+(nenhuma nesta execução)
+

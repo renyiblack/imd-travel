@@ -29,7 +29,7 @@
 
    ✓ estoque, vendas e bônus batem
 
-# Commit: 72d0c33  Início (UTC): 2026-12-01T23:29:46.102Z
+# Início (UTC): 2026-12-01T23:29:46.102Z
 # IMDTravel: imdtravel-imdtravel:parte2 sha256:d04dbd039c151b72c81e7bc231
 # IMDTravel env: CB_ENABLED=false 
 # airlineshub: FAULT_FLIGHT_P=1 FAULT_SELL_P=0 

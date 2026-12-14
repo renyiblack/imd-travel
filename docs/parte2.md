@@ -5,7 +5,7 @@ falhas da disciplina ([FALHAS.md](https://github.com/gibeonufrn/projeto-toleranc
 e o IMDTravel passa a ser tolerante a essas falhas. Os serviços externos não mudaram. Só o
 IMDTravel mudou.
 
-- **Tag `BASELINE`** (`624e47d`): a Parte 1, sem nenhuma proteção. Ela continua de pé e funcionando
+- **Tag `BASELINE`**: a Parte 1, sem nenhuma proteção. Ela continua de pé e funcionando
   (ver [Resultados](#6-resultados)).
 - **Tag `FAULT-TOLERANT`**: esta versão.
 

@@ -1,0 +1,9 @@
+# M14 GET /status (estado dos mecanismos)
+# Execução: BASELINE · usuário p31797100224
+# Consultas: 94 (uma a cada STATUS_A_CADA_S); respostas por código HTTP:
+#        94 404
+
+# A consulta com mais disjuntores abertos (no empate, mais bônus pendentes):
+"(nenhuma resposta 200)"
+
+# Bônus pendentes ao longo do tempo (ts, pendentes, disjuntores abertos):

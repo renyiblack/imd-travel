@@ -1,5 +1,5 @@
 # Comando: ./cenario.sh tempo  (com MANTER=1)
-# Commit: e23adc3  Início (UTC): 2026-12-02T03:02:56.995Z
+# Início (UTC): 2026-12-02T03:02:56.995Z
 # IMDTravel: imdtravel-imdtravel:parte2 sha256:413a98ea86436d6bca6ccc1ca0
 # IMDTravel env: CB_ENABLED=true 
 # airlineshub: FAULT_FLIGHT_P=0 FAULT_SELL_P=0 

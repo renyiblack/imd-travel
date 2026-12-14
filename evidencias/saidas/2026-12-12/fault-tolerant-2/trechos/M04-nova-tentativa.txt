@@ -1,0 +1,38 @@
+# M4 Nova tentativa do /convert (Riding Over Transients)
+# Execução: FAULT-TOLERANT · usuário p31797100483
+# Ocorrências: 2ª tentativa 2 vez(es) rejeitada; 1ª tentativa rejeitada em compra 16 vez(es)
+# Critério: taxa rejeitada na tentativa 1 e compra concluída SEM rate-cached (a 2ª tentativa salvou)
+
+# Todos os eventos do cid p31797100483-28 (4 serviços, em ordem de tempo):
+{"ts":"2026-12-12T18:35:02.753Z","svc":"imdtravel","cid":"p31797100483-28","event":"requisicao.recebida","ms":null,"method":"POST","path":"/buyTicket"}
+{"ts":"2026-12-12T18:35:02.755Z","svc":"imdtravel","cid":"p31797100483-28","event":"disjuntor.chamada_recusada","ms":null,"disjuntor":"airlineshub-flight","estado":"aberto","dep":"airlineshub","op":"GET /flight","esperaMs":7781}
+{"ts":"2026-12-12T18:35:02.755Z","svc":"imdtravel","cid":"p31797100483-28","event":"voo.cache_usado","ms":null,"flight":"IMD100","day":"2026-12-07","priceUSD":424.00,"idadeSec":10,"idadeMaxSec":3600}
+{"ts":"2026-12-12T18:35:02.756Z","svc":"imdtravel","cid":"p31797100483-28","event":"chamada.enviada","ms":null,"dep":"exchange","method":"GET","path":"/convert","timeoutMs":500}
+{"ts":"2026-12-12T18:35:02.758Z","svc":"exchange","cid":"p31797100483-28","event":"requisicao.recebida","ms":null,"msg":"GET /convert recebida","method":"GET","path":"/convert","cidGerado":false}
+{"ts":"2026-12-12T18:35:02.758Z","svc":"exchange","cid":"p31797100483-28","event":"falha.disparada","ms":null,"msg":"falha resposta disparou em /convert","endpoint":"/convert","tipo":"resposta","p":0.25,"ttlSec":0,"fimJanela":"2026-12-12T18:35:02.758Z"}
+{"ts":"2026-12-12T18:35:02.760Z","svc":"exchange","cid":"p31797100483-28","event":"falha.corrupcao","ms":null,"msg":"rate 5.5188 trocado por 5.5188E+6 (absurdo)","variante":"absurdo","rateReal":5.5188,"rateEnviado":"5.5188E+6"}
+{"ts":"2026-12-12T18:35:02.761Z","svc":"exchange","cid":"p31797100483-28","event":"falha.aplicada","ms":0,"msg":"falha resposta aplicada em /convert","endpoint":"/convert","tipo":"resposta","disparou":true,"fimJanela":"2026-12-12T18:35:02.758Z"}
+{"ts":"2026-12-12T18:35:02.761Z","svc":"exchange","cid":"p31797100483-28","event":"resposta.enviada","ms":3,"msg":"GET /convert respondida com 200 em 3 ms","method":"GET","path":"/convert","status":200}
+{"ts":"2026-12-12T18:35:02.765Z","svc":"imdtravel","cid":"p31797100483-28","event":"chamada.respondida","ms":8,"dep":"exchange","method":"GET","path":"/convert","status":200}
+{"ts":"2026-12-12T18:35:02.766Z","svc":"imdtravel","cid":"p31797100483-28","event":"taxa.rejeitada","ms":null,"origem":"compra","tentativa":1,"motivo":"rate fora de [5.0, 6.0]","recebido":"5518800.0"}
+{"ts":"2026-12-12T18:35:02.767Z","svc":"imdtravel","cid":"p31797100483-28","event":"chamada.enviada","ms":null,"dep":"exchange","method":"GET","path":"/convert","timeoutMs":500}
+{"ts":"2026-12-12T18:35:02.769Z","svc":"exchange","cid":"p31797100483-28","event":"requisicao.recebida","ms":null,"msg":"GET /convert recebida","method":"GET","path":"/convert","cidGerado":false}
+{"ts":"2026-12-12T18:35:02.771Z","svc":"exchange","cid":"p31797100483-28","event":"resposta.enviada","ms":2,"msg":"GET /convert respondida com 200 em 2 ms","method":"GET","path":"/convert","status":200}
+{"ts":"2026-12-12T18:35:02.772Z","svc":"imdtravel","cid":"p31797100483-28","event":"chamada.respondida","ms":5,"dep":"exchange","method":"GET","path":"/convert","status":200}
+{"ts":"2026-12-12T18:35:02.775Z","svc":"imdtravel","cid":"p31797100483-28","event":"chamada.enviada","ms":null,"dep":"airlineshub","method":"POST","path":"/sell","timeoutMs":2500}
+{"ts":"2026-12-12T18:35:02.778Z","svc":"airlineshub","cid":"p31797100483-28","event":"requisicao.recebida","ms":null,"msg":"POST /sell recebida","method":"POST","path":"/sell","cidGerado":false}
+{"ts":"2026-12-12T18:35:03.364Z","svc":"airlineshub","cid":"p31797100483-28","event":"resposta.enviada","ms":586,"msg":"POST /sell respondida com 201 em 586 ms","method":"POST","path":"/sell","status":201}
+{"ts":"2026-12-12T18:35:03.365Z","svc":"imdtravel","cid":"p31797100483-28","event":"chamada.respondida","ms":589,"dep":"airlineshub","method":"POST","path":"/sell","status":201}
+{"ts":"2026-12-12T18:35:03.379Z","svc":"imdtravel","cid":"p31797100483-28","event":"disjuntor.chamada_recusada","ms":null,"disjuntor":"fidelity","estado":"aberto","dep":"fidelity","op":"POST /bonus","esperaMs":19911}
+{"ts":"2026-12-12T18:35:03.380Z","svc":"imdtravel","cid":"p31797100483-28","event":"bonus.pendente","ms":null,"transactionId":"f0d2b3a0-d84e-4b7d-a2ec-99e6fd62f258","user":"p31797100483","bonus":424,"erro":"fidelity POST /bonus: disjuntor fidelity aberto: dependência em quarentena por mais 19911 ms"}
+{"ts":"2026-12-12T18:35:03.381Z","svc":"imdtravel","cid":"p31797100483-28","event":"bonus.pendente_registrado","ms":null,"user":"p31797100483","bonus":424,"tipo":"NAO_ENVIADA","pendencias":20}
+{"ts":"2026-12-12T18:35:03.381Z","svc":"imdtravel","cid":"p31797100483-28","event":"compra.concluida","ms":626,"transactionId":"f0d2b3a0-d84e-4b7d-a2ec-99e6fd62f258","flight":"IMD100","day":"2026-12-07","valueBRL":2339.97,"degradations":["flight-cached","bonus-pending"]}
+{"ts":"2026-12-12T18:35:03.382Z","svc":"imdtravel","cid":"p31797100483-28","event":"resposta.enviada","ms":628,"method":"POST","path":"/buyTicket","status":201}
+{"ts":"2026-12-12T18:35:23.619Z","svc":"imdtravel","cid":"p31797100483-28","event":"chamada.enviada","ms":null,"dep":"fidelity","method":"POST","path":"/bonus","timeoutMs":999}
+{"ts":"2026-12-12T18:35:23.620Z","svc":"fidelity","cid":"p31797100483-28","event":"requisicao.recebida","ms":null,"msg":"POST /bonus recebida","method":"POST","path":"/bonus","cidGerado":false}
+{"ts":"2026-12-12T18:35:23.622Z","svc":"fidelity","cid":"p31797100483-28","event":"resposta.enviada","ms":1,"msg":"POST /bonus respondida com 201 em 1 ms","method":"POST","path":"/bonus","status":201}
+{"ts":"2026-12-12T18:35:23.623Z","svc":"imdtravel","cid":"p31797100483-28","event":"chamada.respondida","ms":3,"dep":"fidelity","method":"POST","path":"/bonus","status":201}
+{"ts":"2026-12-12T18:35:23.624Z","svc":"imdtravel","cid":"p31797100483-28","event":"bonus.entregue","ms":20244,"origem":"reenviado","user":"p31797100483","bonus":424,"tentativas":2,"pendencias":17}
+
+# Resposta recebida pelo cliente:
+{"cid":"p31797100483-28","status":"201","tempoS":0.633539,"corpo":{"transactionId":"f0d2b3a0-d84e-4b7d-a2ec-99e6fd62f258","flight":"IMD100","day":"2026-12-07","user":"p31797100483","valueUSD":424.00,"valueBRL":2339.97,"rate":5.5188,"rateAsOf":"2026-12-12T18:34:52.883232584Z","bonus":424,"degraded":true,"degradations":["flight-cached","bonus-pending"]}}

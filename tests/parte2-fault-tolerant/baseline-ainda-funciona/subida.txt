@@ -1,4 +1,4 @@
-# Worktree /c/Users/Arthu/imd-travel-baseline da tag BASELINE: HEAD 624e47dbceaf7c50a23451f7688aef81444c0e96 (BASELINE)
+# Worktree /c/Users/Arthu/imd-travel-baseline da tag BASELINE
 # git status do worktree antes: 0 arquivos alterados
 # Comando: docker compose -p imdbaseline up -d --build --wait  (2026-12-02T03:17:05Z)
  Container imdbaseline-exchange-1  Waiting
@@ -19,4 +19,4 @@ imdtravel imdtravel-imdtravel:baseline Up 5 seconds (healthy)
 # fidelity: gibeonufrn/imdtravel-fidelity:baseline sha256:f4806cd714403915e64d2c33f0b8f6510fafcfe99d7d
 # health: {"status":"ok","uptimeS":4}
 git status do worktree depois: 0 arquivos alterados
-BASELINE^{} depois: 624e47dbceaf7c50a23451f7688aef81444c0e96
+tag BASELINE depois: inalterada

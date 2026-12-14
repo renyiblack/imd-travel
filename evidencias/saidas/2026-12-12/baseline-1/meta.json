@@ -1,0 +1,29 @@
+{
+  "versao": "BASELINE",
+  "usuario": "p31797099727",
+  "prefixo": "p31797099727",
+  "inicioCarga": "2026-12-12T18:22:13.708Z",
+  "fimDisparos": "2026-12-12T18:23:28.499Z",
+  "fimCarga": "2026-12-12T18:23:33.584Z",
+  "fimAssentamento": "2026-12-12T18:25:38.029Z",
+  "compras": 150,
+  "intervaloMs": 500,
+  "assentamentoS": 120,
+  "maxTimeS": 60,
+  "assentosPorPar": 20,
+  "pares": 21,
+  "prazoS": 5,
+  "rateMin": 5.0,
+  "rateMax": 6.0,
+  "falhas": {
+    "FAULT_FLIGHT_P": 0.05,
+    "FAULT_FLIGHT_TTL_SEC": 6,
+    "FAULT_SELL_P": 0.05,
+    "FAULT_SELL_TTL_SEC": 4,
+    "FAULT_CONVERT_P": 0.25,
+    "FAULT_CONVERT_TTL_SEC": 0,
+    "FAULT_BONUS_P": 0.05,
+    "FAULT_BONUS_TTL_SEC": 5
+  },
+  "maquina": "Docker Desktop (containerized) · kernel 6.18.58.1-microsoft-standard-WSL2 · 8 CPUs · 12429455360 bytes · Docker 28.5.1 · host MINGW64_NT-10.0-26300 3.3.6-bec3d608-341.x86_64 x86_64"
+}

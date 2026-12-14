@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>IMDTravel — Parte 3: explicar e demonstrar a tolerância a falhas</title>
+<!-- Fonte do relatório. Gere relatorio.html e relatorio.pdf com ./docs/parte3/gerar.sh -->
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { counter-reset: slide; font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; color: #1d2430; background: #e9ecf1; }
+  .slide { width: 1280px; height: 720px; padding: 38px 54px 30px; background: #fff; position: relative; overflow: hidden;
+           page-break-after: always; break-after: page; margin: 0 auto 16px; }
+  @media print { body { background: #fff; } .slide { margin: 0; } }
+  .slide { counter-increment: slide; }
+  .slide::after { content: counter(slide); position: absolute; right: 26px; bottom: 14px; font-size: 12px; color: #8a93a3; }
+  .rodape { position: absolute; left: 54px; bottom: 14px; font-size: 12px; color: #8a93a3; }
+  h1 { font-size: 30px; margin: 0 0 14px; color: #0f2747; letter-spacing: -0.2px; }
+  h1 small { font-size: 17px; font-weight: 500; color: #5b6779; margin-left: 10px; }
+  h2 { font-size: 18px; margin: 12px 0 6px; color: #12407a; }
+  p, li { font-size: 16px; line-height: 1.38; margin: 4px 0; }
+  ul { margin: 4px 0 4px 20px; padding: 0; }
+  .col { display: flex; gap: 26px; }
+  .col > div { flex: 1; min-width: 0; }
+  .c40 { flex: 0 0 40% !important; } .c45 { flex: 0 0 45% !important; } .c55 { flex: 0 0 55% !important; } .c60 { flex: 0 0 60% !important; }
+  .tag { display: inline-block; font-size: 13px; padding: 2px 9px; border-radius: 10px; margin: 0 4px 4px 0; background: #e8eef8; color: #12407a; font-weight: 600; }
+  .tag.f { background: #fde9e4; color: #a33a1c; } .tag.p { background: #e5f4ea; color: #1d6b3a; } .tag.h { background: #f1e9fb; color: #5b2a91; }
+  table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+  table.res td, table.res th { padding: 2px 6px; }
+  table.res td:first-child { white-space: nowrap; }
+  th, td { border-bottom: 1px solid #dde2ea; padding: 4px 7px; text-align: left; vertical-align: top; }
+  th { background: #f2f5f9; color: #24364f; font-weight: 600; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  .cod { margin: 6px 0; border: 1px solid #d5dbe4; border-radius: 6px; overflow: hidden; }
+  .cod .arq { background: #eef2f7; font: 600 12px Consolas, "Cascadia Mono", monospace; padding: 3px 8px; color: #24364f; }
+  .cod .arq span { font-weight: 400; color: #7a8597; }
+  pre { margin: 0; padding: 6px 8px; font: 10.8px/1.36 Consolas, "Cascadia Mono", Menlo, monospace; white-space: pre; overflow: hidden; background: #fbfcfe; }
+  pre i { font-style: normal; color: #a0a8b6; }
+  pre.log { font-size: 10.6px; white-space: pre-wrap; word-break: break-all; border: 1px solid #d5dbe4; border-radius: 6px; background: #fcfcf7; }
+  .caixa { border: 1px solid #d5dbe4; border-radius: 8px; padding: 8px 12px; background: #f8fafc; }
+  .caixa.ok { border-color: #a9d8b8; background: #f2fbf5; } .caixa.ruim { border-color: #efc0b2; background: #fff6f3; }
+  .pequeno, .pequeno li, .pequeno p { font-size: 13.5px; }
+  .muito-pequeno, .muito-pequeno li, .muito-pequeno p, .muito-pequeno td, .muito-pequeno th { font-size: 12px; }
+  .capa { display: flex; flex-direction: column; justify-content: center; background: linear-gradient(135deg, #0f2747 0%, #1c4f8f 100%); color: #fff; }
+  .capa h1 { color: #fff; font-size: 44px; margin-bottom: 8px; }
+  .capa p { font-size: 19px; color: #dbe6f5; }
+  .capa .linha { height: 3px; width: 120px; background: #7fb2ff; margin: 18px 0; }
+  .fluxo { display: flex; align-items: stretch; gap: 8px; margin: 10px 0; }
+  .fluxo .passo { flex: 1; border: 1px solid #c9d3e1; border-radius: 8px; padding: 8px; background: #f7f9fc; font-size: 13px; }
+  .fluxo .passo b { display: block; font-size: 14px; color: #0f2747; margin-bottom: 4px; }
+  .fluxo .seta { align-self: center; color: #8a93a3; font-size: 22px; }
+  .m { display: inline-block; font: 700 12px Consolas, monospace; background: #0f2747; color: #fff; border-radius: 4px; padding: 1px 5px; margin: 1px 2px 1px 0; }
+  .falta { color: #b00; font-weight: 700; }
+  .destaque { color: #a33a1c; font-weight: 700; } .bom { color: #1d6b3a; font-weight: 700; }
+</style>
+</head>
+<body>
+
+<!-- ============================================================ 1. CAPA -->
+<section class="slide capa" data-n="">
+  <p style="font-size:16px;letter-spacing:1px;color:#9fc3ff">IMD · TOLERÂNCIA A FALHAS · PARTE 3</p>
+  <h1>IMDTravel: explicar e demonstrar a tolerância a falhas</h1>
+  <div class="linha"></div>
+  <p>Equipe: Arthur Vinicius e Victor Morais</p>
+  <p>Versões comparadas: tag <b>BASELINE</b> × tag <b>FAULT-TOLERANT</b></p>
+  <p>Execuções: <code>evidencias/executar.sh</code> · as quatro falhas ligadas ao mesmo tempo · 150 compras por execução</p>
+(link a publicar)
+</section>
+
+<!-- ============================================================ 2. O PROBLEMA -->
+<section class="slide" data-n="2">
+  <h1>O problema: uma compra, quatro dependências, quatro falhas</h1>
+  <div class="fluxo">
+    <div class="passo"><b>1 · GET /flight</b>AirlinesHub: preço do voo<br><span class="tag f">Tempo</span> a resposta atrasa até o fim da janela</div>
+    <div class="seta">→</div>
+    <div class="passo"><b>2 · GET /convert</b>Exchange: taxa USD→BRL<br><span class="tag f">Resposta</span> 0, negativo, ×10ᵏ, "abc", "NaN", "", "5,50"</div>
+    <div class="seta">→</div>
+    <div class="passo"><b>3 · POST /sell</b>AirlinesHub: consome o assento<br><span class="tag f">Omissão</span> vende e não responde (conexão fechada)</div>
+    <div class="seta">→</div>
+    <div class="passo"><b>4 · POST /bonus</b>Fidelity: credita o bônus<br><span class="tag f">Crash</span> o serviço inteiro cai por <code>ttlSec</code></div>
+  </div>
+  <p class="pequeno">Cada falha tem <code>p</code> (chance de uma requisição abrir uma janela de falha) e <code>ttlSec</code> (duração da janela). Na Parte 3 as <b>quatro ficam ligadas ao mesmo tempo</b>, nas duas versões.</p>
+  <div class="col" style="margin-top:8px">
+    <div>
+      <h2>Propriedades que a FAULT-TOLERANT garante (Parte 2)</h2>
+      <table class="pequeno">
+        <tr><td><b>P1</b></td><td>Toda compra responde em até 5 s.</td></tr>
+        <tr><td><b>P2</b></td><td>Nenhum valor inválido é gravado nem devolvido (taxa em [5,0 ; 6,0]).</td></tr>
+        <tr><td><b>P3</b></td><td>No máximo um assento por compra (o <code>/sell</code> nunca é repetido).</td></tr>
+        <tr><td><b>P4</b></td><td>A resposta é honesta: 201 só com venda confirmada; degradação declarada.</td></tr>
+        <tr><td><b>P5</b></td><td>O Fidelity não é essencial; o bônus é creditado exatamente uma vez.</td></tr>
+        <tr><td><b>P6</b></td><td>Compra possível sob Tempo e Resposta (com dado guardado e idade máxima).</td></tr>
+        <tr><td><b>P7</b></td><td>Falha rápida diante de falha persistente, e volta sozinha.</td></tr>
+      </table>
+      <p class="muito-pequeno" style="margin-top:6px">Nota: a especificação da Parte 3 cita "P1–P12", mas a da Parte 2 define só P1–P7. Usamos P1–P7.</p>
+    </div>
+    <div>
+      <h2>O que a BASELINE faz com cada falha</h2>
+      <table class="pequeno">
+        <tr><th>Falha</th><th>BASELINE (sem timeout, sem validação, /bonus antes de gravar)</th></tr>
+        <tr><td>Tempo</td><td>Espera a janela inteira: compra de até <code>ttl</code> + 1 s (viola P1).</td></tr>
+        <tr><td>Omissão</td><td>Espera, recebe a conexão fechada e devolve <b>500 com o assento vendido</b>, sem venda registrada (P1, P4).</td></tr>
+        <tr><td>Resposta</td><td>0, negativo, ×10ᵏ: <b>201 com valor inválido gravado</b> (P2). "abc": 500. "": NPE <b>depois</b> do <code>/sell</code>.</td></tr>
+        <tr><td>Crash</td><td><b>500 com o assento vendido</b>, sem venda registrada e sem bônus (P4, P5).</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 3. LISTA DOS MECANISMOS -->
+<section class="slide" data-n="3">
+  <h1>1 · Os mecanismos da FAULT-TOLERANT</h1>
+  <table class="muito-pequeno">
+    <tr><th>#</th><th>Mecanismo</th><th>Falha</th><th>Prop.</th><th>Padrão (Hanmer, 2007)</th><th>Onde (src/main/java/br/ufrn/imd/imdtravel/)</th></tr>
+    <tr><td>M1</td><td>Prazo global da compra e timeout por chamada</td><td>Tempo, Omissão</td><td>P1, P7</td><td>Watchdog; Realistic Threshold</td><td><code>prazo/Prazo</code>, <code>client/Chamadas</code>, <code>client/TimeoutPorChamadaRequestFactory</code></td></tr>
+    <tr><td>M2</td><td>Ponto único de chamada e classificação da falha</td><td>todas</td><td>P1, P3, P4</td><td>Error Containment Barrier</td><td><code>client/Chamadas</code>, <code>client/TipoFalha</code></td></tr>
+    <tr><td>M3</td><td>Validação da taxa</td><td>Resposta</td><td>P2</td><td>Complete Parameter Checking</td><td><code>taxa/ValidadorTaxa</code>, <code>taxa/ServicoTaxa</code></td></tr>
+    <tr><td>M4</td><td>Nova tentativa do <code>/convert</code> (se couber no prazo)</td><td>Resposta</td><td>P2, P6</td><td>Riding Over Transients</td><td><code>taxa/ServicoTaxa</code></td></tr>
+    <tr><td>M5</td><td>Último valor bom da taxa (persistido, com idade máxima e refresh)</td><td>Resposta</td><td>P6</td><td>Checkpoint</td><td><code>taxa/ServicoTaxa</code>, <code>taxa/UltimaTaxaBoa</code></td></tr>
+    <tr><td>M6</td><td>Cache do preço do voo por (voo, dia), persistido</td><td>Tempo</td><td>P6</td><td>Checkpoint</td><td><code>voo/ServicoVoo</code>, <code>voo/CacheVoos</code></td></tr>
+    <tr><td>M7</td><td>Preenchimento do cache pela resposta atrasada</td><td>Tempo</td><td>P6</td><td>sem padrão direto (complementa o Checkpoint)</td><td><code>voo/ServicoVoo</code></td></tr>
+    <tr><td>M8</td><td>Venda gravada antes do <code>/bonus</code></td><td>Crash</td><td>P4, P5</td><td>parte do Roll-Forward</td><td><code>compra/CompraService</code></td></tr>
+    <tr><td>M9</td><td><code>/sell</code> nunca repetido; 200 <code>sale-unconfirmed</code></td><td>Omissão</td><td>P3, P4</td><td>Limit Retries</td><td><code>compra/CompraService</code></td></tr>
+    <tr><td>M10</td><td>Degradação declarada (<code>degraded</code>/<code>degradations</code>)</td><td>todas</td><td>P4</td><td>Marked Data</td><td><code>compra/Degradacao</code>, <code>compra/RespostaCompra</code></td></tr>
+    <tr><td>M11</td><td>Outbox persistente do bônus + worker único</td><td>Crash</td><td>P5</td><td>Deferrable Work; Roll-Forward</td><td><code>bonus/EntregadorBonus</code>, <code>bonus/OutboxBonus</code></td></tr>
+    <tr><td>M12</td><td>Reconciliação pelo cid no <code>/points</code>, com assentamento</td><td>Crash</td><td>P5</td><td>Routine Audits</td><td><code>bonus/EntregadorBonus</code></td></tr>
+    <tr><td>M13</td><td>Disjuntor por dependência (Resilience4j)</td><td>persistente</td><td>P7, P1</td><td>Quarantine; Leaky Bucket Counter</td><td><code>client/Disjuntores</code>, <code>client/Chamadas</code></td></tr>
+    <tr><td>M14</td><td><code>GET /status</code>: estado dos mecanismos</td><td>observação</td><td>apoio</td><td>sem padrão direto (observação)</td><td><code>web/StatusController</code></td></tr>
+  </table>
+  <p class="muito-pequeno" style="margin-top:6px">Também: registro de vendas com <code>SYNC</code> e gravação atômica (<code>persistencia/ArquivoAtomico</code>) para tudo que fica em <code>/data</code> (vendas, taxa, cache, outbox). Não trata uma das quatro falhas, mas é o que torna M5, M6 e M11 confiáveis.</p>
+</section>
+
+<!-- ============================================================ 4. VISÃO DE CONJUNTO -->
+<section class="slide" data-n="4">
+  <h1>1 · Visão de conjunto: o caminho de uma compra</h1>
+  <div class="fluxo" style="margin-top:4px">
+    <div class="passo"><b>Chegada</b><span class="m">M1</span> o prazo de 4,5 s começa no filtro (<code>CorrelacaoFilter</code>), com o cid</div>
+    <div class="seta">→</div>
+    <div class="passo"><b>GET /flight</b><span class="m">M2</span><span class="m">M13</span><span class="m">M1</span> timeout 800 ms<br>falhou → <span class="m">M6</span> cache <code>flight-cached</code><br>sem resposta → <span class="m">M7</span> preenchimento</div>
+    <div class="seta">→</div>
+    <div class="passo"><b>GET /convert</b><span class="m">M2</span><span class="m">M13</span><span class="m">M1</span> 500 ms<br><span class="m">M3</span> valida → <span class="m">M4</span> 1 nova tentativa → <span class="m">M5</span> último valor bom <code>rate-cached</code></div>
+    <div class="seta">→</div>
+    <div class="passo"><b>POST /sell</b><span class="m">M13</span> só com 1,5 s de prazo <span class="m">M1</span><br>sem resposta → <span class="m">M9</span> 200 <code>sale-unconfirmed</code>, nunca repete</div>
+    <div class="seta">→</div>
+    <div class="passo"><b>grava a venda</b><span class="m">M8</span> <code>confirmed</code> em <code>/sales</code> antes do bônus</div>
+    <div class="seta">→</div>
+    <div class="passo"><b>POST /bonus</b><span class="m">M13</span><span class="m">M1</span> 500 ms<br>falhou → <span class="m">M11</span> outbox <code>bonus-pending</code> → worker <span class="m">M12</span> reconcilia</div>
+  </div>
+  <div class="col" style="margin-top:6px">
+    <div>
+      <h2>Ordem e responsabilidades</h2>
+      <ul class="pequeno">
+        <li><b>Todo</b> acesso a dependência passa por <code>Chamadas.executar</code> (<span class="m">M2</span>): aplica o prazo (<span class="m">M1</span>), pergunta ao disjuntor (<span class="m">M13</span>), mede, informa sucesso/falha e classifica a falha em <code>NAO_ENVIADA</code>, <code>ENVIADA_SEM_RESPOSTA</code> ou <code>RESPOSTA_COM_ERRO</code>.</li>
+        <li>A <b>classificação decide o que é seguro</b>: no <code>/flight</code>, "sem resposta" dispara o preenchimento; no <code>/sell</code>, só "sem resposta" vira 200 (o assento pode ter sido vendido); "não enviada" vira 500 sem vender.</li>
+        <li>O cálculo de <code>valueBRL</code> só acontece com taxa <b>validada</b> (<span class="m">M3</span>) e <b>antes</b> do <code>/sell</code>: a venda não confirmada também é gravada com valores válidos.</li>
+        <li>A resposta carrega toda degradação que aconteceu no caminho (<span class="m">M10</span>), e <code>/sales</code> também.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Em segundo plano</h2>
+      <ul class="pequeno">
+        <li><b>Refresh da taxa</b> a cada 5 s (<span class="m">M5</span>): mantém o último valor bom; uma taxa rejeitada nunca o sobrescreve.</li>
+        <li><b>Preenchimento</b> do preço do voo (<span class="m">M7</span>): um GET só de leitura por par, que espera a resposta atrasada.</li>
+        <li><b>Worker do bônus</b> (<span class="m">M11</span>, <span class="m">M12</span>): um só, com espera crescente; reconcilia pelo cid antes de reenviar.</li>
+        <li>Os três <b>respeitam o disjuntor</b> (<span class="m">M13</span>): não incomodam uma dependência em quarentena.</li>
+        <li><code>GET /status</code> (<span class="m">M14</span>) mostra disjuntores, pendências do bônus, idade da taxa e pares em cache.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 5. M1 -->
+<section class="slide" data-n="5">
+  <h1>M1 · Prazo global e timeout por chamada <small>Watchdog · Realistic Threshold</small></h1>
+  <span class="tag f">Tempo</span><span class="tag f">Omissão</span><span class="tag p">P1</span><span class="tag p">P7</span>
+  <div class="col">
+    <div class="c45">
+      <h2>Como funciona</h2>
+      <ul class="pequeno">
+        <li><b>Detecta:</b> a chamada que passa do seu timeout. O prazo da compra (4,5 s) começa no filtro, na chegada da requisição.</li>
+        <li><b>Age:</b> cada chamada recebe <code>min(timeout próprio, restante − margem)</code>. Se isso ficar abaixo do mínimo, a chamada <b>nem começa</b> (<code>prazo.esgotado</code>/<code>chamada.nao_iniciada</code>) e a falha é <code>NAO_ENVIADA</code>. O <code>/sell</code> só começa com 1,5 s de orçamento.</li>
+        <li><b>Volta ao normal:</b> não guarda estado; cada compra tem o seu prazo.</li>
+      </ul>
+      <h2>Parâmetros</h2>
+      <table class="muito-pequeno">
+        <tr><th>Variável</th><th class="n">Valor</th><th>Justificativa</th></tr>
+        <tr><td><code>PURCHASE_DEADLINE_MS</code></td><td class="n">4500</td><td>500 ms de folga para fila, serialização e rede até os 5 s do P1</td></tr>
+        <tr><td><code>FLIGHT_TIMEOUT_MS</code></td><td class="n">800</td><td>8× o máximo medido sem falha (101 ms)</td></tr>
+        <tr><td><code>CONVERT_TIMEOUT_MS</code></td><td class="n">500</td><td>~7× o máximo medido (74 ms)</td></tr>
+        <tr><td><code>SELL_TIMEOUT_MS</code></td><td class="n">2500</td><td>2,7× o <code>/sell</code> legítimo mais lento (922 ms)</td></tr>
+        <tr><td><code>SELL_MIN_BUDGET_MS</code></td><td class="n">1500</td><td>um <code>/sell</code> que começa tem chance real de terminar</td></tr>
+        <tr><td><code>BONUS_TIMEOUT_MS</code></td><td class="n">500</td><td>~4× o máximo medido (127 ms)</td></tr>
+        <tr><td><code>CONNECT_TIMEOUT_MS</code> / <code>CALL_MARGIN_MS</code></td><td class="n">300 / 100</td><td>conexão local é sub-ms; trabalho local medido 5–20 ms</td></tr>
+      </table>
+      <h2>Limitações</h2>
+      <p class="pequeno">Garante o tempo, não o resultado: a compra cortada vira 500 (ou 200 no <code>/sell</code>). A folga de 500 ms supõe que o IMDTravel não fique sobrecarregado (fila do Tomcat).</p>
+    </div>
+    <div>
+<div class="cod"><div class="arq">prazo/Prazo.java:36-43 <span>(tag FAULT-TOLERANT)</span></div><pre>
+<i>  36</i>     public long timeoutPara(long proprioMs, long margemMs, long minimoMs) {
+<i>  37</i>         long restante = restanteMs();
+<i>  38</i>         long timeout = Math.min(proprioMs, restante - margemMs);
+<i>  39</i>         if (timeout &lt; minimoMs) {
+<i>  40</i>             throw new ChamadaNaoIniciadaException(restante, minimoMs);
+<i>  41</i>         }
+<i>  42</i>         return timeout;
+<i>  43</i>     }
+</pre></div>
+<div class="cod"><div class="arq">client/Chamadas.java:61-74 <span>(tag FAULT-TOLERANT)</span></div><pre>
+<i>  61</i>     public &lt;T&gt; T executar(Prazo prazo, String dependencia, String operacao,
+<i>  62</i>                           long proprioMs, long minimoMs, Supplier&lt;T&gt; chamada, Predicate&lt;T&gt; respostaInvalida) {
+<i>  63</i>         long timeoutMs;
+<i>  64</i>         try {
+<i>  65</i>             timeoutMs = prazo.timeoutPara(proprioMs, parametros.margemMs(), minimoMs);
+<i>  66</i>         } catch (ChamadaNaoIniciadaException e) {
+<i>  67</i>             log.atWarn().setMessage(e.restanteMs() &lt;= 0 ? "prazo.esgotado" : "chamada.nao_iniciada")
+<i>  68</i>                     .addKeyValue("dep", dependencia)
+<i>  69</i>                     .addKeyValue("op", operacao)
+<i>  70</i>                     .addKeyValue("restanteMs", e.restanteMs())
+<i>  71</i>                     .addKeyValue("minimoMs", e.minimoMs())
+<i>  72</i>                     .log();
+<i>  73</i>             throw new FalhaDependenciaException(dependencia, operacao, TipoFalha.NAO_ENVIADA, e.getMessage(), e);
+<i>  74</i>         }
+</pre></div>
+<div class="cod"><div class="arq">client/TimeoutPorChamadaRequestFactory.java:50-58 <span>(tag FAULT-TOLERANT)</span></div><pre>
+<i>  50</i>     @Override
+<i>  51</i>     public ClientHttpRequest createRequest(URI uri, HttpMethod method) throws IOException {
+<i>  52</i>         JdkClientHttpRequestFactory fabrica = new JdkClientHttpRequestFactory(http, executor);
+<i>  53</i>         Duration timeout = TIMEOUT.get();
+<i>  54</i>         if (timeout != null) {
+<i>  55</i>             fabrica.setReadTimeout(timeout);
+<i>  56</i>         }
+<i>  57</i>         return fabrica.createRequest(uri, method);
+<i>  58</i>     }
+</pre></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 6. M2 -->
+<section class="slide" data-n="6">
+  <h1>M2 · Ponto único de chamada e classificação da falha <small>Error Containment Barrier</small></h1>
+  <span class="tag f">todas</span><span class="tag p">P1</span><span class="tag p">P3</span><span class="tag p">P4</span>
+  <div class="col">
+    <div class="c40">
+      <h2>Como funciona</h2>
+      <ul class="pequeno">
+        <li><b>Detecta:</b> toda exceção de E/S ou de status de uma chamada, num só lugar (<code>Chamadas.executar</code>).</li>
+        <li><b>Age:</b> classifica a falha em três tipos e a embrulha em <code>FalhaDependenciaException</code>; nenhuma exceção crua sai para a lógica da compra:
+          <ul>
+            <li><code>NAO_ENVIADA</code>: certamente não chegou (conexão recusada, sem prazo, disjuntor aberto);</li>
+            <li><code>ENVIADA_SEM_RESPOSTA</code>: pode ter chegado (timeout de leitura, conexão fechada);</li>
+            <li><code>RESPOSTA_COM_ERRO</code>: chegou e voltou com erro.</li>
+          </ul></li>
+        <li><b>Quem usa:</b> o <code>/sell</code> (só "sem resposta" vira 200), o <code>/flight</code> (só "sem resposta" dispara o preenchimento) e o worker do bônus (assentamento só para "sem resposta").</li>
+        <li><b>Volta ao normal:</b> sem estado.</li>
+      </ul>
+      <h2>Parâmetros</h2><p class="pequeno">Nenhum.</p>
+      <h2>Limitações</h2>
+      <p class="pequeno">Na dúvida, classifica como <code>ENVIADA_SEM_RESPOSTA</code> ("não sei"): é o lado seguro para o <code>/sell</code>, mas pode gerar um 200 <code>sale-unconfirmed</code> para um pedido que nem chegou (ex.: DNS travado).</p>
+    </div>
+    <div>
+<div class="cod"><div class="arq">client/TipoFalha.java:29-54 <span>(tag FAULT-TOLERANT)</span></div><pre>
+<i>  29</i>     public static TipoFalha classificar(Throwable erro) {
+<i>  30</i>         if (erro instanceof ChamadaNaoIniciadaException) {
+<i>  31</i>             return NAO_ENVIADA;
+<i>  32</i>         }
+<i>  33</i>         // O timeout da chamada estourou e o Spring cancelou a requisição (acontece, por exemplo,
+<i>  34</i>         // com a resolução de DNS travada, que o timeout de conexão não cobre). Não dá para saber
+<i>  35</i>         // em que fase ela estava: na dúvida, "não sei".
+<i>  36</i>         if (erro instanceof CancellationException) {
+<i>  37</i>             return ENVIADA_SEM_RESPOSTA;
+<i>  38</i>         }
+<i>  39</i>         // Toda falha de E/S chega como ResourceAccessException; as outras RestClientException
+<i>  40</i>         // (status de erro, corpo que não desserializa) significam que uma resposta chegou.
+<i>  41</i>         if (erro instanceof RestClientException &amp;&amp; !(erro instanceof ResourceAccessException)) {
+<i>  42</i>             return RESPOSTA_COM_ERRO;
+<i>  43</i>         }
+<i>  44</i>         for (Throwable t = erro; t != null; t = t.getCause()) {
+<i>  45</i>             if (t instanceof ConnectException || t instanceof HttpConnectTimeoutException
+<i>  46</i>                     || t instanceof UnknownHostException || t instanceof UnresolvedAddressException
+<i>  47</i>                     || t instanceof NoRouteToHostException) {
+<i>  48</i>                 return NAO_ENVIADA;
+<i>  49</i>             }
+<i>  50</i>         }
+<i>  51</i>         // Timeout de leitura, "header parser received no bytes", conexão resetada e qualquer
+<i>  52</i>         // outra E/S: o pedido pode ter chegado. Na dúvida, a resposta honesta é "não sei".
+<i>  53</i>         return ENVIADA_SEM_RESPOSTA;
+<i>  54</i>     }
+</pre></div>
+<div class="cod"><div class="arq">client/Chamadas.java:102-108 <span>(tag FAULT-TOLERANT)</span></div><pre>
+<i> 102</i>         } catch (RestClientException | CancellationException e) {
+<i> 103</i>             // CancellationException: o TimeoutHandler do Spring cancelou a requisição no timeout
+<i> 104</i>             // e ela sai sem ser embrulhada em ResourceAccessException.
+<i> 105</i>             disjuntor.onError(System.nanoTime() - inicio, TimeUnit.NANOSECONDS, e);
+<i> 106</i>             informado = true;
+<i> 107</i>             TipoFalha tipo = TipoFalha.classificar(e);
+<i> 108</i>             String detalhe = detalhe(e, tipo, timeoutMs);
+</pre></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 7. M3 + M4 -->
+<section class="slide" data-n="7">
+  <h1>M3 · Validação da taxa · M4 · Nova tentativa <small>Complete Parameter Checking · Riding Over Transients</small></h1>
+  <span class="tag f">Resposta</span><span class="tag p">P2</span><span class="tag p">P6</span>
+  <div class="col">
+    <div class="c40">
+      <h2>Como funciona</h2>
+      <ul class="pequeno">
+        <li><b>M3 detecta:</b> a taxa só é aceita se for <b>número JSON finito em [5,0 ; 6,0]</b> e com <code>asOf</code>. Rejeita "abc", "NaN", "", "5,50", 0, negativo e ×10ᵏ (<code>taxa.rejeitada</code>). A rejeição conta como <b>falha no disjuntor</b> <code>exchange</code>.</li>
+        <li><b>M4 age:</b> uma <b>nova tentativa</b> (com <code>ttl 0</code>, cada chamada é sorteada de novo), só se ainda couber o orçamento do <code>/sell</code> depois dela.</li>
+        <li>Se as duas falharem: o último valor bom (M5). <code>valueBRL</code> só é calculado com a taxa validada.</li>
+        <li><b>Volta ao normal:</b> sem estado; a próxima compra chama de novo.</li>
+      </ul>
+      <h2>Parâmetros</h2>
+      <table class="muito-pequeno">
+        <tr><td><code>RATE_MIN</code> / <code>RATE_MAX</code></td><td class="n">5.0 / 6.0</td><td>a faixa da spec, igual a <code>EXCHANGE_MIN</code>/<code>MAX</code></td></tr>
+        <tr><td><code>CONVERT_RETRIES</code></td><td class="n">1</td><td>com <code>p</code> &lt; 1, uma tentativa extra recupera; custo medido 5–30 ms</td></tr>
+      </table>
+      <h2>Limitações</h2>
+      <p class="pequeno">Uma taxa <b>errada mas dentro da faixa</b> (ex.: 5,10 no lugar de 5,50) passa: a validação só conhece a faixa. Como a rejeição conta no disjuntor, 2 rejeições em 4 chamadas abrem o <code>exchange</code>, e aí a nova tentativa nem acontece (vai direto ao M5). Sob Resposta com <code>ttl</code> &gt; 0 a nova tentativa cai na mesma janela.</p>
+    </div>
+    <div>
+<div class="cod"><div class="arq">taxa/ValidadorTaxa.java:43-52 <span>(tag FAULT-TOLERANT)</span></div><pre>
+<i>  43</i>         if (!rate.isNumber()) {
+<i>  44</i>             return new Rejeitada("rate não é número JSON", rate.toString());
+<i>  45</i>         }
+<i>  46</i>         if (!Double.isFinite(rate.doubleValue())) {
+<i>  47</i>             return new Rejeitada("rate não é finito", rate.toString());
+<i>  48</i>         }
+<i>  49</i>         BigDecimal valor = rate.decimalValue();
+<i>  50</i>         if (valor.compareTo(minimo) &lt; 0 || valor.compareTo(maximo) &gt; 0) {
+<i>  51</i>             return new Rejeitada("rate fora de [" + minimo + ", " + maximo + "]", rate.toString());
+<i>  52</i>         }
+</pre></div>
+<div class="cod"><div class="arq">taxa/ServicoTaxa.java:72-87 <span>(tag FAULT-TOLERANT)</span></div><pre>
+<i>  72</i>         for (int tentativa = 1; tentativa &lt;= 1 + parametros.tentativasExtras(); tentativa++) {
+<i>  73</i>             if (tentativa &gt; 1 &amp;&amp; !cabeNovaTentativa(prazo)) {
+<i>  74</i>                 break;
+<i>  75</i>             }
+<i>  76</i>             try {
+<i>  77</i>                 Optional&lt;Valida&gt; valida = buscar(prazo, "compra", tentativa);
+<i>  78</i>                 if (valida.isPresent()) {
+<i>  79</i>                     return new TaxaObtida(valida.get().rate(), valida.get().asOf(), false);
+<i>  80</i>                 }
+<i>  81</i>                 motivo = "taxa recebida rejeitada";
+<i>  82</i>             } catch (DisjuntorAbertoException e) {
+<i>  83</i>                 motivo = e.getMessage();
+<i>  84</i>                 break; // em quarentena: nova tentativa também seria recusada
+<i>  85</i>             } catch (FalhaDependenciaException e) {
+<i>  86</i>                 motivo = e.getMessage();
+<i>  87</i>             }
+</pre></div>
+<div class="cod"><div class="arq">taxa/ServicoTaxa.java:148-152 <span>(tag FAULT-TOLERANT)</span></div><pre>
+<i> 148</i>     /** Nova tentativa só se, depois dela, ainda sobrar o orçamento mínimo do /sell. */
+<i> 149</i>     private boolean cabeNovaTentativa(Prazo prazo) {
+<i> 150</i>         long necessario = prazos.convertMs() + prazos.sellMinimoMs() + 2 * prazos.margemMs();
+<i> 151</i>         return prazo.restanteMs() &gt;= necessario;
+<i> 152</i>     }
+</pre></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 8. M5 -->
+<section class="slide" data-n="8">
+  <h1>M5 · Último valor bom da taxa <small>Checkpoint</small></h1>
+  <span class="tag f">Resposta</span><span class="tag p">P6</span><span class="tag p">P2</span>
+  <div class="col">
+    <div class="c40">
+      <h2>Como funciona</h2>
+      <ul class="pequeno">
+        <li><b>Guarda:</b> toda taxa <b>válida</b> recebida (pela compra ou pelo refresh) vira o último valor bom, gravado em <code>/data/taxa.json</code> com gravação atômica. Uma taxa mais antiga nunca substitui uma mais nova.</li>
+        <li><b>Refresh:</b> a cada 5 s, em segundo plano, um <code>/convert</code> mantém o valor fresco. Com o disjuntor aberto, não chama.</li>
+        <li><b>Age:</b> sem taxa válida na compra, usa o valor guardado se tiver até 60 s (<code>taxa.cache_usada</code>, <code>rate-cached</code>, com o <code>rateAsOf</code> original). Mais velho que isso: 500, sem vender.</li>
+        <li><b>Volta ao normal:</b> a próxima taxa válida substitui o valor guardado.</li>
+      </ul>
+      <h2>Parâmetros</h2>
+      <table class="muito-pequeno">
+        <tr><td><code>RATE_MAX_AGE_SEC</code></td><td class="n">60</td><td>erro de no máximo ~1,8% (o Exchange varia até 0,3% a cada 10 s)</td></tr>
+        <tr><td><code>RATE_REFRESH_SEC</code></td><td class="n">5</td><td>metade do tick do Exchange (10 s)</td></tr>
+      </table>
+      <h2>Limitações</h2>
+      <p class="pequeno">O valor pode estar até 60 s atrás do câmbio real (declarado em <code>rate-cached</code> e <code>rateAsOf</code>). Sem nenhuma taxa válida desde a subida, não há o que usar. O refresh também sofre a falha (mais chamadas ao <code>/convert</code> que a BASELINE).</p>
+    </div>
+    <div>
+<div class="cod"><div class="arq">taxa/ServicoTaxa.java:90-103 <span>(tag FAULT-TOLERANT)</span></div><pre>
+<i>  90</i>         Optional&lt;TaxaGuardada&gt; guardada = ultima.atual();
+<i>  91</i>         if (guardada.isPresent()) {
+<i>  92</i>             long idade = Duration.between(guardada.get().instante(), relogio.instant()).toSeconds();
+<i>  93</i>             if (idade &lt;= parametros.idadeMaxSec()) {
+<i>  94</i>                 log.atWarn().setMessage("taxa.cache_usada")
+<i>  95</i>                         .addKeyValue("rate", guardada.get().rate())
+<i>  96</i>                         .addKeyValue("rateAsOf", guardada.get().asOf())
+<i>  97</i>                         .addKeyValue("idadeSec", idade)
+<i>  98</i>                         .addKeyValue("idadeMaxSec", parametros.idadeMaxSec())
+<i>  99</i>                         .log();
+<i> 100</i>                 return new TaxaObtida(guardada.get().rate(), guardada.get().asOf(), true);
+<i> 101</i>             }
+<i> 102</i>             throw indisponivel(motivo + "; a última taxa válida tem " + idade + " s (máximo "
+<i> 103</i>                     + parametros.idadeMaxSec() + " s)");
+</pre></div>
+<div class="cod"><div class="arq">taxa/ServicoTaxa.java:112-119 <span>(tag FAULT-TOLERANT)</span></div><pre>
+<i> 112</i>     @Scheduled(fixedDelayString = "${imdtravel.taxa.refresh-sec}", timeUnit = TimeUnit.SECONDS)
+<i> 113</i>     public void atualizarEmSegundoPlano() {
+<i> 114</i>         if (chamadas.esperaAteTeste(DEP, OP) &gt; 0) {
+<i> 115</i>             return; // disjuntor aberto: não incomoda o Exchange (quando der a hora, o refresh pode ser a chamada de teste)
+<i> 116</i>         }
+<i> 117</i>         MDC.put(Correlacao.MDC_CID, "taxa-refresh");
+<i> 118</i>         try {
+<i> 119</i>             buscar(Prazo.desde(System.nanoTime(), prazos.convertMs() + prazos.margemMs()), "refresh", 1);
+</pre></div>
+<div class="cod"><div class="arq">taxa/UltimaTaxaBoa.java:71-77 <span>(tag FAULT-TOLERANT)</span></div><pre>
+<i>  71</i>     public synchronized void guardar(BigDecimal rate, String asOf, Instant obtidaEm) {
+<i>  72</i>         if (atual != null &amp;&amp; obtidaEm.isBefore(atual.instante())) {
+<i>  73</i>             return;
+<i>  74</i>         }
+<i>  75</i>         atual = new TaxaGuardada(rate, asOf, obtidaEm.toString());
+<i>  76</i>         try {
+<i>  77</i>             ArquivoAtomico.gravar(arquivo, json.writeValueAsBytes(atual));
+</pre></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 9. M6 + M7 -->
+<section class="slide" data-n="9">
+  <h1>M6 · Cache do preço do voo · M7 · Preenchimento <small>Checkpoint</small></h1>
+  <span class="tag f">Tempo</span><span class="tag p">P6</span><span class="tag p">P1</span>
+  <div class="col">
+    <div class="c40">
+      <h2>Como funciona</h2>
+      <ul class="pequeno">
+        <li><b>M6 guarda:</b> todo preço recebido do <code>/flight</code>, por (voo, dia), em <code>/data</code>.</li>
+        <li><b>M6 age:</b> se o <code>/flight</code> falha (timeout de 800 ms ou disjuntor aberto), usa o preço guardado com até 1 h (<code>voo.cache_usado</code>, <code>flight-cached</code>). Sem preço para o par: 500 rápido, <b>sem vender</b>.</li>
+        <li><b>M7 age:</b> se a falha foi "sem resposta", dispara <b>um</b> GET só de leitura por par, em segundo plano, que espera a resposta atrasada (até 15 s) e preenche o cache para as próximas compras (<code>voo.preenchido</code>).</li>
+        <li><b>Volta ao normal:</b> o <code>/flight</code> responde e o preço é atualizado.</li>
+      </ul>
+      <h2>Parâmetros</h2>
+      <table class="muito-pequeno">
+        <tr><td><code>FLIGHT_CACHE_MAX_AGE_SEC</code></td><td class="n">3600</td><td>o preço do catálogo é determinístico por (voo, dia)</td></tr>
+        <tr><td><code>FLIGHT_FILL_MAX_WAIT_MS</code></td><td class="n">15000</td><td>maior que a janela de Tempo dos cenários (7,2 s medido)</td></tr>
+      </table>
+      <h2>Limitações</h2>
+      <p class="pequeno"><b>Cache frio:</b> a primeira compra de um par sob Tempo dá 500 (o estado limpo exigido pela Parte 3 zera o cache). Com o disjuntor do <code>/flight</code> aberto, o preenchimento também não roda.</p>
+    </div>
+    <div>
+<div class="cod"><div class="arq">voo/ServicoVoo.java:86-107 <span>(tag FAULT-TOLERANT)</span></div><pre>
+<i>  86</i>         } catch (FalhaDependenciaException e) {
+<i>  87</i>             if (e.tipo() == TipoFalha.ENVIADA_SEM_RESPOSTA) {
+<i>  88</i>                 preencherEmSegundoPlano(flight, day);
+<i>  89</i>             }
+<i>  90</i>             Optional&lt;VooGuardado&gt; guardado = cache.buscar(flight, day);
+<i>  91</i>             if (guardado.isEmpty()) {
+<i>  92</i>                 throw new FalhaDependenciaException(DEP, e.operacao(), e.tipo(),
+<i>  93</i>                         semPrefixo(e) + "; sem preço em cache para " + flight + " " + day, e);
+<i>  94</i>             }
+<i>  95</i>             long idade = Duration.between(guardado.get().instante(), relogio.instant()).toSeconds();
+<i>  96</i>             if (idade &gt; parametros.idadeMaxSec()) {
+<i>  97</i>                 throw new FalhaDependenciaException(DEP, e.operacao(), e.tipo(),
+<i>  98</i>                         semPrefixo(e) + "; preço em cache com " + idade + " s (máximo " + parametros.idadeMaxSec() + " s)", e);
+<i>  99</i>             }
+<i> 100</i>             log.atWarn().setMessage("voo.cache_usado")
+<i> 101</i>                     .addKeyValue("flight", flight)
+<i> 102</i>                     .addKeyValue("day", day)
+<i> 103</i>                     .addKeyValue("priceUSD", guardado.get().priceUSD())
+<i> 104</i>                     .addKeyValue("idadeSec", idade)
+<i> 105</i>                     .addKeyValue("idadeMaxSec", parametros.idadeMaxSec())
+<i> 106</i>                     .log();
+<i> 107</i>             return new VooObtido(guardado.get().comoVoo(), true);
+</pre></div>
+<div class="cod"><div class="arq">voo/ServicoVoo.java:116-123 <span>(tag FAULT-TOLERANT)</span></div><pre>
+<i> 116</i>     void preencherEmSegundoPlano(String flight, String day) {
+<i> 117</i>         if (chamadas.esperaAteTeste(DEP, "GET /flight") &gt; 0) {
+<i> 118</i>             return; // disjuntor do /flight aberto: nada de preenchimento enquanto durar a quarentena
+<i> 119</i>         }
+<i> 120</i>         String par = flight + "|" + day;
+<i> 121</i>         if (!preenchendo.add(par)) {
+<i> 122</i>             log.atInfo().setMessage("voo.preenchimento_em_andamento")
+<i> 123</i>                     .addKeyValue("flight", flight).addKeyValue("day", day).log();
+</pre></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 10. M9 + M10 -->
+<section class="slide" data-n="10">
+  <h1>M9 · /sell nunca repetido, 200 honesto · M10 · Degradação declarada <small>Limit Retries · Marked Data</small></h1>
+  <span class="tag f">Omissão</span><span class="tag f">todas</span><span class="tag p">P3</span><span class="tag p">P4</span>
+  <div class="col">
+    <div class="c40">
+      <h2>Como funciona</h2>
+      <ul class="pequeno">
+        <li><b>M9 detecta:</b> o <code>/sell</code> enviado que não respondeu em 2,5 s (<code>ENVIADA_SEM_RESPOSTA</code>).</li>
+        <li><b>M9 age:</b> <b>não repete</b> (repetir pode vender dois assentos, P3). Grava a venda como <code>unconfirmed</code> e responde <b>200 <code>sale-unconfirmed</code></b>: nem 201 (não sabe se vendeu), nem 500 (pode ter vendido). Sem bônus.</li>
+        <li>Se o <code>/sell</code> certamente não saiu (<code>NAO_ENVIADA</code>, ex.: disjuntor aberto): 500, sem vender.</li>
+        <li><b>M10:</b> cada caminho alternativo acrescenta uma degradação (<code>flight-cached</code>, <code>rate-cached</code>, <code>sale-unconfirmed</code>, <code>bonus-pending</code>); <code>degraded</code> é true sempre que a lista não está vazia. O mesmo vai para <code>/sales</code>.</li>
+      </ul>
+      <h2>Parâmetros</h2><p class="pequeno"><code>SELL_TIMEOUT_MS</code>=2500 (M1). Nenhum outro.</p>
+      <h2>Limitações</h2>
+      <p class="pequeno">O IMDTravel não tem como saber se um <code>/sell</code> omitido vendeu: o assento pode ficar vendido sem bônus (decisão de projeto: sem confirmação, sem bônus). O cliente precisa entender o 200.</p>
+    </div>
+    <div>
+<div class="cod"><div class="arq">compra/CompraService.java:110-116 <span>(tag FAULT-TOLERANT)</span></div><pre>
+<i> 110</i>         } catch (FalhaDependenciaException e) {
+<i> 111</i>             if (e.tipo() != TipoFalha.ENVIADA_SEM_RESPOSTA) {
+<i> 112</i>                 throw e;
+<i> 113</i>             }
+<i> 114</i>             degradacoes.add(Degradacao.SALE_UNCONFIRMED);
+<i> 115</i>             return vendaNaoConfirmada(pedido, valores, taxa, degradacoes, e, inicio);
+<i> 116</i>         }
+</pre></div>
+<div class="cod"><div class="arq">compra/CompraService.java:159-166 <span>(tag FAULT-TOLERANT)</span></div><pre>
+<i> 159</i>     private RespostaCompra vendaNaoConfirmada(PedidoCompra pedido, Valores valores, TaxaObtida taxa,
+<i> 160</i>                                               List&lt;Degradacao&gt; degradacoes, FalhaDependenciaException e,
+<i> 161</i>                                               long inicio) {
+<i> 162</i>         registro.gravar(new VendaRegistrada(
+<i> 163</i>                 Correlacao.atual(), null, VendaRegistrada.NAO_CONFIRMADA, codigos(degradacoes),
+<i> 164</i>                 pedido.flight(), pedido.day(), pedido.user(),
+<i> 165</i>                 valores.valueUSD(), valores.valueBRL(), taxa.rate(), taxa.asOf(), Instant.now().toString()));
+<i> 166</i>         log.atWarn().setMessage("venda.nao_confirmada")
+</pre></div>
+<div class="cod"><div class="arq">compra/Degradacao.java:11-21 <span>(tag FAULT-TOLERANT)</span></div><pre>
+<i>  11</i>     /** O /flight falhou: o preço veio do cache, com idade até FLIGHT_CACHE_MAX_AGE_SEC. */
+<i>  12</i>     FLIGHT_CACHED("flight-cached"),
+<i>  13</i> 
+<i>  14</i>     /** O /convert falhou ou mandou taxa inválida: a taxa (e o rateAsOf) é o último valor bom, com idade até RATE_MAX_AGE_SEC. */
+<i>  15</i>     RATE_CACHED("rate-cached"),
+<i>  16</i> 
+<i>  17</i>     /** O /sell foi enviado e a resposta não veio: não se sabe se o assento foi vendido (resposta 200). */
+<i>  18</i>     SALE_UNCONFIRMED("sale-unconfirmed"),
+<i>  19</i> 
+<i>  20</i>     /** Venda confirmada, mas o bônus não foi creditado no Fidelity. */
+<i>  21</i>     BONUS_PENDING("bonus-pending");
+</pre></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 11. M8 + M11 + M12 -->
+<section class="slide" data-n="11">
+  <h1>M8 · Venda antes do bônus · M11 · Outbox · M12 · Reconciliação</h1>
+  <span class="tag f">Crash</span><span class="tag p">P4</span><span class="tag p">P5</span><span class="tag h">Roll-Forward</span><span class="tag h">Deferrable Work</span><span class="tag h">Routine Audits</span>
+  <div class="col">
+    <div class="c40">
+      <h2>Como funciona</h2>
+      <ul class="pequeno">
+        <li><b>M8:</b> com o <code>/sell</code> confirmado, a venda é gravada (<code>confirmed</code>) <b>antes</b> do <code>/bonus</code>: um crash do Fidelity não deixa assento vendido sem registro.</li>
+        <li><b>M11:</b> qualquer falha do <code>/bonus</code> vira <code>bonus-pending</code> (201) e uma pendência num <b>outbox persistente</b> (<code>/data</code>, gravação atômica). Um <b>único worker</b> entrega, com espera crescente (150 → 300 ms).</li>
+        <li><b>M12:</b> antes de reenviar, o worker consulta <code>GET /points</code>: se o cid já está lá, marca entregue <b>sem POST</b>. Se o POST anterior pode estar em voo, só reenvia depois de <b>duas consultas sem o cid</b> separadas por 400 ms. Resultado: <b>exatamente uma vez</b>.</li>
+        <li><b>Volta ao normal:</b> outbox vazio.</li>
+      </ul>
+      <h2>Parâmetros</h2>
+      <table class="muito-pequeno">
+        <tr><td><code>BONUS_RETRY_MS</code> / <code>_MAX_MS</code></td><td class="n">150 / 300</td><td>retorno do Fidelity notado em até 300 ms</td></tr>
+        <tr><td><code>BONUS_SETTLE_MS</code></td><td class="n">400</td><td>~6× o atraso medido de um POST represado (70 ms)</td></tr>
+        <tr><td><code>BONUS_RETRY_TIMEOUT_MS</code></td><td class="n">1000</td><td><code>/points</code> ~4 ms, <code>/bonus</code> até 127 ms</td></tr>
+      </table>
+      <h2>Limitações</h2>
+      <p class="pequeno">Com o Crash ligado, cada reenvio pode derrubar o Fidelity de novo, e o disjuntor <code>fidelity</code> fica 30 s aberto: o bônus chega <b>atrasado</b>. Se o próprio IMDTravel morrer entre gravar a venda e registrar a pendência, o bônus se perde (fora do modelo de falhas).</p>
+    </div>
+    <div>
+<div class="cod"><div class="arq">compra/CompraService.java:118-121 <span>(tag FAULT-TOLERANT)</span></div><pre>
+<i> 118</i>         registro.gravar(new VendaRegistrada(
+<i> 119</i>                 Correlacao.atual(), venda.transactionId(), VendaRegistrada.CONFIRMADA, codigos(degradacoes),
+<i> 120</i>                 pedido.flight(), pedido.day(), pedido.user(),
+<i> 121</i>                 valores.valueUSD(), valores.valueBRL(), taxa.rate(), taxa.asOf(), Instant.now().toString()));
+</pre></div>
+<div class="cod"><div class="arq">compra/CompraService.java:133-143 <span>(tag FAULT-TOLERANT)</span></div><pre>
+<i> 133</i>             degradacoes.add(Degradacao.BONUS_PENDING);
+<i> 134</i>             log.atWarn().setMessage("bonus.pendente")
+<i> 135</i>                     .addKeyValue("transactionId", venda.transactionId())
+<i> 136</i>                     .addKeyValue("user", pedido.user())
+<i> 137</i>                     .addKeyValue("bonus", valores.bonus())
+<i> 138</i>                     .addKeyValue("erro", e.getMessage())
+<i> 139</i>                     .log();
+<i> 140</i>             // Qualquer falha, inclusive "não iniciado por falta de prazo": vai para o outbox,
+<i> 141</i>             // que entrega exatamente uma vez (reconciliando pelo cid no /points).
+<i> 142</i>             TipoFalha tipo = e instanceof FalhaDependenciaException f ? f.tipo() : TipoFalha.ENVIADA_SEM_RESPOSTA;
+<i> 143</i>             bonus.registrar(Correlacao.atual(), pedido.user(), valores.bonus(), venda.transactionId(), tipo);
+</pre></div>
+<div class="cod"><div class="arq">bonus/EntregadorBonus.java:60-72 <span>(tag FAULT-TOLERANT)</span></div><pre>
+<i>  60</i>     static Acao decidir(Pendencia p, boolean cidPresente, Instant agora, long assentamentoMs) {
+<i>  61</i>         if (cidPresente) {
+<i>  62</i>             return Acao.ENTREGUE;
+<i>  63</i>         }
+<i>  64</i>         if (p.ultimoTipoFalha() == TipoFalha.NAO_ENVIADA) {
+<i>  65</i>             return Acao.REENVIAR;
+<i>  66</i>         }
+<i>  67</i>         Instant primeira = p.primeiraConsultaSemCid();
+<i>  68</i>         if (primeira != null &amp;&amp; Duration.between(primeira, agora).toMillis() &gt;= assentamentoMs) {
+<i>  69</i>             return Acao.REENVIAR;
+<i>  70</i>         }
+<i>  71</i>         return Acao.AGUARDAR;
+<i>  72</i>     }
+</pre></div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 12. M13 -->
+<section class="slide" data-n="12">
+  <h1>M13 · Disjuntor por dependência (Resilience4j) <small>Quarantine · Leaky Bucket Counter</small></h1>
+  <span class="tag f">falha persistente</span><span class="tag p">P7</span><span class="tag p">P1</span>
+  <div class="col">
+    <div class="c45">
+      <h2>Como funciona</h2>
+      <ul class="pequeno">
+        <li><b>Framework:</b> Resilience4j <code>CircuitBreaker</code>, estratégia <b>janela deslizante por contagem</b> (<code>COUNT_BASED</code>). Configuração em <code>client/Disjuntores.java</code>; valores no <code>docker-compose.yml</code> (<code>CB_*</code>).</li>
+        <li><b>Quatro disjuntores:</b> <code>airlineshub-flight</code>, <code>airlineshub-sell</code> (separados: o <code>/flight</code> lento não deve bloquear vendas), <code>exchange</code>, <code>fidelity</code>.</li>
+        <li><b>Detecta:</b> 50% de falha em 4 chamadas (mínimo 3). Contam: sem resposta, não enviada, erro e <b>taxa rejeitada</b>. Não contam 404/409.</li>
+        <li><b>Age:</b> aberto, recusa <b>na hora</b> (<code>NAO_ENVIADA</code>), sem chamar; os caminhos alternativos assumem (cache, último valor bom, outbox; no <code>/sell</code>, 500 sem vender).</li>
+        <li><b>Volta ao normal:</b> depois de 10 s (30 s no <code>fidelity</code>) admite <b>uma</b> chamada de teste: sucesso fecha, falha reabre. Refresh, preenchimento e worker também respeitam.</li>
+      </ul>
+      <h2>Parâmetros</h2>
+      <table class="muito-pequeno">
+        <tr><td><code>CB_SLIDING_WINDOW</code> / <code>CB_MIN_CALLS</code> / <code>CB_FAILURE_RATE_PCT</code></td><td class="n">4 / 3 / 50</td><td>reage dentro de poucas compras; 1 falha isolada não abre</td></tr>
+        <tr><td><code>CB_OPEN_MS</code></td><td class="n">10000</td><td><code>/flight</code> sob Tempo: 5 chamadas em 55 s contra 17 sem disjuntor</td></tr>
+        <tr><td><code>CB_FIDELITY_OPEN_MS</code></td><td class="n">30000</td><td>cada teste com <code>/bonus</code> sob Crash pode derrubar o Fidelity</td></tr>
+        <tr><td><code>CB_HALF_OPEN_CALLS</code></td><td class="n">1</td><td>uma chamada de teste</td></tr>
+      </table>
+      <h2>Limitações</h2>
+      <p class="pequeno">A quarentena dura 10 s <b>mesmo que a falha acabe antes</b>: com o <code>/sell</code> aberto, compras que dariam certo recebem 500. A chamada de teste do <code>/sell</code> é uma venda real.</p>
+    </div>
+    <div>
+<div class="cod"><div class="arq">client/Disjuntores.java:54-64 <span>(tag FAULT-TOLERANT)</span></div><pre>
+<i>  54</i>     private CircuitBreakerConfig config(long abertoMs) {
+<i>  55</i>         return CircuitBreakerConfig.custom()
+<i>  56</i>                 .slidingWindowType(SlidingWindowType.COUNT_BASED)
+<i>  57</i>                 .slidingWindowSize(parametros.janela())
+<i>  58</i>                 .minimumNumberOfCalls(parametros.minimoChamadas())
+<i>  59</i>                 .failureRateThreshold(parametros.limiarFalhaPct())
+<i>  60</i>                 .waitDurationInOpenState(Duration.ofMillis(abertoMs))
+<i>  61</i>                 .permittedNumberOfCallsInHalfOpenState(parametros.chamadasMeioAberto())
+<i>  62</i>                 .automaticTransitionFromOpenToHalfOpenEnabled(false)
+<i>  63</i>                 .build();
+<i>  64</i>     }
+</pre></div>
+<div class="cod"><div class="arq">client/Chamadas.java:76-87 <span>(tag FAULT-TOLERANT)</span></div><pre>
+<i>  76</i>         CircuitBreaker disjuntor = disjuntores.para(dependencia, operacao);
+<i>  77</i>         if (!disjuntor.tryAcquirePermission()) {
+<i>  78</i>             long espera = disjuntores.esperaAteTeste(disjuntor.getName());
+<i>  79</i>             log.atInfo().setMessage("disjuntor.chamada_recusada")
+<i>  80</i>                     .addKeyValue("disjuntor", disjuntor.getName())
+<i>  81</i>                     .addKeyValue("estado", Disjuntores.estado(disjuntor.getState()))
+<i>  82</i>                     .addKeyValue("dep", dependencia)
+<i>  83</i>                     .addKeyValue("op", operacao)
+<i>  84</i>                     .addKeyValue("esperaMs", espera)
+<i>  85</i>                     .log();
+<i>  86</i>             throw new DisjuntorAbertoException(dependencia, operacao, disjuntor.getName(), espera);
+<i>  87</i>         }
+</pre></div>
+<div class="cod"><div class="arq">client/Chamadas.java:93-99 <span>(tag FAULT-TOLERANT)</span></div><pre>
+<i>  93</i>             T resposta = chamada.get();
+<i>  94</i>             if (respostaInvalida.test(resposta)) {
+<i>  95</i>                 disjuntor.onError(System.nanoTime() - inicio, TimeUnit.NANOSECONDS,
+<i>  96</i>                         new IllegalStateException("resposta inválida"));
+<i>  97</i>             } else {
+<i>  98</i>                 disjuntor.onSuccess(System.nanoTime() - inicio, TimeUnit.NANOSECONDS);
+<i>  99</i>             }
+</pre></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 13. M14 -->
+<section class="slide" data-n="13">
+  <h1>M14 · GET /status <small>observação dos mecanismos</small></h1>
+  <span class="tag p">apoio a P5–P7</span>
+  <div class="col">
+    <div class="c40">
+      <h2>Como funciona</h2>
+      <ul class="pequeno">
+        <li>Não trata falha: <b>mostra</b> o estado dos mecanismos num instante.</li>
+        <li>Estado de cada disjuntor (e quanto falta para a chamada de teste), número de bônus pendentes no outbox, a taxa guardada (valor, <code>asOf</code>, idade, se ainda é utilizável) e quantos pares de voo estão em cache.</li>
+        <li>Na Parte 3, o <code>executar.sh</code> consulta o <code>/status</code> a cada 2 s nas duas versões (a BASELINE responde 404): é a evidência dos disjuntores abertos e do outbox enchendo e esvaziando.</li>
+      </ul>
+      <h2>Parâmetros</h2><p class="pequeno">Nenhum.</p>
+      <h2>Limitações</h2>
+      <p class="pequeno">É uma fotografia: um disjuntor que abre e fecha entre duas consultas não aparece (os eventos <code>disjuntor.*</code> do log mostram tudo).</p>
+    </div>
+    <div>
+<div class="cod"><div class="arq">web/StatusController.java:52-80 <span>(tag FAULT-TOLERANT)</span></div><pre>
+<i>  52</i>     @GetMapping("/status")
+<i>  53</i>     public Map&lt;String, Object&gt; status() {
+<i>  54</i>         Instant agora = relogio.instant();
+<i>  55</i>         Map&lt;String, Object&gt; corpo = new LinkedHashMap&lt;&gt;();
+<i>  56</i>         corpo.put("uptimeS", Duration.between(inicio, agora).toSeconds());
+<i>  57</i> 
+<i>  58</i>         Map&lt;String, Object&gt; cbs = new LinkedHashMap&lt;&gt;();
+<i>  59</i>         disjuntores.estados().forEach((nome, estado) -&gt; {
+<i>  60</i>             Map&lt;String, Object&gt; cb = new LinkedHashMap&lt;&gt;();
+<i>  61</i>             cb.put("estado", estado);
+<i>  62</i>             if ("aberto".equals(estado)) {
+<i>  63</i>                 cb.put("testeEmMs", disjuntores.esperaAteTeste(nome));
+<i>  64</i>             }
+<i>  65</i>             cbs.put(nome, cb);
+<i>  66</i>         });
+<i>  67</i>         corpo.put("disjuntores", cbs);
+<i>  68</i> 
+<i>  69</i>         corpo.put("bonus", Map.of("pendentes", outbox.tamanho()));
+<i>  70</i> 
+<i>  71</i>         Map&lt;String, Object&gt; t = new LinkedHashMap&lt;&gt;();
+<i>  72</i>         taxa.atual().ifPresentOrElse(g -&gt; {
+<i>  73</i>             long idade = Duration.between(g.instante(), agora).toSeconds();
+<i>  74</i>             t.put("rate", g.rate());
+<i>  75</i>             t.put("asOf", g.asOf());
+<i>  76</i>             t.put("idadeSec", idade);
+<i>  77</i>             t.put("utilizavel", idade &lt;= parametrosTaxa.idadeMaxSec());
+<i>  78</i>         }, () -&gt; t.put("utilizavel", false));
+<i>  79</i>         t.put("idadeMaxSec", parametrosTaxa.idadeMaxSec());
+<i>  80</i>         corpo.put("taxa", t);
+</pre></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 14. PROCEDIMENTO -->
+<section class="slide" data-n="14">
+  <h1>3 · Procedimento</h1>
+  <div class="col">
+    <div class="c55">
+      <h2>Um script, as duas versões, nenhum código editado</h2>
+      <pre class="log" style="font-size:12px">./evidencias/executar.sh BASELINE
+./evidencias/executar.sh FAULT-TOLERANT
+./evidencias/rodada.sh          # B1 F1 B2 F2 B3 F3 + RESUMO.md + trechos</pre>
+      <ol class="pequeno" style="margin-left:20px">
+        <li><code>git archive &lt;tag&gt;</code>: o código da tag, intacto (a árvore e as tags não mudam).</li>
+        <li><code>docker compose down -v</code>: dependências recriadas, volume de vendas vazio (estado limpo).</li>
+        <li><code>up --build --wait</code> com o <b>compose da própria tag</b> + <code>evidencias/compose.falhas.yml</code>: as <b>mesmas imagens <code>parte2</code></b> e as <b>mesmas <code>FAULT_*</code></b> nas duas. O IMDTravel é construído da tag, com os parâmetros da tag.</li>
+        <li><b>150 compras</b>, uma a cada <b>500 ms</b>, sem esperar a anterior (carga a taxa fixa), em rodízio pelos <b>21 pares</b> (voo, dia), um usuário novo; curl com <code>--max-time 60</code>.</li>
+        <li><code>GET /status</code> a cada 2 s; <b>assentamento de 120 s</b> com as falhas ainda ligadas.</li>
+        <li>Coleta: <code>/sales</code>, <code>/points</code>, estoque, logs JSON dos 4 serviços; <code>down -v</code>; métricas (<code>medir.sh</code>, mesmas regras nas duas).</li>
+      </ol>
+      <p class="muito-pequeno">Carga a taxa fixa, e não N clientes: as duas versões recebem as mesmas chegadas, no mesmo ritmo e pelo mesmo tempo; a concorrência real é medida. Balanço com as falhas ligadas: recriar o Fidelity para desligar a falha apagaria os pontos (ficam em memória).</p>
+    </div>
+    <div>
+      <h2>Falhas (<code>evidencias/falhas.env</code>)</h2>
+      <table class="pequeno">
+        <tr><th>Falha</th><th>Endpoint</th><th class="n"><code>p</code></th><th class="n"><code>ttlSec</code></th></tr>
+        <tr><td>Tempo</td><td>GET /flight</td><td class="n">0,05</td><td class="n">6</td></tr>
+        <tr><td>Omissão</td><td>POST /sell</td><td class="n">0,05</td><td class="n">4</td></tr>
+        <tr><td>Resposta</td><td>GET /convert</td><td class="n">0,25</td><td class="n">0</td></tr>
+        <tr><td>Crash</td><td>POST /bonus</td><td class="n">0,05</td><td class="n">5</td></tr>
+      </table>
+      <p class="muito-pequeno">Critério (spec): cada falha acontece várias vezes. Com ~1,5–2 requisições/s por endpoint, a janela abre em média a cada <code>1/(r·p)</code> s. <code>ttl</code> do Tempo &gt; 5 s para expor o P1; <code>ttl</code> curtos na Omissão e no Crash para não esgotar threads do AirlinesHub nem deixar o Fidelity <code>unhealthy</code>. <b>Calibração</b> (uma execução de cada versão, em <code>evidencias/calibracao/</code>): com <code>p</code>=0,03, Omissão e Crash abriram só 2 janelas; passaram a 0,05 antes das execuções oficiais. Nada mais mudou.</p>
+      <h2>Máquina e imagens</h2>
+<pre class="log">
+imagem airlineshub: gibeonufrn/imdtravel-airlineshub:parte2 sha256:93bdd9e56bb40b107b5c36e84a49f17cb51e146f65c673c2cea9d6da3e3a7d25
+imagem exchange: gibeonufrn/imdtravel-exchange:parte2 sha256:c180e6b4272a11f47d4c93a8748bd1d5c52beb8bb91f91065d6f448f5abf23f3
+imagem fidelity: gibeonufrn/imdtravel-fidelity:parte2 sha256:945d685a4d4d5900d3f6ea7fca8b343ec41bde6a9f8e9f345732806b06fb83e1
+imagem imdtravel: imdtravel-imdtravel:parte2 sha256:7e9b22645d0eda948e0dfed135d5affa388fffe98916c6a5d2a7c09b644ab332
+env airlineshub: FAULT_FLIGHT_P=0.05 FAULT_FLIGHT_TTL_SEC=6 FAULT_SELL_P=0.05 FAULT_SELL_TTL_SEC=4 
+env exchange: FAULT_CONVERT_P=0.25 FAULT_CONVERT_TTL_SEC=0 
+env fidelity: FAULT_BONUS_P=0.05 FAULT_BONUS_TTL_SEC=5 
+catálogo: 21 pares (IMD100 IMD200 IMD300 × 7 dias desde 2026-12-01), 20 assentos cada
+máquina: Docker Desktop (containerized) · kernel 6.18.58.1-microsoft-standard-WSL2 · 8 CPUs · 12429455360 bytes · Docker 28.5.1 · host MINGW64_NT-10.0-26300 3.3.6-bec3d608-341.x86_64 x86_64
+</pre>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 15+. RESULTADOS -->
+<!-- ============================================================ 15. RESULTADOS (1/2) -->
+<section class="slide" data-n="15">
+  <h1>4 · Resultados: respostas, tempo, valores e assentos <small>3 execuções de cada versão, intercaladas</small></h1>
+<table class="res"><tr><th> Métrica </th><th class="n"> baseline-1 </th><th class="n"> baseline-2 </th><th class="n"> baseline-3 </th><th class="n"> <b>BASELINE (mediana)</b> </th><th class="n"> fault-tolerant-1 </th><th class="n"> fault-tolerant-2 </th><th class="n"> fault-tolerant-3 </th><th class="n"> <b>FAULT-TOLERANT (mediana)</b> </th></tr>
+<tr><td> Compras tentadas </td><td class="n"> 150 </td><td class="n"> 150 </td><td class="n"> 150 </td><td class="n"> <b>150</b> </td><td class="n"> 150 </td><td class="n"> 150 </td><td class="n"> 150 </td><td class="n"> <b>150</b> </td></tr>
+<tr><td> Concluídas (201) </td><td class="n"> 73 </td><td class="n"> 56 </td><td class="n"> 91 </td><td class="n"> <b>73</b> </td><td class="n"> 64 </td><td class="n"> 88 </td><td class="n"> 39 </td><td class="n"> <b>64</b> </td></tr>
+<tr><td> 201 com valor válido (taxa em [5,0 ; 6,0]) </td><td class="n"> 53 </td><td class="n"> 44 </td><td class="n"> 73 </td><td class="n"> <b>53</b> </td><td class="n"> 64 </td><td class="n"> 88 </td><td class="n"> 39 </td><td class="n"> <b>64</b> </td></tr>
+<tr><td> 200 (venda não confirmada; só existe na FT) </td><td class="n"> 0 </td><td class="n"> 0 </td><td class="n"> 0 </td><td class="n"> <b>0</b> </td><td class="n"> 21 </td><td class="n"> 19 </td><td class="n"> 30 </td><td class="n"> <b>21</b> </td></tr>
+<tr><td> 409 </td><td class="n"> 0 </td><td class="n"> 0 </td><td class="n"> 0 </td><td class="n"> <b>0</b> </td><td class="n"> 0 </td><td class="n"> 0 </td><td class="n"> 0 </td><td class="n"> <b>0</b> </td></tr>
+<tr><td> 500 </td><td class="n"> 77 </td><td class="n"> 94 </td><td class="n"> 59 </td><td class="n"> <b>77</b> </td><td class="n"> 65 </td><td class="n"> 43 </td><td class="n"> 81 </td><td class="n"> <b>65</b> </td></tr>
+<tr><td> 502 </td><td class="n"> 0 </td><td class="n"> 0 </td><td class="n"> 0 </td><td class="n"> <b>0</b> </td><td class="n"> 0 </td><td class="n"> 0 </td><td class="n"> 0 </td><td class="n"> <b>0</b> </td></tr>
+<tr><td> 503 </td><td class="n"> 0 </td><td class="n"> 0 </td><td class="n"> 0 </td><td class="n"> <b>0</b> </td><td class="n"> 0 </td><td class="n"> 0 </td><td class="n"> 0 </td><td class="n"> <b>0</b> </td></tr>
+<tr><td> 504 </td><td class="n"> 0 </td><td class="n"> 0 </td><td class="n"> 0 </td><td class="n"> <b>0</b> </td><td class="n"> 0 </td><td class="n"> 0 </td><td class="n"> 0 </td><td class="n"> <b>0</b> </td></tr>
+<tr><td> Sem resposta (curl &gt; 60 s) </td><td class="n"> 0 </td><td class="n"> 0 </td><td class="n"> 0 </td><td class="n"> <b>0</b> </td><td class="n"> 0 </td><td class="n"> 0 </td><td class="n"> 0 </td><td class="n"> <b>0</b> </td></tr>
+<tr><td> Tempo médio (s) </td><td class="n"> 2.576 </td><td class="n"> 3.204 </td><td class="n"> 2.798 </td><td class="n"> <b>2.798</b> </td><td class="n"> 0.644 </td><td class="n"> 0.726 </td><td class="n"> 0.653 </td><td class="n"> <b>0.653</b> </td></tr>
+<tr><td> Tempo p95 (s) </td><td class="n"> 6.849 </td><td class="n"> 9.094 </td><td class="n"> 6.592 </td><td class="n"> <b>6.849</b> </td><td class="n"> 2.519 </td><td class="n"> 2.517 </td><td class="n"> 2.527 </td><td class="n"> <b>2.519</b> </td></tr>
+<tr><td> Tempo máximo (s) </td><td class="n"> 10.122 </td><td class="n"> 10.084 </td><td class="n"> 9.649 </td><td class="n"> <b>10.084</b> </td><td class="n"> 2.531 </td><td class="n"> 2.538 </td><td class="n"> 2.536 </td><td class="n"> <b>2.536</b> </td></tr>
+<tr><td> Compras acima do prazo total (5 s) </td><td class="n"> 26 </td><td class="n"> 41 </td><td class="n"> 29 </td><td class="n"> <b>29</b> </td><td class="n"> 0 </td><td class="n"> 0 </td><td class="n"> 0 </td><td class="n"> <b>0</b> </td></tr>
+<tr><td> Concorrência máxima (compras em voo) </td><td class="n"> 16 </td><td class="n"> 20 </td><td class="n"> 14 </td><td class="n"> <b>16</b> </td><td class="n"> 6 </td><td class="n"> 6 </td><td class="n"> 6 </td><td class="n"> <b>6</b> </td></tr>
+<tr><td> Vendas registradas em /sales </td><td class="n"> 73 </td><td class="n"> 56 </td><td class="n"> 91 </td><td class="n"> <b>73</b> </td><td class="n"> 85 </td><td class="n"> 107 </td><td class="n"> 69 </td><td class="n"> <b>85</b> </td></tr>
+<tr><td> Vendas com valor inválido em /sales </td><td class="n"> 20 </td><td class="n"> 12 </td><td class="n"> 18 </td><td class="n"> <b>18</b> </td><td class="n"> 0 </td><td class="n"> 0 </td><td class="n"> 0 </td><td class="n"> <b>0</b> </td></tr>
+<tr><td> Valores inválidos devolvidos ao cliente </td><td class="n"> 20 </td><td class="n"> 12 </td><td class="n"> 18 </td><td class="n"> <b>18</b> </td><td class="n"> 0 </td><td class="n"> 0 </td><td class="n"> 0 </td><td class="n"> <b>0</b> </td></tr>
+<tr><td> Assentos consumidos (estoque) </td><td class="n"> 140 </td><td class="n"> 142 </td><td class="n"> 145 </td><td class="n"> <b>142</b> </td><td class="n"> 85 </td><td class="n"> 107 </td><td class="n"> 69 </td><td class="n"> <b>85</b> </td></tr>
+<tr><td> Assentos consumidos sem venda registrada </td><td class="n"> 67 </td><td class="n"> 86 </td><td class="n"> 54 </td><td class="n"> <b>67</b> </td><td class="n"> 0 </td><td class="n"> 0 </td><td class="n"> 0 </td><td class="n"> <b>0</b> </td></tr>
+</table>
+  <p class="muito-pequeno" style="margin-top:6px">Fonte: <code>evidencias/saidas/2026-12-12/RESUMO.md</code> (gerado por <code>resumo.sh</code> a partir de cada <code>metricas.json</code>). "Assentos sem venda registrada": cids cujo <code>/sell</code> o AirlinesHub processou (201 respondido ou omitido) sem linha correspondente em <code>/sales</code>. Valor inválido: <code>rate</code> fora de [5,0 ; 6,0] ou <code>valueBRL</code> ≠ <code>valueUSD × rate</code>.</p>
+</section>
+
+<!-- ============================================================ 16. RESULTADOS (2/2) -->
+<section class="slide" data-n="16">
+  <h1>4 · Resultados: bônus, falhas injetadas e chamadas</h1>
+<table class="res"><tr><th> Métrica </th><th class="n"> baseline-1 </th><th class="n"> baseline-2 </th><th class="n"> baseline-3 </th><th class="n"> <b>BASELINE (mediana)</b> </th><th class="n"> fault-tolerant-1 </th><th class="n"> fault-tolerant-2 </th><th class="n"> fault-tolerant-3 </th><th class="n"> <b>FAULT-TOLERANT (mediana)</b> </th></tr>
+<tr><td> Bônus devidos (/sell 201) </td><td class="n"> 113 </td><td class="n"> 66 </td><td class="n"> 128 </td><td class="n"> <b>113</b> </td><td class="n"> 64 </td><td class="n"> 88 </td><td class="n"> 39 </td><td class="n"> <b>64</b> </td></tr>
+<tr><td> Bônus creditados </td><td class="n"> 73 </td><td class="n"> 56 </td><td class="n"> 91 </td><td class="n"> <b>73</b> </td><td class="n"> 64 </td><td class="n"> 88 </td><td class="n"> 39 </td><td class="n"> <b>64</b> </td></tr>
+<tr><td> Bônus devidos e não creditados </td><td class="n"> 40 </td><td class="n"> 10 </td><td class="n"> 37 </td><td class="n"> <b>37</b> </td><td class="n"> 0 </td><td class="n"> 0 </td><td class="n"> 0 </td><td class="n"> <b>0</b> </td></tr>
+<tr><td> Bônus duplicados </td><td class="n"> 0 </td><td class="n"> 0 </td><td class="n"> 0 </td><td class="n"> <b>0</b> </td><td class="n"> 0 </td><td class="n"> 0 </td><td class="n"> 0 </td><td class="n"> <b>0</b> </td></tr>
+<tr><td> Bônus pendentes no fim (/status) </td><td class="n"> – </td><td class="n"> – </td><td class="n"> – </td><td class="n"> <b>–</b> </td><td class="n"> 0 </td><td class="n"> 0 </td><td class="n"> 0 </td><td class="n"> <b>0</b> </td></tr>
+<tr><td> Erro ao cliente com assento vendido (P4) </td><td class="n"> 67 </td><td class="n"> 86 </td><td class="n"> 54 </td><td class="n"> <b>67</b> </td><td class="n"> 0 </td><td class="n"> 0 </td><td class="n"> 0 </td><td class="n"> <b>0</b> </td></tr>
+<tr><td> cids com mais de um /sell (P3) </td><td class="n"> 0 </td><td class="n"> 0 </td><td class="n"> 0 </td><td class="n"> <b>0</b> </td><td class="n"> 0 </td><td class="n"> 0 </td><td class="n"> 0 </td><td class="n"> <b>0</b> </td></tr>
+<tr><td> Janelas de Tempo abertas (/flight) </td><td class="n"> 6 </td><td class="n"> 5 </td><td class="n"> 7 </td><td class="n"> <b>6</b> </td><td class="n"> 3 </td><td class="n"> 4 </td><td class="n"> 3 </td><td class="n"> <b>3</b> </td></tr>
+<tr><td> Janelas de Omissão abertas (/sell) </td><td class="n"> 3 </td><td class="n"> 7 </td><td class="n"> 5 </td><td class="n"> <b>5</b> </td><td class="n"> 4 </td><td class="n"> 3 </td><td class="n"> 5 </td><td class="n"> <b>4</b> </td></tr>
+<tr><td> Respostas corrompidas (/convert) </td><td class="n"> 41 </td><td class="n"> 33 </td><td class="n"> 37 </td><td class="n"> <b>37</b> </td><td class="n"> 17 </td><td class="n"> 24 </td><td class="n"> 16 </td><td class="n"> <b>17</b> </td></tr>
+<tr><td> Crashes do Fidelity (/bonus) </td><td class="n"> 4 </td><td class="n"> 2 </td><td class="n"> 3 </td><td class="n"> <b>3</b> </td><td class="n"> 3 </td><td class="n"> 1 </td><td class="n"> 2 </td><td class="n"> <b>2</b> </td></tr>
+<tr><td> Chamadas recebidas: GET /flight </td><td class="n"> 150 </td><td class="n"> 150 </td><td class="n"> 150 </td><td class="n"> <b>150</b> </td><td class="n"> 99 </td><td class="n"> 74 </td><td class="n"> 105 </td><td class="n"> <b>99</b> </td></tr>
+<tr><td> Chamadas recebidas: POST /sell </td><td class="n"> 140 </td><td class="n"> 142 </td><td class="n"> 145 </td><td class="n"> <b>142</b> </td><td class="n"> 85 </td><td class="n"> 107 </td><td class="n"> 69 </td><td class="n"> <b>85</b> </td></tr>
+<tr><td> Chamadas recebidas: GET /convert </td><td class="n"> 150 </td><td class="n"> 150 </td><td class="n"> 150 </td><td class="n"> <b>150</b> </td><td class="n"> 68 </td><td class="n"> 87 </td><td class="n"> 67 </td><td class="n"> <b>68</b> </td></tr>
+<tr><td> Chamadas recebidas: POST /bonus </td><td class="n"> 77 </td><td class="n"> 58 </td><td class="n"> 94 </td><td class="n"> <b>77</b> </td><td class="n"> 67 </td><td class="n"> 89 </td><td class="n"> 41 </td><td class="n"> <b>67</b> </td></tr>
+<tr><td> Chamadas recebidas: GET /points </td><td class="n"> 0 </td><td class="n"> 0 </td><td class="n"> 0 </td><td class="n"> <b>0</b> </td><td class="n"> 4 </td><td class="n"> 2 </td><td class="n"> 3 </td><td class="n"> <b>3</b> </td></tr>
+</table>
+  <p class="muito-pequeno" style="margin-top:6px">Bônus devidos = <code>/sell</code> que o AirlinesHub respondeu com 201 (mesmo critério nas duas versões); creditados = entradas no <code>/points</code> com cid da execução, contadas depois do assentamento de 120 s, com as falhas ainda ligadas. Janelas e chamadas: eventos <code>falha.disparada</code>, <code>falha.corrupcao</code>, <code>falha.crash.inicio</code> e <code>requisicao.recebida</code> nos logs das dependências (sem <code>/health</code>), até o fim do assentamento.</p>
+</section>
+
+<!-- ============================================================ 17. GRÁFICO -->
+<section class="slide" data-n="17">
+  <h1>4 · Tempo de resposta de cada compra <small>execução 1 de cada versão</small></h1>
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="500" font-family="Segoe UI, Arial, sans-serif" font-size="12">
+<text x="56" y="18" font-weight="600" font-size="13">baseline-1 — BASELINE</text>
+<rect x="56" y="26" width="1088" height="190" fill="#fafbfd" stroke="#d5dbe4"/>
+<line x1="56" x2="1144" y1="216.0" y2="216.0" stroke="#e6e9ef"/><text x="50" y="220.0" text-anchor="end" fill="#6b7586">0 s</text>
+<line x1="56" x2="1144" y1="184.3" y2="184.3" stroke="#e6e9ef"/><text x="50" y="188.3" text-anchor="end" fill="#6b7586">2 s</text>
+<line x1="56" x2="1144" y1="152.7" y2="152.7" stroke="#e6e9ef"/><text x="50" y="156.7" text-anchor="end" fill="#6b7586">4 s</text>
+<line x1="56" x2="1144" y1="121.0" y2="121.0" stroke="#e6e9ef"/><text x="50" y="125.0" text-anchor="end" fill="#6b7586">6 s</text>
+<line x1="56" x2="1144" y1="89.3" y2="89.3" stroke="#e6e9ef"/><text x="50" y="93.3" text-anchor="end" fill="#6b7586">8 s</text>
+<line x1="56" x2="1144" y1="57.7" y2="57.7" stroke="#e6e9ef"/><text x="50" y="61.7" text-anchor="end" fill="#6b7586">10 s</text>
+<line x1="56" x2="1144" y1="26.0" y2="26.0" stroke="#e6e9ef"/><text x="50" y="30.0" text-anchor="end" fill="#6b7586">12 s</text>
+<line x1="56" x2="1144" y1="136.8" y2="136.8" stroke="#c0392b" stroke-dasharray="6 4"/><text x="1140" y="132.8" text-anchor="end" fill="#c0392b" font-size="11">prazo 5 s</text>
+<circle cx="59.6" cy="189.0" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="66.9" cy="196.9" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="74.1" cy="200.4" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="81.4" cy="205.4" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="88.6" cy="200.8" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="95.9" cy="208.0" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="103.1" cy="202.4" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="110.4" cy="202.0" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="117.7" cy="208.2" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="124.9" cy="201.0" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="132.2" cy="203.6" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="139.4" cy="207.1" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="146.7" cy="207.1" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="153.9" cy="206.4" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="161.2" cy="208.4" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="168.4" cy="203.1" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="175.7" cy="204.5" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="182.9" cy="200.4" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="190.2" cy="209.7" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="197.4" cy="202.2" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="204.7" cy="209.6" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="211.9" cy="202.4" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="219.2" cy="206.2" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="226.5" cy="201.8" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="233.7" cy="215.6" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="241.0" cy="201.8" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="248.2" cy="209.5" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="255.5" cy="201.8" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="262.7" cy="204.0" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="270.0" cy="210.5" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="277.2" cy="204.3" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="284.5" cy="203.5" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="291.7" cy="152.2" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="299.0" cy="107.6" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="306.2" cy="127.8" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="313.5" cy="127.3" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="320.7" cy="135.4" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="328.0" cy="152.3" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="335.3" cy="152.8" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="342.5" cy="165.9" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="349.8" cy="183.3" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="357.0" cy="172.5" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="364.3" cy="184.1" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="371.5" cy="190.1" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="378.8" cy="151.5" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="386.0" cy="152.2" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="393.3" cy="158.1" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="400.5" cy="164.9" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="407.8" cy="172.7" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="415.0" cy="188.9" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="422.3" cy="192.7" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="429.5" cy="196.1" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="436.8" cy="202.8" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="444.1" cy="206.4" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="451.3" cy="204.4" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="458.6" cy="105.8" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="465.8" cy="113.0" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="473.1" cy="122.7" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="480.3" cy="136.2" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="487.6" cy="137.6" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="494.8" cy="144.5" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="502.1" cy="152.3" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="509.3" cy="159.3" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="516.6" cy="170.2" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="523.8" cy="170.1" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="531.1" cy="193.9" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="538.3" cy="199.6" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="545.6" cy="197.9" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="552.9" cy="215.2" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="560.1" cy="209.0" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="567.4" cy="207.2" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="574.6" cy="205.5" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="581.9" cy="206.4" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="589.1" cy="206.8" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="596.4" cy="201.2" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="603.6" cy="209.1" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="610.9" cy="201.6" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="618.1" cy="204.4" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="625.4" cy="206.6" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="632.6" cy="107.7" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="639.9" cy="124.6" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="647.1" cy="142.1" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="654.4" cy="140.7" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="661.7" cy="143.2" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="668.9" cy="146.4" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="676.2" cy="152.9" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="683.4" cy="162.5" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="690.7" cy="172.1" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="697.9" cy="178.1" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="705.2" cy="190.8" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="712.4" cy="198.0" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="719.7" cy="213.9" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="726.9" cy="205.5" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="734.2" cy="215.7" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="741.4" cy="202.7" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="748.7" cy="206.0" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="755.9" cy="203.9" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="763.2" cy="206.5" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="770.5" cy="202.3" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="777.7" cy="200.6" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="785.0" cy="208.5" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="792.2" cy="204.6" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="799.5" cy="201.9" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="806.7" cy="202.7" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="814.0" cy="202.8" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="821.2" cy="109.6" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="828.5" cy="115.7" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="835.7" cy="132.6" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="843.0" cy="138.0" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="850.2" cy="142.5" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="857.5" cy="157.2" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="864.7" cy="163.4" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="872.0" cy="164.1" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="879.3" cy="169.0" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="886.5" cy="201.0" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="893.8" cy="190.2" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="901.0" cy="205.4" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="908.3" cy="199.8" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="915.5" cy="208.0" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="922.8" cy="203.4" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="930.0" cy="55.7" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="937.3" cy="62.2" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="944.5" cy="70.1" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="951.8" cy="77.4" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="959.0" cy="86.1" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="966.3" cy="93.1" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="973.5" cy="154.9" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="980.8" cy="116.8" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="988.1" cy="119.9" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="995.3" cy="125.9" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="1002.6" cy="143.7" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="1009.8" cy="209.9" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="1017.1" cy="208.4" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="1024.3" cy="158.6" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="1031.6" cy="177.6" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="1038.8" cy="178.8" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="1046.1" cy="182.5" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="1053.3" cy="190.8" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="1060.6" cy="201.8" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="1067.8" cy="207.5" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="1075.1" cy="206.8" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="1082.3" cy="202.2" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="1089.6" cy="207.1" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="1096.9" cy="203.2" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="1104.1" cy="109.7" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="1111.4" cy="107.6" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="1118.6" cy="113.3" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="1125.9" cy="128.4" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="1133.1" cy="144.5" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="1140.4" cy="145.3" r="3.2" fill="#2e8b57" fill-opacity="0.85"/>
+<text x="56" y="232" fill="#6b7586" font-size="11">compra nº (disparada a cada 500 ms) →</text>
+<circle cx="814" cy="229" r="4" fill="#2e8b57"/><text x="822" y="233">201</text><circle cx="864" cy="229" r="4" fill="#d4a017"/><text x="872" y="233">200 sale-unconfirmed</text><circle cx="1014" cy="229" r="4" fill="#d0402b"/><text x="1022" y="233">500</text><circle cx="1059" cy="229" r="4" fill="#111"/><text x="1067" y="233">sem resposta</text>
+<text x="56" y="268" font-weight="600" font-size="13">fault-tolerant-1 — FAULT-TOLERANT</text>
+<rect x="56" y="276" width="1088" height="190" fill="#fafbfd" stroke="#d5dbe4"/>
+<line x1="56" x2="1144" y1="466.0" y2="466.0" stroke="#e6e9ef"/><text x="50" y="470.0" text-anchor="end" fill="#6b7586">0 s</text>
+<line x1="56" x2="1144" y1="434.3" y2="434.3" stroke="#e6e9ef"/><text x="50" y="438.3" text-anchor="end" fill="#6b7586">2 s</text>
+<line x1="56" x2="1144" y1="402.7" y2="402.7" stroke="#e6e9ef"/><text x="50" y="406.7" text-anchor="end" fill="#6b7586">4 s</text>
+<line x1="56" x2="1144" y1="371.0" y2="371.0" stroke="#e6e9ef"/><text x="50" y="375.0" text-anchor="end" fill="#6b7586">6 s</text>
+<line x1="56" x2="1144" y1="339.3" y2="339.3" stroke="#e6e9ef"/><text x="50" y="343.3" text-anchor="end" fill="#6b7586">8 s</text>
+<line x1="56" x2="1144" y1="307.7" y2="307.7" stroke="#e6e9ef"/><text x="50" y="311.7" text-anchor="end" fill="#6b7586">10 s</text>
+<line x1="56" x2="1144" y1="276.0" y2="276.0" stroke="#e6e9ef"/><text x="50" y="280.0" text-anchor="end" fill="#6b7586">12 s</text>
+<line x1="56" x2="1144" y1="386.8" y2="386.8" stroke="#c0392b" stroke-dasharray="6 4"/><text x="1140" y="382.8" text-anchor="end" fill="#c0392b" font-size="11">prazo 5 s</text>
+<circle cx="59.6" cy="450.0" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="66.9" cy="456.6" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="74.1" cy="455.9" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="81.4" cy="455.8" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="88.6" cy="455.9" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="95.9" cy="457.1" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="103.1" cy="458.3" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="110.4" cy="426.0" r="3.2" fill="#d4a017" fill-opacity="0.85"/><circle cx="117.7" cy="426.1" r="3.2" fill="#d4a017" fill-opacity="0.85"/><circle cx="124.9" cy="453.0" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="132.2" cy="453.2" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="139.4" cy="453.1" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="146.7" cy="465.8" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="153.9" cy="465.8" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="161.2" cy="465.9" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="168.4" cy="465.9" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="175.7" cy="465.7" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="182.9" cy="465.9" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="190.2" cy="465.9" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="197.4" cy="465.9" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="204.7" cy="465.9" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="211.9" cy="465.8" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="219.2" cy="465.9" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="226.5" cy="465.8" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="233.7" cy="465.9" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="241.0" cy="465.8" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="248.2" cy="465.7" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="255.5" cy="465.8" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="262.7" cy="465.9" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="270.0" cy="465.9" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="277.2" cy="465.9" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="284.5" cy="465.9" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="291.7" cy="465.7" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="299.0" cy="465.8" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="306.2" cy="460.1" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="313.5" cy="452.2" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="320.7" cy="452.5" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="328.0" cy="458.6" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="335.3" cy="452.8" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="342.5" cy="451.8" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="349.8" cy="426.1" r="3.2" fill="#d4a017" fill-opacity="0.85"/><circle cx="357.0" cy="426.1" r="3.2" fill="#d4a017" fill-opacity="0.85"/><circle cx="364.3" cy="426.1" r="3.2" fill="#d4a017" fill-opacity="0.85"/><circle cx="371.5" cy="426.3" r="3.2" fill="#d4a017" fill-opacity="0.85"/><circle cx="378.8" cy="433.9" r="3.2" fill="#d4a017" fill-opacity="0.85"/><circle cx="386.0" cy="441.9" r="3.2" fill="#d4a017" fill-opacity="0.85"/><circle cx="393.3" cy="449.3" r="3.2" fill="#d4a017" fill-opacity="0.85"/><circle cx="400.5" cy="465.6" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="407.8" cy="465.6" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="415.0" cy="465.7" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="422.3" cy="465.7" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="429.5" cy="465.7" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="436.8" cy="465.6" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="444.1" cy="465.6" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="451.3" cy="465.8" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="458.6" cy="465.8" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="465.8" cy="465.8" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="473.1" cy="465.8" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="480.3" cy="465.8" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="487.6" cy="465.8" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="494.8" cy="465.8" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="502.1" cy="465.8" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="509.3" cy="465.8" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="516.6" cy="465.8" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="523.8" cy="465.6" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="531.1" cy="465.8" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="538.3" cy="465.8" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="545.6" cy="458.4" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="552.9" cy="454.1" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="560.1" cy="457.1" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="567.4" cy="452.5" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="574.6" cy="454.4" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="581.9" cy="460.3" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="589.1" cy="456.8" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="596.4" cy="453.1" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="603.6" cy="459.7" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="610.9" cy="460.1" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="618.1" cy="457.6" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="625.4" cy="452.3" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="632.6" cy="453.2" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="639.9" cy="454.4" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="647.1" cy="454.6" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="654.4" cy="460.2" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="661.7" cy="458.0" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="668.9" cy="455.9" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="676.2" cy="456.1" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="683.4" cy="458.7" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="690.7" cy="455.9" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="697.9" cy="455.0" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="705.2" cy="460.2" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="712.4" cy="451.6" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="719.7" cy="454.6" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="726.9" cy="452.6" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="734.2" cy="455.3" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="741.4" cy="454.8" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="748.7" cy="460.3" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="755.9" cy="456.1" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="763.2" cy="455.9" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="770.5" cy="456.8" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="777.7" cy="452.2" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="785.0" cy="454.1" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="792.2" cy="451.6" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="799.5" cy="452.9" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="806.7" cy="446.5" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="814.0" cy="447.6" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="821.2" cy="440.0" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="828.5" cy="451.0" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="835.7" cy="455.5" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="843.0" cy="459.2" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="850.2" cy="453.7" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="857.5" cy="455.9" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="864.7" cy="455.9" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="872.0" cy="455.7" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="879.3" cy="459.3" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="886.5" cy="425.9" r="3.2" fill="#d4a017" fill-opacity="0.85"/><circle cx="893.8" cy="426.2" r="3.2" fill="#d4a017" fill-opacity="0.85"/><circle cx="901.0" cy="426.2" r="3.2" fill="#d4a017" fill-opacity="0.85"/><circle cx="908.3" cy="426.2" r="3.2" fill="#d4a017" fill-opacity="0.85"/><circle cx="915.5" cy="433.4" r="3.2" fill="#d4a017" fill-opacity="0.85"/><circle cx="922.8" cy="441.3" r="3.2" fill="#d4a017" fill-opacity="0.85"/><circle cx="930.0" cy="449.0" r="3.2" fill="#d4a017" fill-opacity="0.85"/><circle cx="937.3" cy="465.9" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="944.5" cy="465.8" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="951.8" cy="465.9" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="959.0" cy="465.8" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="966.3" cy="465.9" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="973.5" cy="465.7" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="980.8" cy="465.8" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="988.1" cy="465.8" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="995.3" cy="465.8" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="1002.6" cy="465.8" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="1009.8" cy="465.8" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="1017.1" cy="465.8" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="1024.3" cy="453.1" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="1031.6" cy="453.2" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="1038.8" cy="453.1" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="1046.1" cy="465.7" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="1053.3" cy="465.9" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="1060.6" cy="465.9" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="1067.8" cy="465.9" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="1075.1" cy="452.6" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="1082.3" cy="465.9" r="3.2" fill="#d0402b" fill-opacity="0.85"/><circle cx="1089.6" cy="454.8" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="1096.9" cy="452.6" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="1104.1" cy="455.5" r="3.2" fill="#2e8b57" fill-opacity="0.85"/><circle cx="1111.4" cy="426.2" r="3.2" fill="#d4a017" fill-opacity="0.85"/><circle cx="1118.6" cy="426.2" r="3.2" fill="#d4a017" fill-opacity="0.85"/><circle cx="1125.9" cy="426.1" r="3.2" fill="#d4a017" fill-opacity="0.85"/><circle cx="1133.1" cy="426.1" r="3.2" fill="#d4a017" fill-opacity="0.85"/><circle cx="1140.4" cy="433.9" r="3.2" fill="#d4a017" fill-opacity="0.85"/>
+<text x="56" y="482" fill="#6b7586" font-size="11">compra nº (disparada a cada 500 ms) →</text>
+<circle cx="814" cy="479" r="4" fill="#2e8b57"/><text x="822" y="483">201</text><circle cx="864" cy="479" r="4" fill="#d4a017"/><text x="872" y="483">200 sale-unconfirmed</text><circle cx="1014" cy="479" r="4" fill="#d0402b"/><text x="1022" y="483">500</text><circle cx="1059" cy="479" r="4" fill="#111"/><text x="1067" y="483">sem resposta</text>
+</svg>
+</section>
+<!-- ============================================================ MECANISMOS EM NÚMEROS -->
+<section class="slide">
+  <h1>4 · Os mecanismos em números <small>contagem dos eventos de log em cada execução</small></h1>
+<table class="res"><tr><th> Métrica </th><th class="n"> baseline-1 </th><th class="n"> baseline-2 </th><th class="n"> baseline-3 </th><th class="n"> <b>BASELINE (mediana)</b> </th><th class="n"> fault-tolerant-1 </th><th class="n"> fault-tolerant-2 </th><th class="n"> fault-tolerant-3 </th><th class="n"> <b>FAULT-TOLERANT (mediana)</b> </th></tr>
+<tr><td> M1 chamadas cortadas pelo timeout (chamada.timeout) </td><td class="n"> 0 </td><td class="n"> 0 </td><td class="n"> 0 </td><td class="n"> <b>0</b> </td><td class="n"> 22 </td><td class="n"> 22 </td><td class="n"> 26 </td><td class="n"> <b>22</b> </td></tr>
+<tr><td> M4 compras salvas pela 2ª tentativa do /convert </td><td class="n"> 0 </td><td class="n"> 0 </td><td class="n"> 0 </td><td class="n"> <b>0</b> </td><td class="n"> 4 </td><td class="n"> 10 </td><td class="n"> 3 </td><td class="n"> <b>4</b> </td></tr>
+<tr><td> M5 compras com o último valor bom da taxa (taxa.cache_usada) </td><td class="n"> 0 </td><td class="n"> 0 </td><td class="n"> 0 </td><td class="n"> <b>0</b> </td><td class="n"> 106 </td><td class="n"> 107 </td><td class="n"> 123 </td><td class="n"> <b>107</b> </td></tr>
+<tr><td> M6 compras com o preço do cache (voo.cache_usado) </td><td class="n"> 0 </td><td class="n"> 0 </td><td class="n"> 0 </td><td class="n"> <b>0</b> </td><td class="n"> 50 </td><td class="n"> 91 </td><td class="n"> 57 </td><td class="n"> <b>57</b> </td></tr>
+<tr><td> M7 preços preenchidos pela resposta atrasada (voo.preenchido) </td><td class="n"> 0 </td><td class="n"> 0 </td><td class="n"> 0 </td><td class="n"> <b>0</b> </td><td class="n"> 3 </td><td class="n"> 4 </td><td class="n"> 3 </td><td class="n"> <b>3</b> </td></tr>
+<tr><td> M9 /sell sem resposta → 200, sem repetir (venda.nao_confirmada) </td><td class="n"> 0 </td><td class="n"> 0 </td><td class="n"> 0 </td><td class="n"> <b>0</b> </td><td class="n"> 21 </td><td class="n"> 19 </td><td class="n"> 30 </td><td class="n"> <b>21</b> </td></tr>
+<tr><td> M11 bônus que foram para o outbox (bonus.pendente_registrado) </td><td class="n"> 0 </td><td class="n"> 0 </td><td class="n"> 0 </td><td class="n"> <b>0</b> </td><td class="n"> 37 </td><td class="n"> 36 </td><td class="n"> 24 </td><td class="n"> <b>36</b> </td></tr>
+<tr><td> M11/M12 bônus entregues pelo worker (bonus.entregue) </td><td class="n"> 0 </td><td class="n"> 0 </td><td class="n"> 0 </td><td class="n"> <b>0</b> </td><td class="n"> 37 </td><td class="n"> 36 </td><td class="n"> 24 </td><td class="n"> <b>36</b> </td></tr>
+<tr><td> M13 aberturas de disjuntor (disjuntor.aberto) </td><td class="n"> 0 </td><td class="n"> 0 </td><td class="n"> 0 </td><td class="n"> <b>0</b> </td><td class="n"> 18 </td><td class="n"> 18 </td><td class="n"> 16 </td><td class="n"> <b>18</b> </td></tr>
+<tr><td> M13 chamadas recusadas pelo disjuntor (disjuntor.chamada_recusada) </td><td class="n"> 0 </td><td class="n"> 0 </td><td class="n"> 0 </td><td class="n"> <b>0</b> </td><td class="n"> 250 </td><td class="n"> 263 </td><td class="n"> 274 </td><td class="n"> <b>263</b> </td></tr>
+</table>
+  <div class="col" style="margin-top:10px">
+    <div class="caixa pequeno">
+      <b>Todos os mecanismos agiram nas três execuções da FT.</b> M2, M3, M8, M10, M12 e M14 não têm linha própria aqui: M2 aparece como o tipo da falha (<code>NAO_ENVIADA</code>, <code>ENVIADA_SEM_RESPOSTA</code>) em <code>compra.falhou</code> e <code>bonus.pendente_registrado</code>; M3 em <code>taxa.rejeitada</code> (os 16 a 24 <code>/convert</code> corrompidos); M8 na ordem "venda gravada → <code>bonus-pending</code>"; M10 nas <code>degradations</code> de toda resposta 201/200; M12 em <code>bonus.aguardando_assentamento</code>; M14 nas ~94 consultas ao <code>/status</code> por execução. Trechos nos slides seguintes e em <code>evidencias/saidas/…/trechos/</code>.
+    </div>
+    <div class="caixa pequeno">
+      <b>Na BASELINE, nenhum desses eventos existe</b> (o código da tag não tem os mecanismos): os mesmos <code>trechos/</code> ficam vazios. As falhas, porém, aconteceram mais vezes nela: ela chama todas as dependências em toda compra (150 <code>/flight</code>, 150 <code>/convert</code>) e por isso sorteia mais janelas (Tempo 6 × 3; respostas corrompidas 37 × 17, medianas). Isso é efeito do P7, não sorte da FT.
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ EVIDÊNCIAS -->
+<section class="slide" data-n="E1">
+  <h1>4 · O mecanismo em ação (1/4) <small>logs da execução fault-tolerant-1, pelo X-Correlation-Id</small></h1>
+  <h2>M1 · timeout de 800 ms no <code>/flight</code> em janela de Tempo, e a compra segue (201)</h2>
+<pre class="log">
+18:27:17.834 airlineshub falha.disparada  {"cid":"p31797099980-104","endpoint":"/flight","tipo":"tempo","p":0.05,"ttlSec":6,"fimJanela":"2026-12-12T18:27:23.834Z"}
+18:27:18.634 imdtravel chamada.timeout  {"cid":"p31797099980-104","dep":"airlineshub","op":"GET /flight","fase":"leitura","timeoutMs":800,"proprioMs":800,"limitadoPeloPrazo":false,"restanteMs":3697}
+18:27:18.634 imdtravel voo.cache_usado  {"cid":"p31797099980-104","flight":"IMD300","day":"2026-12-06","priceUSD":571.75,"idadeSec":11,"idadeMaxSec":3600}
+18:27:19.056 imdtravel compra.concluida  {"cid":"p31797099980-104","ms":1223,"transactionId":"19fdb5e2-966f-4235-a799-7fae7c399a9a","flight":"IMD300","day":"2026-12-06","valueBRL":3140.91,"degradations":["flight-cached","bonus-pending"]}
+18:27:19.057 imdtravel resposta.enviada  {"cid":"p31797099980-104","ms":1225,"method":"POST","path":"/buyTicket","status":201}
+</pre>
+  <h2>M2 · classificação: a mesma falha do <code>/bonus</code>, dois tipos, duas ações (<code>NAO_ENVIADA</code> → reenvio direto; <code>ENVIADA_SEM_RESPOSTA</code> → assentamento)</h2>
+<pre class="log">
+18:27:07.709 imdtravel bonus.pendente_registrado  {"cid":"p31797099980-83","user":"p31797099980","bonus":571,"tipo":"NAO_ENVIADA","pendencias":2}
+18:27:07.709 imdtravel compra.concluida  {"cid":"p31797099980-83","ms":357,"transactionId":"3d1c9f54-9f8b-419c-8051-d0f686347514","flight":"IMD300","day":"2026-12-06","valueBRL":3131.87,"degradations":["bonus-pending"]}
+18:27:07.710 imdtravel resposta.enviada  {"cid":"p31797099980-83","ms":359,"method":"POST","path":"/buyTicket","status":201}
+18:27:07.541 imdtravel bonus.pendente_registrado  {"cid":"p31797099980-82","user":"p31797099980","bonus":559,"tipo":"ENVIADA_SEM_RESPOSTA","pendencias":1}
+18:27:07.542 imdtravel compra.concluida  {"cid":"p31797099980-82","ms":712,"transactionId":"4bf4911a-0e8d-414f-b2a3-d793e10659ce","flight":"IMD300","day":"2026-12-05","valueBRL":3064.77,"degradations":["bonus-pending"]}
+18:27:07.543 imdtravel resposta.enviada  {"cid":"p31797099980-82","ms":715,"method":"POST","path":"/buyTicket","status":201}
+</pre>
+  <h2>M3 · taxa corrompida pelo Exchange é rejeitada antes do cálculo</h2>
+<pre class="log">
+18:26:27.367 exchange falha.corrupcao  {"cid":"p31797099980-3","variante":"zero","rateReal":5.4938,"rateEnviado":"0"}
+18:26:27.380 imdtravel taxa.rejeitada  {"cid":"p31797099980-3","origem":"compra","tentativa":1,"motivo":"rate fora de [5.0, 6.0]","recebido":"0"}
+</pre>
+  <h2>M5 · sem taxa válida (disjuntor <code>exchange</code> aberto): último valor bom, <code>rate-cached</code></h2>
+<pre class="log">
+18:26:28.835 exchange falha.corrupcao  {"cid":"p31797099980-6","variante":"nao_numerico","rateReal":5.4938,"rateEnviado":"\"NaN\""}
+18:26:28.840 imdtravel disjuntor.aberto  {"cid":"p31797099980-6","disjuntor":"exchange","motivo":"fechado → aberto","taxaFalhaPct":50.0,"falhas":2,"chamadas":4,"abertoMs":10000}
+18:26:28.843 imdtravel taxa.rejeitada  {"cid":"p31797099980-6","origem":"compra","tentativa":1,"motivo":"rate não é número JSON","recebido":"\"NaN\""}
+18:26:28.844 imdtravel disjuntor.chamada_recusada  {"cid":"p31797099980-6","disjuntor":"exchange","estado":"aberto","dep":"exchange","op":"GET /convert","esperaMs":9997}
+18:26:28.844 imdtravel taxa.cache_usada  {"cid":"p31797099980-6","rate":5.4938,"rateAsOf":"2026-12-12T18:26:20.745829231Z","idadeSec":0,"idadeMaxSec":60}
+18:26:29.377 imdtravel compra.concluida  {"cid":"p31797099980-6","ms":552,"transactionId":"72a4bb46-fe03-4b03-9ce8-91ec2a3fe959","flight":"IMD100","day":"2026-12-06","valueBRL":2262.07,"degradations":["rate-cached"]}
+</pre>
+</section>
+
+<section class="slide" data-n="E2">
+  <h1>4 · O mecanismo em ação (2/4)</h1>
+  <h2>M4 · nova tentativa do <code>/convert</code></h2>
+<pre class="log">
+18:26:27.341 imdtravel chamada.enviada  {"cid":"p31797099980-3","dep":"exchange","method":"GET","path":"/convert","timeoutMs":500}
+18:26:27.345 exchange falha.disparada  {"cid":"p31797099980-3","endpoint":"/convert","tipo":"resposta","p":0.25,"ttlSec":0,"fimJanela":"2026-12-12T18:26:27.345Z"}
+18:26:27.367 exchange falha.corrupcao  {"cid":"p31797099980-3","variante":"zero","rateReal":5.4938,"rateEnviado":"0"}
+18:26:27.371 exchange falha.aplicada  {"cid":"p31797099980-3","ms":0,"endpoint":"/convert","tipo":"resposta","disparou":true,"fimJanela":"2026-12-12T18:26:27.345Z"}
+18:26:27.380 imdtravel taxa.rejeitada  {"cid":"p31797099980-3","origem":"compra","tentativa":1,"motivo":"rate fora de [5.0, 6.0]","recebido":"0"}
+18:26:27.381 imdtravel chamada.enviada  {"cid":"p31797099980-3","dep":"exchange","method":"GET","path":"/convert","timeoutMs":500}
+18:26:27.959 imdtravel compra.concluida  {"cid":"p31797099980-3","ms":625,"transactionId":"047ce5c6-c0ff-4287-91ec-fdc14d7099b2","flight":"IMD100","day":"2026-12-03","valueBRL":2060.18,"degradations":[]}
+18:26:27.960 imdtravel resposta.enviada  {"cid":"p31797099980-3","ms":628,"method":"POST","path":"/buyTicket","status":201}
+</pre>
+  <h2>M6 · <code>/flight</code> sem resposta em 800 ms: preço do cache (<code>flight-cached</code>) e a compra conclui</h2>
+<pre class="log">
+18:27:17.834 airlineshub falha.disparada  {"cid":"p31797099980-104","endpoint":"/flight","tipo":"tempo","p":0.05,"ttlSec":6,"fimJanela":"2026-12-12T18:27:23.834Z"}
+18:27:17.834 airlineshub falha.aplicada  {"cid":"p31797099980-104","ms":6000,"endpoint":"/flight","tipo":"tempo","disparou":true,"fimJanela":"2026-12-12T18:27:23.834Z"}
+18:27:18.633 imdtravel chamada.falhou  {"cid":"p31797099980-104","ms":801,"dep":"airlineshub","method":"GET","path":"/flight?flight=IMD300&amp;day=2026-12-06","erro":"HttpTimeoutException: Request timed out"}
+18:27:18.634 imdtravel chamada.timeout  {"cid":"p31797099980-104","dep":"airlineshub","op":"GET /flight","fase":"leitura","timeoutMs":800,"proprioMs":800,"limitadoPeloPrazo":false,"restanteMs":3697}
+18:27:18.634 imdtravel voo.cache_usado  {"cid":"p31797099980-104","flight":"IMD300","day":"2026-12-06","priceUSD":571.75,"idadeSec":11,"idadeMaxSec":3600}
+18:27:18.635 imdtravel disjuntor.meio_aberto  {"cid":"p31797099980-104","disjuntor":"exchange","motivo":"aberto → meio-aberto","taxaFalhaPct":-1.0,"falhas":0,"chamadas":0,"abertoMs":10000}
+18:27:18.637 airlineshub falha.aplicada  {"cid":"p31797099980-104-preenchimento","ms":5197,"endpoint":"/flight","tipo":"tempo","disparou":false,"fimJanela":"2026-12-12T18:27:23.834Z"}
+</pre>
+  <h2>M7 · preenchimento pela resposta atrasada (cid <code>…-preenchimento</code>)</h2>
+<pre class="log">
+18:27:17.834 airlineshub falha.aplicada  {"cid":"p31797099980-104","ms":6000,"endpoint":"/flight","tipo":"tempo","disparou":true,"fimJanela":"2026-12-12T18:27:23.834Z"}
+18:27:18.634 imdtravel chamada.timeout  {"cid":"p31797099980-104","dep":"airlineshub","op":"GET /flight","fase":"leitura","timeoutMs":800,"proprioMs":800,"limitadoPeloPrazo":false,"restanteMs":3697}
+18:27:18.634 imdtravel voo.cache_usado  {"cid":"p31797099980-104","flight":"IMD300","day":"2026-12-06","priceUSD":571.75,"idadeSec":11,"idadeMaxSec":3600}
+18:27:18.637 airlineshub falha.aplicada  {"cid":"p31797099980-104-preenchimento","ms":5197,"endpoint":"/flight","tipo":"tempo","disparou":false,"fimJanela":"2026-12-12T18:27:23.834Z"}
+18:27:23.838 imdtravel voo.preenchido  {"cid":"p31797099980-104-preenchimento","ms":5203,"flight":"IMD300","day":"2026-12-06","priceUSD":571.75}
+</pre>
+</section>
+
+<section class="slide" data-n="E3">
+  <h1>4 · O mecanismo em ação (3/4)</h1>
+  <h2>M9 + M10 · <code>/sell</code> sem resposta → 200 <code>sale-unconfirmed</code>, sem repetir (1 <code>/sell</code> no AirlinesHub)</h2>
+<pre class="log">
+18:26:29.834 imdtravel disjuntor.chamada_recusada  {"cid":"p31797099980-8","disjuntor":"exchange","estado":"aberto","dep":"exchange","op":"GET /convert","esperaMs":9006}
+18:26:29.835 imdtravel taxa.cache_usada  {"cid":"p31797099980-8","rate":5.4938,"rateAsOf":"2026-12-12T18:26:20.745829231Z","idadeSec":1,"idadeMaxSec":60}
+18:26:29.838 airlineshub requisicao.recebida  {"cid":"p31797099980-8","method":"POST","path":"/sell"}
+18:26:29.838 airlineshub falha.disparada  {"cid":"p31797099980-8","endpoint":"/sell","tipo":"omissao","p":0.05,"ttlSec":4,"fimJanela":"2026-12-12T18:26:33.838Z"}
+18:26:30.155 airlineshub falha.aplicada  {"cid":"p31797099980-8","ms":3683,"endpoint":"/sell","tipo":"omissao","disparou":true,"fimJanela":"2026-12-12T18:26:33.838Z","statusOmitido":201}
+18:26:32.337 imdtravel chamada.falhou  {"cid":"p31797099980-8","ms":2501,"dep":"airlineshub","method":"POST","path":"/sell","erro":"HttpTimeoutException: Request timed out"}
+18:26:32.337 imdtravel chamada.timeout  {"cid":"p31797099980-8","dep":"airlineshub","op":"POST /sell","fase":"leitura","timeoutMs":2500,"proprioMs":2500,"limitadoPeloPrazo":false,"restanteMs":1987}
+18:26:32.341 imdtravel venda.nao_confirmada  {"cid":"p31797099980-8","ms":2513,"flight":"IMD200","day":"2026-12-01","valueBRL":2310.14,"degradations":["rate-cached","sale-unconfirmed"],"erro":"airlineshub POST /sell: sem resposta em 2500 ms"}
+18:26:32.344 imdtravel resposta.enviada  {"cid":"p31797099980-8","ms":2518,"method":"POST","path":"/buyTicket","status":200}
+</pre>
+  <h2>M8 + M11 · Fidelity em crash: venda já gravada, <code>bonus-pending</code>, pendência no outbox</h2>
+<pre class="log">
+18:27:07.527 fidelity falha.disparada  {"cid":"p31797099980-82","endpoint":"/bonus","tipo":"crash","p":0.05,"ttlSec":5,"fimJanela":"2026-12-12T18:27:12.527Z"}
+18:27:07.528 fidelity falha.aplicada  {"cid":"p31797099980-82","ms":0,"endpoint":"/bonus","tipo":"crash","disparou":true,"fimJanela":"2026-12-12T18:27:12.527Z"}
+18:27:07.531 fidelity resposta.omitida  {"cid":"p31797099980-82","ms":3,"method":"POST","path":"/bonus","statusOmitido":200}
+18:27:07.533 imdtravel chamada.falhou  {"cid":"p31797099980-82","ms":8,"dep":"fidelity","method":"POST","path":"/bonus","erro":"IOException: HTTP/1.1 header parser received no bytes"}
+18:27:07.534 imdtravel bonus.pendente  {"cid":"p31797099980-82","transactionId":"4bf4911a-0e8d-414f-b2a3-d793e10659ce","user":"p31797099980","bonus":559,"erro":"fidelity POST /bonus: conexão encerrada sem resposta (EOFException: EOF reached while re
+18:27:07.541 imdtravel bonus.pendente_registrado  {"cid":"p31797099980-82","user":"p31797099980","bonus":559,"tipo":"ENVIADA_SEM_RESPOSTA","pendencias":1}
+18:27:07.542 imdtravel compra.concluida  {"cid":"p31797099980-82","ms":712,"transactionId":"4bf4911a-0e8d-414f-b2a3-d793e10659ce","flight":"IMD300","day":"2026-12-05","valueBRL":3064.77,"degradations":["bonus-pending"]}
+18:27:07.543 imdtravel resposta.enviada  {"cid":"p31797099980-82","ms":715,"method":"POST","path":"/buyTicket","status":201}
+18:27:07.550 imdtravel chamada.falhou  {"cid":"p31797099980-82","ms":6,"dep":"fidelity","method":"GET","path":"/points?user=p31797099980","erro":"ConnectException: null"}
+</pre>
+  <h2>M11 · o worker reenvia quando o Fidelity volta (exatamente uma vez)</h2>
+<pre class="log">
+18:27:07.708 imdtravel bonus.pendente  {"cid":"p31797099980-83","transactionId":"3d1c9f54-9f8b-419c-8051-d0f686347514","user":"p31797099980","bonus":571,"erro":"fidelity POST /bonus: disjuntor fidelity aberto: dependência em quarentena por mais 2984
+18:27:07.709 imdtravel bonus.pendente_registrado  {"cid":"p31797099980-83","user":"p31797099980","bonus":571,"tipo":"NAO_ENVIADA","pendencias":2}
+18:27:37.739 fidelity falha.janela.fechada  {"cid":"p31797099980-83","endpoint":"/bonus","tipo":"crash","fimJanela":"2026-12-12T18:27:12.527Z"}
+18:27:37.742 fidelity resposta.enviada  {"cid":"p31797099980-83","ms":3,"method":"POST","path":"/bonus","status":201}
+18:27:37.745 imdtravel bonus.entregue  {"cid":"p31797099980-83","ms":30036,"origem":"reenviado","user":"p31797099980","bonus":571,"tentativas":2,"pendencias":33}
+</pre>
+</section>
+
+<section class="slide" data-n="E4">
+  <h1>4 · O mecanismo em ação (4/4)</h1>
+  <div class="col">
+    <div>
+      <h2>M12 · reconciliação: espera o assentamento antes de reenviar</h2>
+<pre class="log">
+18:27:07.534 imdtravel bonus.pendente  {"cid":"p31797099980-82","transactionId":"4bf4911a-0e8d-414f-b2a3-d793e10659ce","user":"p31797099980","bonus":559,"erro":"fidelity POST /bonus: conexão encerrada sem resposta (EOFException: EOF reached while re
+18:27:07.541 imdtravel bonus.pendente_registrado  {"cid":"p31797099980-82","user":"p31797099980","bonus":559,"tipo":"ENVIADA_SEM_RESPOSTA","pendencias":1}
+18:27:07.551 imdtravel bonus.consulta_falhou  {"cid":"p31797099980-82","erro":"fidelity GET /points: conexão não estabelecida (ClosedChannelException)"}
+18:27:37.735 imdtravel bonus.aguardando_assentamento  {"cid":"p31797099980-82","ultimoTipoFalha":"ENVIADA_SEM_RESPOSTA","ate":"2026-12-12T18:27:38.134748486Z"}
+18:28:08.064 imdtravel bonus.entregue  {"cid":"p31797099980-82","ms":60529,"origem":"reenviado","user":"p31797099980","bonus":559,"tentativas":2,"pendencias":18}
+</pre>
+      <h2>M13 · um ciclo de disjuntor: abre → recusa → meio-aberto → fecha</h2>
+<pre class="log">
+18:26:32.838 imdtravel disjuntor.aberto  {"cid":"p31797099980-9","disjuntor":"airlineshub-sell","motivo":"fechado → aberto","taxaFalhaPct":50.0,"falhas":2,"chamadas":4,"abertoMs":10000}
+18:26:36.827 imdtravel disjuntor.chamada_recusada  {"cid":"p31797099980-22","disjuntor":"airlineshub-sell","estado":"aberto","dep":"airlineshub","op":"POST /sell","esperaMs":6010}
+18:26:37.326 imdtravel disjuntor.chamada_recusada  {"cid":"p31797099980-23","disjuntor":"airlineshub-sell","estado":"aberto","dep":"airlineshub","op":"POST /sell","esperaMs":5510}
+18:26:43.368 imdtravel disjuntor.meio_aberto  {"cid":"p31797099980-35","disjuntor":"airlineshub-sell","motivo":"aberto → meio-aberto","taxaFalhaPct":-1.0,"falhas":0,"chamadas":0,"abertoMs":10000}
+18:26:43.702 imdtravel disjuntor.fechado  {"cid":"p31797099980-35","disjuntor":"airlineshub-sell","motivo":"meio-aberto → fechado","taxaFalhaPct":-1.0,"falhas":0,"chamadas":0,"abertoMs":10000}
+</pre>
+    </div>
+    <div class="c40">
+      <h2>M14 · <code>GET /status</code> durante a carga</h2>
+<pre class="log">
+# M14 GET /status (estado dos mecanismos)
+# Execução: FAULT-TOLERANT · usuário p31797099980
+# Consultas: 94 (uma a cada STATUS_A_CADA_S); respostas por código HTTP:
+#        94 200
+
+# A consulta com mais disjuntores abertos (no empate, mais bônus pendentes):
+{
+  "ts": "2026-12-12T18:27:35.346Z",
+  "http": "200",
+  "corpo": {
+    "uptimeS": 78,
+    "disjuntores": {
+      "airlineshub-flight": {
+        "estado": "aberto",
+        "testeEmMs": 8745
+      },
+      "airlineshub-sell": {
+        "estado": "aberto",
+        "testeEmMs": 939
+      },
+      "exchange": {
+        "estado": "aberto",
+        "testeEmMs": 8260
+      },
+      "fidelity": {
+        "estado": "aberto",
+        "testeEmMs": 2155
+      }
+    },
+    "bonus": {
+      "pendentes": 33
+    },
+    "taxa": {
+      "rate": 5.481,
+      "asOf": "2026-12-12T18:27:20.742309073Z",
+      "idadeSec": 12,
+</pre>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ LIGAÇÃO -->
+<section class="slide">
+  <h1>4 · A ligação: cada diferença e o mecanismo que a explica <small>medianas das 3 execuções</small></h1>
+  <table class="pequeno">
+    <tr><th style="width:30%">Diferença (BASELINE → FAULT-TOLERANT)</th><th style="width:9%">Mecanismo</th><th>Como</th></tr>
+    <tr><td><b>Acima do prazo: 29 → 0</b>; p95 6,85 → 2,52 s; máximo 10,08 → 2,54 s; concorrência máx. 16 → 6</td><td>M1, M13, M6</td><td>Nenhuma chamada passa do seu timeout (800/500/2500/500 ms) nem do prazo de 4,5 s; com o disjuntor aberto a recusa é imediata (~8 ms); sob Tempo o preço vem do cache em vez de esperar a janela de 6 s.</td></tr>
+    <tr><td><b>Valor inválido em <code>/sales</code> e na resposta: 18 → 0</b></td><td>M3, M4, M5</td><td>16–24 taxas corrompidas rejeitadas antes do cálculo; 3–10 compras salvas pela 2ª tentativa; 106–123 compras com o último valor bom (<code>rate-cached</code>).</td></tr>
+    <tr><td><b>Assentos vendidos sem venda registrada: 67 → 0</b><br><b>Erro ao cliente com assento vendido (P4): 67 → 0</b></td><td>M9, M2, M8</td><td>Na BASELINE, cada <code>/sell</code> omitido e cada crash do Fidelity viram 500 com o assento vendido. Na FT, o <code>/sell</code> sem resposta vira 200 <code>sale-unconfirmed</code> gravado como <code>unconfirmed</code> (19–30), e a venda confirmada é gravada <b>antes</b> do <code>/bonus</code>: o crash vira 201 <code>bonus-pending</code> (24–37). 500 só quando o <code>/sell</code> certamente não saiu.</td></tr>
+    <tr><td><b>Bônus devidos e não creditados: 37 → 0</b>; duplicados 0 → 0</td><td>M8, M11, M12</td><td>24–37 bônus foram para o outbox e <b>todos</b> foram entregues dentro dos 120 s, com o Crash ainda ligado; a reconciliação pelo cid (esperas de assentamento) evitou duplicar.</td></tr>
+    <tr><td><b>Chamadas às dependências</b>: <code>/flight</code> 150 → 99, <code>/sell</code> 142 → 85, <code>/convert</code> 150 → 68</td><td>M13, M5, M6</td><td>~18 aberturas de disjuntor e ~260 chamadas recusadas por execução: a dependência em falha deixa de ser chamada; o cache e o último valor bom assumem.</td></tr>
+    <tr><td><b>500: 77 → 65</b>, mas de natureza oposta</td><td>M2, M13</td><td>BASELINE: 500 <b>depois</b> de vender (o assento some do registro). FT: 500 <b>sem vender</b> (disjuntor do <code>/sell</code> aberto, ou sem preço em cache): o cliente pode tentar de novo sem risco.</td></tr>
+    <tr><td><b>201 com valor válido: 53 → 64</b>; 201 brutos 73 → 64</td><td>M3–M5 (+), M13 (−)</td><td>A BASELINE devolve mais 201, mas 18 deles com valor inválido. A FT perde 201 enquanto o disjuntor do <code>/sell</code> está aberto (ver a avaliação).</td></tr>
+  </table>
+</section>
+
+<!-- ============================================================ AVALIAÇÃO -->
+<section class="slide">
+  <h1>5 · Avaliação</h1>
+  <div class="col">
+    <div class="c40">
+      <div class="caixa ok">
+        <h2 style="margin-top:2px">O que melhorou</h2>
+        <ul class="pequeno">
+          <li><b>P1</b>: 0 compras acima de 5 s nas três execuções (BASELINE: 26, 41, 29; máximo 10,1 s).</li>
+          <li><b>P2</b>: 0 valores inválidos gravados ou devolvidos (BASELINE: 20, 12, 18).</li>
+          <li><b>P3</b>: no máximo um <code>/sell</code> por compra (igual nas duas: a BASELINE também nunca repete).</li>
+          <li><b>P4</b>: todo assento vendido tem registro; nenhum 500 esconde uma venda (BASELINE: 67, 86, 54).</li>
+          <li><b>P5</b>: bônus devidos = creditados, 0 duplicados, outbox vazio no fim, mesmo com o Crash ligado.</li>
+          <li><b>P6</b>: compras concluídas com dado guardado (taxa ~110 vezes e preço ~57 vezes por execução).</li>
+          <li><b>P7</b>: menos chamadas a dependências em falha e volta sozinha (abre → meio-aberto → fecha no log).</li>
+        </ul>
+      </div>
+    </div>
+    <div>
+      <div class="caixa ruim">
+        <h2 style="margin-top:2px">O que não melhorou como esperado, e por quê</h2>
+        <ul class="pequeno">
+          <li><b>Menos 201 que a BASELINE em 2 de 3 execuções</b> (64 × 73, 88 × 56, 39 × 91). Quase todos os 500 da FT (50, 42 e 81) são o <b>disjuntor <code>airlineshub-sell</code> aberto</b>: 2 omissões em 4 chamadas abrem o disjuntor, que fica <b>10 s</b> recusando, embora a janela de Omissão dure 4 s. Com uma compra a cada 0,5 s, cada janela custa ~20 compras recusadas. <code>CB_OPEN_MS</code>=10000 foi medido na Parte 2 com o <code>cenario.sh</code> (1 compra/s, 5 compras) e se mostrou longo para esta carga. Foi a troca escolhida (500 honesto, sem vender, no lugar de vender às cegas), mas uma quarentena menor ou crescente para o <code>/sell</code> recuperaria parte dessas compras.</li>
+          <li><b>Cache frio sob Tempo</b> (fault-tolerant-1: 13 × 500). O estado limpo zera o cache: as primeiras compras de um par sob Tempo não têm preço, e com o disjuntor do <code>/flight</code> aberto nem o preenchimento roda.</li>
+          <li><b>19–30 compras com 200 <code>sale-unconfirmed</code></b>: o assento pode ter sido vendido e o cliente não sabe. A venda fica registrada, mas sem bônus, por decisão de projeto (sem confirmação, sem bônus).</li>
+          <li><b>A nova tentativa (M4) ajuda pouco</b>: das 8–16 compras com taxa rejeitada, só 3–10 foram salvas por ela, porque a rejeição conta no disjuntor <code>exchange</code>, que abre com 2 rejeições em 4. O M5 cobriu o resto.</li>
+          <li><b>Variância</b>: a falha é sorteada e a posição das janelas pesa muito nos 201 (FT: 39 a 88). Com 3 execuções, não dá para afirmar diferença no número de 201. Já as violações são 0 em todas as execuções da FT e grandes em todas as da BASELINE.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ ENTREGA -->
+<section class="slide">
+  <h1>Onde está cada coisa</h1>
+  <table class="pequeno">
+    <tr><th>Item da especificação</th><th>Onde</th></tr>
+    <tr><td>Mecanismos: nome, padrão, falha, propriedades, como funciona, código, parâmetros, limitações</td><td>Slides 3 a 13 (código direto da tag FAULT-TOLERANT, gerado por <code>docs/parte3/gerar.sh</code>); parâmetros completos em <code>docs/parte2.md</code> §4</td></tr>
+    <tr><td>Procedimento reprodutível, sem editar código para trocar de versão</td><td><code>evidencias/executar.sh</code>, <code>evidencias/compose.falhas.yml</code>, <code>evidencias/falhas.env</code>, <code>evidencias/rodada.sh</code>; README, seção "Parte 3"</td></tr>
+    <tr><td>Tabela comparativa</td><td><code>evidencias/saidas/2026-12-12/RESUMO.md</code> (slides de resultados)</td></tr>
+    <tr><td>Saídas das execuções</td><td><code>evidencias/saidas/2026-12-12/&lt;versao&gt;-&lt;n&gt;/</code>: <code>saida.txt</code>, <code>compras.jsonl</code>, <code>sales.json</code>, <code>points.json</code>, <code>estoque.jsonl</code>, <code>status.jsonl</code>, <code>logs/*.jsonl</code>, <code>metricas.json</code></td></tr>
+    <tr><td>Evidência de cada mecanismo (log com <code>X-Correlation-Id</code>, <code>/status</code>)</td><td><code>evidencias/saidas/2026-12-12/fault-tolerant-&lt;n&gt;/trechos/M01…M14</code> (gerados por <code>evidencias/extrair-trechos.sh</code>)</td></tr>
+    <tr><td>Calibração dos parâmetros de falha</td><td><code>evidencias/calibracao/2026-12-12/</code></td></tr>
+    <tr><td>Tags</td><td><code>BASELINE</code> e <code>FAULT-TOLERANT</code>, intactas; o runner as usa com <code>git archive</code></td></tr>
+  </table>
+</section>
+
+<script>
+  // ?s=N mostra só o slide N (para conferir o layout slide a slide com um navegador headless).
+  const s = new URLSearchParams(location.search).get("s");
+  if (s) document.querySelectorAll(".slide").forEach((e, i) => { if (i + 1 != s) e.style.display = "none"; else e.style.margin = "0"; });
+</script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+# M2 Ponto único de chamada e classificação da falha (Error Containment Barrier)
+# Execução: FAULT-TOLERANT · usuário p31797099980
+# Falhas classificadas na execução, por tipo (eventos com o campo tipo no IMDTravel):
+#         1 bonus.pendente_registrado ENVIADA_SEM_RESPOSTA
+#        36 bonus.pendente_registrado NAO_ENVIADA
+#         2 bonus.reenvio_falhou ENVIADA_SEM_RESPOSTA
+#         3 compra.falhou ENVIADA_SEM_RESPOSTA
+#        62 compra.falhou NAO_ENVIADA
+
+# NAO_ENVIADA: a primeira compra com essa classificação (p31797099980-83) e a resposta que ela deu:
+{"ts":"2026-12-12T18:27:07.709Z","svc":"imdtravel","cid":"p31797099980-83","event":"bonus.pendente_registrado","ms":null,"user":"p31797099980","bonus":571,"tipo":"NAO_ENVIADA","pendencias":2}
+{"ts":"2026-12-12T18:27:07.709Z","svc":"imdtravel","cid":"p31797099980-83","event":"compra.concluida","ms":357,"transactionId":"3d1c9f54-9f8b-419c-8051-d0f686347514","flight":"IMD300","day":"2026-12-06","valueBRL":3131.87,"degradations":["bonus-pending"]}
+{"ts":"2026-12-12T18:27:07.710Z","svc":"imdtravel","cid":"p31797099980-83","event":"resposta.enviada","ms":359,"method":"POST","path":"/buyTicket","status":201}
+
+# ENVIADA_SEM_RESPOSTA: a primeira compra com essa classificação (p31797099980-82) e a resposta que ela deu:
+{"ts":"2026-12-12T18:27:07.541Z","svc":"imdtravel","cid":"p31797099980-82","event":"bonus.pendente_registrado","ms":null,"user":"p31797099980","bonus":559,"tipo":"ENVIADA_SEM_RESPOSTA","pendencias":1}
+{"ts":"2026-12-12T18:27:07.542Z","svc":"imdtravel","cid":"p31797099980-82","event":"compra.concluida","ms":712,"transactionId":"4bf4911a-0e8d-414f-b2a3-d793e10659ce","flight":"IMD300","day":"2026-12-05","valueBRL":3064.77,"degradations":["bonus-pending"]}
+{"ts":"2026-12-12T18:27:07.543Z","svc":"imdtravel","cid":"p31797099980-82","event":"resposta.enviada","ms":715,"method":"POST","path":"/buyTicket","status":201}
+
+# RESPOSTA_COM_ERRO: a primeira compra com essa classificação () e a resposta que ela deu:
+(nenhuma nesta execução)
+

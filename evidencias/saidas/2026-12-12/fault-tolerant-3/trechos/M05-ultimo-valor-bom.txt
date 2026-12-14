@@ -1,0 +1,26 @@
+# M5 Último valor bom da taxa (Checkpoint)
+# Execução: FAULT-TOLERANT · usuário p31797100976 · carga desde 2026-12-12T18:43:01.456Z
+# Evento característico: .event == "taxa.cache_usada"
+# Ocorrências na execução: 123
+
+# Todos os eventos do cid p31797100976-2 (4 serviços, em ordem de tempo):
+{"ts":"2026-12-12T18:43:02.119Z","svc":"imdtravel","cid":"p31797100976-2","event":"requisicao.recebida","ms":null,"method":"POST","path":"/buyTicket"}
+{"ts":"2026-12-12T18:43:02.122Z","svc":"imdtravel","cid":"p31797100976-2","event":"chamada.enviada","ms":null,"dep":"airlineshub","method":"GET","path":"/flight?flight=IMD100&day=2026-12-02","timeoutMs":800}
+{"ts":"2026-12-12T18:43:02.125Z","svc":"airlineshub","cid":"p31797100976-2","event":"requisicao.recebida","ms":null,"msg":"GET /flight?flight=IMD100&day=2026-12-02 recebida","method":"GET","path":"/flight?flight=IMD100&day=2026-12-02","cidGerado":false}
+{"ts":"2026-12-12T18:43:02.128Z","svc":"airlineshub","cid":"p31797100976-2","event":"resposta.enviada","ms":2,"msg":"GET /flight?flight=IMD100&day=2026-12-02 respondida com 200 em 2 ms","method":"GET","path":"/flight?flight=IMD100&day=2026-12-02","status":200}
+{"ts":"2026-12-12T18:43:02.129Z","svc":"imdtravel","cid":"p31797100976-2","event":"chamada.respondida","ms":6,"dep":"airlineshub","method":"GET","path":"/flight?flight=IMD100&day=2026-12-02","status":200}
+{"ts":"2026-12-12T18:43:02.131Z","svc":"imdtravel","cid":"p31797100976-2","event":"disjuntor.chamada_recusada","ms":null,"disjuntor":"exchange","estado":"aberto","dep":"exchange","op":"GET /convert","esperaMs":9607}
+{"ts":"2026-12-12T18:43:02.133Z","svc":"imdtravel","cid":"p31797100976-2","event":"taxa.cache_usada","ms":null,"rate":5.513,"rateAsOf":"2026-12-12T18:42:55.534371038Z","idadeSec":0,"idadeMaxSec":60}
+{"ts":"2026-12-12T18:43:02.135Z","svc":"imdtravel","cid":"p31797100976-2","event":"chamada.enviada","ms":null,"dep":"airlineshub","method":"POST","path":"/sell","timeoutMs":2500}
+{"ts":"2026-12-12T18:43:02.137Z","svc":"airlineshub","cid":"p31797100976-2","event":"requisicao.recebida","ms":null,"msg":"POST /sell recebida","method":"POST","path":"/sell","cidGerado":false}
+{"ts":"2026-12-12T18:43:02.974Z","svc":"airlineshub","cid":"p31797100976-2","event":"resposta.enviada","ms":836,"msg":"POST /sell respondida com 201 em 836 ms","method":"POST","path":"/sell","status":201}
+{"ts":"2026-12-12T18:43:02.975Z","svc":"imdtravel","cid":"p31797100976-2","event":"chamada.respondida","ms":839,"dep":"airlineshub","method":"POST","path":"/sell","status":201}
+{"ts":"2026-12-12T18:43:02.992Z","svc":"imdtravel","cid":"p31797100976-2","event":"chamada.enviada","ms":null,"dep":"fidelity","method":"POST","path":"/bonus","timeoutMs":500}
+{"ts":"2026-12-12T18:43:02.994Z","svc":"fidelity","cid":"p31797100976-2","event":"requisicao.recebida","ms":null,"msg":"POST /bonus recebida","method":"POST","path":"/bonus","cidGerado":false}
+{"ts":"2026-12-12T18:43:02.998Z","svc":"fidelity","cid":"p31797100976-2","event":"resposta.enviada","ms":3,"msg":"POST /bonus respondida com 201 em 3 ms","method":"POST","path":"/bonus","status":201}
+{"ts":"2026-12-12T18:43:02.998Z","svc":"imdtravel","cid":"p31797100976-2","event":"chamada.respondida","ms":6,"dep":"fidelity","method":"POST","path":"/bonus","status":201}
+{"ts":"2026-12-12T18:43:03.003Z","svc":"imdtravel","cid":"p31797100976-2","event":"resposta.enviada","ms":884,"method":"POST","path":"/buyTicket","status":201}
+{"ts":"2026-12-12T18:43:03Z","svc":"imdtravel","cid":"p31797100976-2","event":"compra.concluida","ms":878,"transactionId":"f5a8feda-4815-48c4-a3ac-de5abe8cbe8f","flight":"IMD100","day":"2026-12-02","valueBRL":1999.84,"degradations":["rate-cached"]}
+
+# Resposta recebida pelo cliente:
+{"cid":"p31797100976-2","status":"201","tempoS":0.888720,"corpo":{"transactionId":"f5a8feda-4815-48c4-a3ac-de5abe8cbe8f","flight":"IMD100","day":"2026-12-02","user":"p31797100976","valueUSD":362.75,"valueBRL":1999.84,"rate":5.513,"rateAsOf":"2026-12-12T18:42:55.534371038Z","bonus":362,"degraded":true,"degradations":["rate-cached"]}}

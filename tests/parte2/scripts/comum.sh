@@ -30,7 +30,7 @@ logs_json() { local desde="$1"; shift; docker compose logs --no-log-prefix --sin
 
 # Cabeçalho comum: commit, imagens, FAULT_* e disjuntores em vigor.
 cabecalho() {
-    echo "# Commit: $(git rev-parse --short HEAD)  Início (UTC): $(agora_utc)"
+    echo "# Início (UTC): $(agora_utc)"
     echo "# IMDTravel: $(docker inspect --format '{{.Config.Image}} {{.Image}}' "$(docker compose ps -q imdtravel)" | cut -c1-60)"
     echo "# IMDTravel env: $(docker compose exec -T imdtravel printenv | tr -d '\r' | grep -E '^CB_ENABLED=' | tr '\n' ' ')"
     for s in airlineshub exchange fidelity; do

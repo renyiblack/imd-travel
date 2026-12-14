@@ -1,0 +1,167 @@
+{
+  "versao": "FAULT-TOLERANT",
+  "usuario": "p31797099194",
+  "inicioCarga": "2026-12-12T18:13:19.514Z",
+  "falhas": {
+    "FAULT_FLIGHT_P": 0.05,
+    "FAULT_FLIGHT_TTL_SEC": 6,
+    "FAULT_SELL_P": 0.03,
+    "FAULT_SELL_TTL_SEC": 4,
+    "FAULT_CONVERT_P": 0.25,
+    "FAULT_CONVERT_TTL_SEC": 0,
+    "FAULT_BONUS_P": 0.03,
+    "FAULT_BONUS_TTL_SEC": 5
+  },
+  "compras": {
+    "tentadas": 150,
+    "concluidas201": 79,
+    "concluidas201ComValorValido": 79,
+    "porCodigo": {
+      "200": 13,
+      "201": 79,
+      "500": 58
+    },
+    "semResposta": 0,
+    "concorrenciaMax": 6,
+    "erros": {
+      "dependency-failure": 58
+    },
+    "degradacoes": {
+      "bonus-pending": 12,
+      "flight-cached": 1,
+      "flight-cached+bonus-pending": 3,
+      "flight-cached+rate-cached": 14,
+      "flight-cached+rate-cached+bonus-pending": 12,
+      "nenhuma": 3,
+      "rate-cached": 8,
+      "rate-cached+bonus-pending": 26,
+      "rate-cached+sale-unconfirmed": 13
+    }
+  },
+  "tempoS": {
+    "media": 0.609,
+    "p95": 2.518,
+    "max": 2.53,
+    "media201": 0.699,
+    "p95_201": 1.049,
+    "acimaDoPrazo": 0
+  },
+  "vendas": {
+    "registradas": 92,
+    "porStatus": {
+      "confirmed": 79,
+      "unconfirmed": 13
+    },
+    "invalidasEmSales": 0,
+    "exemplosInvalidas": [],
+    "invalidasDevolvidas": 0
+  },
+  "assentos": {
+    "consumidosEstoque": 92,
+    "paresLidos": 21,
+    "vendidosPeloLog": 92,
+    "confirmados201": 79,
+    "omitidos": 13,
+    "semVendaRegistrada": 0,
+    "semVendaPorEstoque": 0,
+    "sellMaxPorCid": 1
+  },
+  "bonus": {
+    "devidos": 79,
+    "creditados": 79,
+    "entradas": 79,
+    "duplicados": 0,
+    "devidosSemCredito": 0,
+    "creditadosSemConfirmacao": 0,
+    "pendentesNoFim": 0
+  },
+  "propriedades": {
+    "P1_acimaDoPrazo": 0,
+    "P2_comprasComValorInvalido": 0,
+    "P3_cidsComMaisDeUmSell": 0,
+    "P4_erroComAssentoVendido": 0,
+    "P4_201SemVendaConfirmada": 0,
+    "P5_bonusFaltando": 0,
+    "P5_bonusDuplicados": 0,
+    "P6_cacheAcimaDaIdade": 0
+  },
+  "falhasInjetadas": {
+    "janelasAbertas": {
+      "airlineshub /flight": 4,
+      "airlineshub /sell": 2,
+      "exchange /convert": 19,
+      "fidelity /bonus": 2
+    },
+    "corrupcoesDaTaxa": {
+      "absurdo": 3,
+      "nao_numerico": 6,
+      "negativo": 4,
+      "zero": 6
+    },
+    "crashesDoFidelity": 2,
+    "requisicoesAfetadas": {
+      "airlineshub /flight": 16,
+      "airlineshub /sell": 13,
+      "exchange /convert": 19,
+      "fidelity /bonus": 2
+    }
+  },
+  "chamadasRecebidas": {
+    "total": {
+      "airlineshub /flight": 84,
+      "airlineshub /sell": 92,
+      "exchange /convert": 66,
+      "fidelity /bonus": 81,
+      "fidelity /points": 3
+    },
+    "dasCompras": {
+      "airlineshub /flight": 84,
+      "airlineshub /sell": 92,
+      "exchange /convert": 37,
+      "fidelity /bonus": 81,
+      "fidelity /points": 3
+    },
+    "segundoPlano": {
+      "exchange /convert": 29
+    }
+  },
+  "mecanismos": {
+    "eventos": {
+      "bonus.aguardando_assentamento": 3,
+      "bonus.consulta_falhou": 2,
+      "bonus.entregue": 53,
+      "bonus.pendente": 53,
+      "bonus.pendente_registrado": 53,
+      "bonus.reenvio_falhou": 1,
+      "chamada.timeout": 19,
+      "disjuntor.aberto": 15,
+      "disjuntor.chamada_recusada": 274,
+      "disjuntor.fechado": 12,
+      "disjuntor.meio_aberto": 13,
+      "taxa.cache_usada": 110,
+      "taxa.rejeitada": 19,
+      "venda.nao_confirmada": 13,
+      "voo.cache_usado": 66,
+      "voo.preenchido": 4
+    },
+    "bonusEntreguePorOrigem": {
+      "reenviado": 53
+    },
+    "novaTentativa": {
+      "comprasComTaxaRejeitadaNa1a": 12,
+      "fizeram2aTentativa": 7,
+      "salvasPela2a": 6
+    },
+    "statusConsultas": 93,
+    "statusHttp": {
+      "200": 93
+    },
+    "statusMaxPendentes": 37,
+    "statusDisjuntoresAbertos": {
+      "airlineshub-flight": 74,
+      "airlineshub-sell": 9,
+      "exchange": 33,
+      "fidelity": 28
+    }
+  }
+}

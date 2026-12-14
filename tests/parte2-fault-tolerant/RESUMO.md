@@ -4,17 +4,17 @@ Medição feita em 2026-12-02, entre 02:41 e 03:15 UTC, na mesma máquina da BAS
 Docker Desktop 28.5.1, compose v2.40.3, Git Bash, jq 1.8.2).
 
 **O que foi medido**
-- **Código do IMDTravel:** o do commit `e23adc3`. Até a tag `FAULT-TOLERANT`, o único código acrescentado
-  é o `GET /status` (`dd7ff46`), só leitura e fora do caminho da compra: `pom.xml`, `Dockerfile`,
+- **Código do IMDTravel:** o da tag `FAULT-TOLERANT`, exceto pelo `GET /status`, acrescentado
+  depois das medições. Ele é só leitura e fora do caminho da compra: `pom.xml`, `Dockerfile`,
   `docker-compose.yml` e toda a lógica de compra, taxa, voo, bônus e disjuntores são os mesmos que
-  foram medidos. Os demais commits só acrescentam testes, evidências e documentação.
+  foram medidos. O resto que veio depois são testes, evidências e documentação.
 - **IMDTravel:** `imdtravel-imdtravel:parte2`, construído localmente desse código (`sha256:413a98ea8643…`).
 - **Dependências:** as **mesmas imagens** da BASELINE:
   - `gibeonufrn/imdtravel-airlineshub@sha256:93bdd9e56bb4…`
   - `gibeonufrn/imdtravel-exchange@sha256:c180e6b4272a…`
   - `gibeonufrn/imdtravel-fidelity@sha256:945d685a4d4d…`
 - **Parâmetros:** os padrões do `docker-compose.yml`, com os disjuntores ligados (`CB_ENABLED=true`).
-  Cada `.txt` traz o cabeçalho com o commit, as imagens, `CB_ENABLED` e o `printenv` real das
+  Cada `.txt` traz o cabeçalho com as imagens, `CB_ENABLED` e o `printenv` real das
   `FAULT_*` dos três containers durante a execução.
 
 Os cenários e parâmetros são os mesmos da BASELINE ([`tests/parte2-baseline/RESUMO.md`](../parte2-baseline/RESUMO.md)),
@@ -26,7 +26,7 @@ saídas da BASELINE, reproduz exatamente a tabela da BASELINE. Nenhum número fo
 
 ## 1. BASELINE × FAULT-TOLERANT
 
-Legenda: **B** = BASELINE (`624e47d`), **FT** = FAULT-TOLERANT · **Cons.** = assentos consumidos no
+Legenda: **B** = BASELINE, **FT** = FAULT-TOLERANT · **Cons.** = assentos consumidos no
 AirlinesHub · **Vendas** = linhas do usuário em `/sales` (confirmadas e não confirmadas) · **Bônus** =
 `entries` no `/points` na hora do balanço do `cenario.sh` · **Taxa fora** = vendas com taxa fora de
 [5,0 ; 6,0], devolvidas na resposta 201 / gravadas em `/sales` · **Tempo máx.** = maior `time_total`

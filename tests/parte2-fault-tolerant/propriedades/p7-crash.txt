@@ -29,7 +29,7 @@
 
    ⚠ 15 assento(s) vendido(s) sem bônus creditado
 
-# Commit: e23adc3  Início (UTC): 2026-12-02T02:56:38.331Z
+# Início (UTC): 2026-12-02T02:56:38.331Z
 # IMDTravel: imdtravel-imdtravel:parte2 sha256:413a98ea86436d6bca6ccc1ca0
 # IMDTravel env: CB_ENABLED=true 
 # airlineshub: FAULT_SELL_P=0 FAULT_FLIGHT_P=0 
