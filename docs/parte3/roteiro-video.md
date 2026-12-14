@@ -114,13 +114,13 @@ Os slides são os de [relatorio.pdf](relatorio.pdf), na ordem, sem voltar. As fa
 
 Cada execução leva cerca de 4 min. Grave a tela das duas **antes**, inteiras, e narre por cima na edição.
 
-1. Docker aberto, porta 8080 livre, na raiz do repositório, branch `parte3`. Deixar um relógio visível na tela.
+1. Docker aberto, portas 8080 e 8081 livres, na raiz do repositório, branch `parte3`. Deixar um relógio visível na tela.
 2. Rodar as duas uma vez como ensaio, para baixar as imagens, e apagar `evidencias/video/`.
 3. Gravar, **uma execução de cada vez**:
    - `./evidencias/executar.sh BASELINE evidencias/video/baseline`
    - `./evidencias/executar.sh FAULT-TOLERANT evidencias/video/fault-tolerant`
 4. Durante a segunda, deixar ao lado outro terminal com:
-   `while true; do curl -s localhost:8080/status | jq -c '{cb: (.disjuntores | map_values(.estado)), bonus}'; sleep 2; done`
+   `while true; do curl -s localhost:8081/status | jq -c '{cb: (.disjuntores | map_values(.estado)), bonus}'; sleep 2; done`
 5. Na edição, **acelerar** as esperas e avisar na tela ("acelerado 8×"). Não cortar: a especificação pede uma
    execução real. Deixar em velocidade normal o comando, o começo das compras e o balanço final.
 

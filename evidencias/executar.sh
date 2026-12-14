@@ -17,15 +17,19 @@
 #   8. `docker compose down -v` e calcula as métricas (evidencias/medir.sh).
 #
 # Pasta de saída padrão: evidencias/saidas/<AAAA-MM-DD>/<versao>-<n>/
-# Variáveis opcionais: FALHAS_ENV (outro arquivo de parâmetros), P3_PORTA (padrão 8080),
-#                      P3_PROJETO (nome do projeto compose, padrão p3).
+# As duas versões podem rodar ao mesmo tempo, em dois terminais: cada uma tem o seu projeto
+# compose (containers, rede e volume próprios) e a sua porta. A mesma versão, não: a segunda
+# execução derrubaria a primeira no passo 2 (use outro P3_PROJETO e outra P3_PORTA).
+# Variáveis opcionais: FALHAS_ENV (outro arquivo de parâmetros),
+#                      P3_PORTA (padrão 8080 na BASELINE e 8081 na FAULT-TOLERANT),
+#                      P3_PROJETO (projeto compose, padrão p3-baseline ou p3-fault-tolerant).
 # Requer: git, docker compose v2, curl, jq, GNU date (Linux ou Git Bash no Windows).
 
 set -u
 
 ESTE_DIR="$(cd "$(dirname "$0")" && pwd)"
 RAIZ="$(git -C "$ESTE_DIR" rev-parse --show-toplevel)"
-uso() { sed -n '2,23p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-0}"; }
+uso() { sed -n '2,26p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-0}"; }
 
 for dep in git docker curl jq; do
     command -v "$dep" >/dev/null 2>&1 || { echo "falta o comando: $dep" >&2; exit 2; }
@@ -33,7 +37,8 @@ done
 
 VERSAO="${1:-}"
 case "$VERSAO" in
-    BASELINE|FAULT-TOLERANT) ;;
+    BASELINE)       PORTA_PADRAO=8080 ;;
+    FAULT-TOLERANT) PORTA_PADRAO=8081 ;;
     -h|--help) uso 0 ;;
     *) echo "versão desconhecida: '$VERSAO' (use BASELINE ou FAULT-TOLERANT)" >&2; uso 2 ;;
 esac
@@ -46,8 +51,8 @@ nativo() { if command -v cygpath >/dev/null 2>&1; then cygpath -m "$1"; else ech
 
 FALHAS_ENV="${FALHAS_ENV:-$ESTE_DIR/falhas.env}"
 OVERRIDE="$ESTE_DIR/compose.falhas.yml"
-PROJETO="${P3_PROJETO:-p3}"
-PORTA="${P3_PORTA:-8080}"
+PROJETO="${P3_PROJETO:-p3-$ROTULO}"
+PORTA="${P3_PORTA:-$PORTA_PADRAO}"
 IMD="http://localhost:$PORTA"
 
 # --- pasta de saída --------------------------------------------------------------------------
@@ -99,6 +104,7 @@ trap 'echo; echo "interrompido"; limpar; exit 130' INT TERM
 titulo "Parte 3 — execução da $VERSAO com as quatro falhas ligadas"
 linha "tag $VERSAO"
 linha "saída em $SAIDA"
+linha "projeto compose $PROJETO, em $IMD"
 linha "falhas: flight p=$FAULT_FLIGHT_P ttl=$FAULT_FLIGHT_TTL_SEC · sell p=$FAULT_SELL_P ttl=$FAULT_SELL_TTL_SEC · convert p=$FAULT_CONVERT_P ttl=$FAULT_CONVERT_TTL_SEC · bonus p=$FAULT_BONUS_P ttl=$FAULT_BONUS_TTL_SEC"
 linha "carga: $COMPRAS compras, uma a cada $INTERVALO_MS ms; assentamento $ASSENTAMENTO_S s; curl --max-time $MAX_TIME_S"
 

@@ -27,13 +27,17 @@ são serviços externos ("caixas-pretas"), usados a partir das imagens publicada
 ### Como rodar contra cada versão
 
 Requer `git`, Docker com `docker compose` v2, `curl`, `jq` e o GNU `date` (Linux, ou Git Bash no
-Windows). A porta 8080 precisa estar livre. Rode a partir da raiz do repositório:
+Windows). As portas 8080 (BASELINE) e 8081 (FAULT-TOLERANT) precisam estar livres. Rode a partir da raiz do
+repositório:
 
 ```bash
 ./evidencias/executar.sh BASELINE         # uma execução da tag BASELINE
 ./evidencias/executar.sh FAULT-TOLERANT   # a mesma execução, contra a tag FAULT-TOLERANT
 ./evidencias/rodada.sh 3                  # a rodada oficial: B1 F1 B2 F2 B3 F3 + RESUMO.md + trechos
 ```
+
+As duas versões podem rodar ao mesmo tempo, em dois terminais: cada uma tem o seu projeto compose e a sua
+porta. A rodada oficial roda uma de cada vez, para que uma não dispute CPU com a outra.
 
 Trocar de versão é só trocar o argumento. Para cada execução, o `executar.sh`:
 
